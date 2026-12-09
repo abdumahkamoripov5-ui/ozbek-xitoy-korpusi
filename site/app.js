@@ -95,8 +95,18 @@ function render() {
 
   els.list.querySelectorAll(".play").forEach(btn => btn.addEventListener("click", () => {
     if (currentAudio) currentAudio.pause();
-    currentAudio = new Audio("../" + btn.dataset.audio);
-    currentAudio.play();
+    const path = btn.dataset.audio;
+    const a = new Audio("../" + path);
+    let triedRaw = false;
+    const fallback = () => {  // Vercel deploymentida audio GitHub'dan oqim qilinadi (155 MB limitdan katta)
+      if (triedRaw) return;
+      triedRaw = true;
+      a.src = "https://raw.githubusercontent.com/abdumahkamoripov5-ui/ozbek-xitoy-korpusi/main/" + path;
+      a.play().catch(() => {});
+    };
+    a.addEventListener("error", fallback);
+    a.play().catch(fallback);
+    currentAudio = a;
   }));
 }
 

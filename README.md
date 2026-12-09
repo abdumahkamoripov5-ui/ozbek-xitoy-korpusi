@@ -69,6 +69,18 @@ Pinyin avtomatik yasaladi: ko‘p ma’noli belgilar (多音字) kamdan-kam noto
 - **Korpus haqida:** model tushuntirishi, manba/litsenziya, yuklab olish — JSON (`data.json`), TSV, TMX.
 - **Ma’lumot modeli** (`site/data.json`): `id` (son), `uid`, `text_x` (xitoycha), `text_y` (o‘zbekcha), `pinyin`, `audio`, `hsk_level`, `target_word`, `genre` (soha), `source` (manba), `year` (hozircha `null`), `license`, `checked` (faqat `verified` yozuvlarda `true`).
 
+## Vercelga joylash
+
+```powershell
+python scripts/prepare_vercel.py        # vercel-deploy/ ga yassi nusxa yasaydi (ovozsiz, ~5 MB)
+cd vercel-deploy
+vercel deploy --prod --yes --project ozbek-xitoy-korpusi
+```
+
+- Ovozlar (155 MB) Vercel paketiga kirmaydi (statik limitlardan katta): saytdagi pleer lokal fayl bo‘lmasa, GitHub’dagi ochiq repo raw fayllariga (`raw.githubusercontent.com/.../main/audio/...`) o‘tadi.
+- «Gap qo‘shish» shakli Vercelda server API siz ishlaydi — yozuvlar brauzer `localStorage`ga saqlanadi. Serverga doimiy saqlash uchun lokal `scripts/server.py` kerak.
+- `vercel-deploy/` generatsiya qilingan papka — gitga kirmaydi.
+
 ## Holat
 
 - **Tayyor: 10 000 / 10 000 gap**, xatosiz (validator: 0 error, reja bilan to‘liq mos).
