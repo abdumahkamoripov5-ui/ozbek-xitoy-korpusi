@@ -9,18 +9,129 @@
 <body>
 <header>
   <div class="watermark" aria-hidden="true">语料库</div>
+  <div class="authbar" id="authGuest">
+    <button type="button" data-goto="login">Kirish</button>
+    <button type="button" class="primary" data-goto="register">Ro‘yxatdan o‘tish</button>
+  </div>
+  <div class="authbar" id="authUser" hidden>
+    <span class="auth-name" id="authUserName"></span>
+    <button type="button" id="logoutBtn">Chiqish</button>
+  </div>
   <h1>汉语 ↔ O‘zbekcha multikorpus</h1>
   <p id="stats">Yuklanmoqda…</p>
-  <nav class="tabs">
+  <nav class="tabs" id="appTabs">
     <button data-view="search" class="active">Qidiruv</button>
     <button data-view="stats">Statistika</button>
     <button data-view="add">Gap qo‘shish</button>
+    <button data-view="mine">Mening hissalarim</button>
+    <button data-view="admin" id="tabAdmin" hidden>Tekshiruv</button>
+    <button data-view="profile">Profil</button>
     <button data-view="about">Korpus haqida</button>
   </nav>
 </header>
 
+<!-- TANISHTIRUV (mehmon) -->
+<section id="view-intro" class="view" hidden>
+  <div class="hero">
+    <h2>Xitoycha va o‘zbekcha gaplar bir joyda</h2>
+    <p>Bu korpus xitoycha gaplarni o‘zbekcha tarjimasi bilan juftlab saqlaydi. So‘z yozasiz, u qanday gaplarda ishlatilishini va qanday tarjima qilinganini ko‘rasiz.</p>
+    <div class="example-card" style="cursor:default">
+      <span class="ex-q">学生…</span>
+      <span class="ex-line"><span class="ex-zh">我是学生。</span> <span class="ex-pin">wǒ shì xuésheng.</span></span>
+      <span class="ex-line ex-uz">Men talabaman.</span>
+    </div>
+    <p class="hero-note">Bitta gap, ikki til. Korpusning har bir yozuvi shunday juftlikdan iborat.</p>
+    <div class="hero-actions">
+      <button type="button" class="primary" data-goto="register">Ro‘yxatdan o‘tish</button>
+      <button type="button" data-goto="login">Kirish</button>
+    </div>
+  </div>
+  <div class="landing">
+    <h2>Korpus nima?</h2>
+    <p>Korpus — matnlar to‘plami. Parallel korpusda har bir xitoycha gapning yoniga uning o‘zbekcha tarjimasi qo‘yiladi. Tarjimonlar, o‘qituvchilar va tilni o‘rganayotganlar undan so‘zning haqiqiy qo‘llanishini ko‘rish uchun foydalanadi.</p>
+    <h2>Nimalar qila olasiz?</h2>
+    <div class="feature-grid">
+      <div class="feature-card"><strong>Qidirish</strong><span>Iyeroglif, pinyin yoki o‘zbekcha so‘z bilan, ikki yo‘nalishda.</span></div>
+      <div class="feature-card"><strong>Toraytirish</strong><span>HSK darajasi va soha bo‘yicha, butun so‘z rejimida.</span></div>
+      <div class="feature-card"><strong>Statistika</strong><span>Qancha gap, qaysi so‘zlar ko‘p uchraydi.</span></div>
+      <div class="feature-card"><strong>Gap qo‘shish</strong><span>O‘zingiz topgan juftlikni tekshiruvga yuborish.</span></div>
+    </div>
+    <h2>Kimlar uchun?</h2>
+    <p>Xitoy tilini o‘rganuvchilar, tarjimonlar, o‘qituvchilar va tadqiqotchilar uchun.</p>
+    <div class="cta">
+      <p><strong>Funksiyalardan foydalanish uchun tizimga kiring.</strong></p>
+      <p>Ro‘yxatdan o‘tish bepul va bir daqiqa oladi.</p>
+      <div class="hero-actions">
+        <button type="button" class="primary" data-goto="register">Ro‘yxatdan o‘tish</button>
+        <button type="button" data-goto="login">Kirish</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- KIRISH -->
+<section id="view-login" class="view" hidden>
+  <form id="loginForm" class="add-form auth-form">
+    <h2>Kirish</h2>
+    <p class="hint" id="authNotice" hidden>Demo rejim: Supabase ulanmagan — kirish hozircha lokal server (scripts/server.py) orqali ishlaydi, qidiruv ochiq.</p>
+    <label>Elektron pochta
+      <input type="email" id="liEmail" required autocomplete="email" placeholder="name@misol.uz">
+    </label>
+    <label>Parol
+      <input type="password" id="liPass" required autocomplete="current-password" placeholder="Parolingiz">
+    </label>
+    <button type="submit">Kirish</button>
+    <p class="form-msg" id="liMsg"></p>
+    <p class="hint">Hisobingiz yo‘qmi? <button type="button" class="linklike" data-goto="register">Ro‘yxatdan o‘tish</button>
+      · <button type="button" class="linklike" id="forgotBtn">Parolni unutdim</button></p>
+  </form>
+</section>
+
+<!-- RO‘YXATDAN O‘TISH -->
+<section id="view-register" class="view" hidden>
+  <form id="regForm" class="add-form auth-form">
+    <h2>Ro‘yxatdan o‘tish</h2>
+    <label>Ismingiz
+      <input id="rgName" required placeholder="Ism">
+    </label>
+    <label>Elektron pochta
+      <input type="email" id="rgEmail" required autocomplete="email" placeholder="name@misol.uz">
+    </label>
+    <label>Kim ekaningiz (ixtiyoriy)
+      <select id="rgOcc">
+        <option value="">Tanlanmagan</option>
+        <option>Talaba</option><option>O‘qituvchi</option><option>Tarjimon</option><option>Tadqiqotchi</option><option>Boshqa</option>
+      </select>
+    </label>
+    <label>Parol (kamida 8 belgi)
+      <input type="password" id="rgPass" required minlength="8" autocomplete="new-password">
+    </label>
+    <label>Parolni tasdiqlang
+      <input type="password" id="rgPass2" required minlength="8" autocomplete="new-password">
+    </label>
+    <button type="submit">Ro‘yxatdan o‘tish</button>
+    <p class="form-msg" id="rgMsg"></p>
+    <p class="hint">Hisobingiz bormi? <button type="button" class="linklike" data-goto="login">Kirish</button></p>
+  </form>
+</section>
+
+<!-- PAROLNI YANGILASH (tiklash havolasidan keyin) -->
+<section id="view-reset" class="view" hidden>
+  <form id="resetForm" class="add-form auth-form">
+    <h2>Yangi parol qo‘yish</h2>
+    <label>Yangi parol (kamida 8 belgi)
+      <input type="password" id="rsPass" required minlength="8" autocomplete="new-password">
+    </label>
+    <label>Yangi parolni tasdiqlang
+      <input type="password" id="rsPass2" required minlength="8" autocomplete="new-password">
+    </label>
+    <button type="submit">Parolni saqlash</button>
+    <p class="form-msg" id="rsMsg"></p>
+  </form>
+</section>
+
 <!-- QIDIRUV -->
-<section id="view-search" class="view">
+<section id="view-search" class="view" hidden>
   <div class="hero">
     <h2>Xitoycha va o‘zbekcha gaplar bir joyda</h2>
     <p>So‘z yozasiz — u qanday gaplarda ishlatilishini va qanday tarjima qilinganini ko‘rasiz. Har bir yozuv: bitta xitoycha gap + uning o‘zbekcha tarjimasi + pinyin + ovoz.</p>
@@ -39,6 +150,7 @@
       <option value="uz-zh">O‘zbekcha → Xitoycha</option>
     </select>
     <label><input type="checkbox" id="whole"> Butun so‘z</label>
+    <label><input type="checkbox" id="onlyChecked"> Faqat tekshirilgan</label>
     <select id="level" aria-label="HSK darajasi">
       <option value="">Barcha darajalar</option>
       <option value="1">HSK 1</option>
@@ -74,11 +186,16 @@
     <label>Xitoycha gap (X)
       <textarea id="fZh" rows="2" required placeholder="Masalan: 我喜欢学习汉语。"></textarea>
     </label>
+    <label>Pinyin (ixtiyoriy)
+      <input id="fPin" placeholder="wǒ xǐhuan xuéxí hànyǔ — bo‘sh bo‘lsa avtomatik to‘ldiriladi">
+    </label>
     <label>O‘zbekcha tarjima (Y)
       <textarea id="fUz" rows="2" required placeholder="Masalan: Menga xitoy tilini o‘rganish yoqadi."></textarea>
     </label>
-    <label>Manba (majburiy)
-      <input id="fSource" required placeholder="Kitob, sayt, suhbat, o‘qituvchi va h.k.">
+    <label>HSK darajasi
+      <select id="fHsk">
+        <option value="">Aniq emas</option><option value="1">HSK 1</option><option value="2">HSK 2</option><option value="3">HSK 3</option>
+      </select>
     </label>
     <label>Sohasi (janri)
       <select id="fGenre">
@@ -88,9 +205,62 @@
         <option>madaniyat_jamiyat</option><option>ovqat_uy</option><option>tabiat_obhavo</option>
       </select>
     </label>
-    <button type="submit" id="fSubmit">Yuborish</button>
+    <label>Manba (majburiy)
+      <input id="fSource" required placeholder="Kitob, sayt, suhbat, o‘qituvchi va h.k.">
+    </label>
+    <label class="consent"><input type="checkbox" id="fConsent" required>
+      <span>Bu matnni yuborishga haqqim bor va uni <strong>CC BY 4.0</strong> litsenziyasi bilan korpusda ulashishga roziman.</span>
+    </label>
+    <button type="submit" id="fSubmit">Tekshiruvga yuborish</button>
     <p id="fMsg" class="form-msg"></p>
     <p class="hint">Yuborgan juftligingiz admin tekshiruviga o‘tadi (pending). Admin tasdiqlagach korpusga qo‘shiladi.</p>
+  </form>
+</section>
+
+<!-- MENING HISSALARIM -->
+<section id="view-mine" class="view" hidden>
+  <div class="mine-wrap">
+    <h2>Mening hissalarim</h2>
+    <p id="mineMsg" class="form-msg"></p>
+    <div id="mineList" class="admin-list"></div>
+  </div>
+</section>
+
+<!-- ADMIN TEKSHIRUVI -->
+<section id="view-admin" class="view" hidden>
+  <div class="mine-wrap">
+    <h2>Tekshiruv navbati (admin)</h2>
+    <p id="spAdminMsg" class="form-msg"></p>
+    <div id="spAdminList" class="admin-list"></div>
+  </div>
+</section>
+
+<!-- PROFIL -->
+<section id="view-profile" class="view" hidden>
+  <form id="profileForm" class="add-form auth-form">
+    <h2>Profil</h2>
+    <p class="hint">Email: <strong id="pfEmail">—</strong></p>
+    <label>Ismingiz
+      <input id="pfName">
+    </label>
+    <label>Kim ekaningiz
+      <select id="pfOcc">
+        <option value="">Tanlanmagan</option>
+        <option>Talaba</option><option>O‘qituvchi</option><option>Tarjimon</option><option>Tadqiqotchi</option><option>Boshqa</option>
+      </select>
+    </label>
+    <button type="submit" id="pfSave">Saqlash</button>
+    <hr>
+    <h3>Parolni o‘zgartirish</h3>
+    <label>Yangi parol (kamida 8 belgi)
+      <input type="password" id="pfPass" minlength="8" autocomplete="new-password">
+    </label>
+    <label>Yangi parolni tasdiqlang
+      <input type="password" id="pfPass2" minlength="8" autocomplete="new-password">
+    </label>
+    <button type="button" id="pfChangePass">Parolni o‘zgartirish</button>
+    <p class="form-msg" id="pfMsg"></p>
+    <button type="button" id="pfLogout" class="logout-btn">Chiqish</button>
   </form>
 </section>
 
@@ -108,15 +278,12 @@
     <h2>Kimlar uchun?</h2>
     <p>Xitoy tilini o‘rganuvchilar, tarjimonlar, o‘qituvchilar va tadqiqotchilar uchun.</p>
 
-    <h2>Hisoblar</h2>
-    <p>Foydalanuvchi hisoblari (kirish / ro‘yxatdan o‘tish) keyingi bosqichda. Hozircha sayt ochiq: qidiruv, statistika va gap yuborish ro‘yxatsiz ishlaydi.</p>
-
     <h2>Ma’lumot modeli</h2>
-    <p><code>id</code> — yozuv raqami; <code>text_x</code> — xitoycha gap; <code>text_y</code> — o‘zbekcha tarjima; <code>source</code> — manba; <code>genre</code> — soha/janr; <code>year</code> — manba yili (hozircha noma’lum); <code>license</code> — litsenziya holati; <code>checked</code> — odam tekshirganmi.</p>
-    <p>Qo‘shimcha maydonlar: <code>pinyin</code> (xitoycha talaffuz), <code>audio</code> (ovoz fayli), <code>hsk_level</code> (1–3), <code>target_word</code> (gap qaysi HSK so‘ziga tuzilgan).</p>
+    <p><code>id</code> — yozuv raqami; <code>zh</code> — xitoycha gap; <code>zh_seg</code> — so‘zlarga ajratilgan shakl; <code>pinyin</code> — tonli talaffuz; <code>uz</code> — o‘zbekcha tarjima; <code>hsk</code> — gapdagi eng yuqori darajali so‘z darajasi; <code>domain</code> — soha; <code>source</code> — manba; <code>license</code> — litsenziya; <code>status</code> — pending/approved/rejected.</p>
+    <p>Darajalar: <strong>HSK 3.0 (2021 standarti GF 0025-2021), 1–3-bandi</strong> so‘zlari asosida. Yangilangan imtihon dasturi (2025) taqsimoti boshqacha — biz 2021 standartini asos qildik.</p>
 
     <h2>Manba va litsenziya</h2>
-    <p>Gaplar AI yordamida HSK 3.0 (2021 standarti, 1–3 daraja) so‘zlari asosida tuzilgan. So‘zlar ro‘yxati: HSK University (CC BY 4.0). Barcha yozuvlar hozircha <code>checked=false</code> — nashrdan oldin odam tekshirishi kerak.</p>
+    <p>Gaplar AI yordamida HSK so‘zlari asosida tuzilgan. So‘zlar ro‘yxati: HSK University (CC BY 4.0). Foydalanuvchi hissalari CC BY 4.0 bilan ulashiladi. Import qilingan gaplar “tekshirilgan” emas — faqat admin tasdiqlagan hissalar shu belgini oladi.</p>
 
     <h2>Yuklab olish</h2>
     <p>
@@ -124,7 +291,46 @@
       <button class="dl" id="dlTsv" type="button">TSV</button>
       <button class="dl" id="dlTmx" type="button">TMX</button>
     </p>
-    <p class="hint">«Butun so‘z» rejimi: xitoycha va pinyin uchun qism match, o‘zbekcha uchun alohida so‘z (token) sifatida aniq moslik.</p>
+    <p class="hint">«Butun so‘z» rejimi xitoycha gapning segmentlangan shakli (<code>zh_seg</code>) bo‘yicha ishlaydi: «学生» qidirilsa, «大学生» ichidagi qism topilmaydi. Pinyin tonli ham, tonsiz ham yozilsa topiladi.</p>
+  </div>
+</section>
+
+<!-- YORDAM -->
+<section id="view-help" class="view" hidden>
+  <div class="about">
+    <h2>Yordam bo‘limi</h2>
+    <h3>Qanday qidiraman?</h3>
+    <p>Qidiruv maydoniga xitoycha so‘z, pinyin (tonli yoki tonsiz) yoki o‘zbekcha so‘z yozing. Yo‘nalishni (Xitoycha→O‘zbekcha / aksincha), HSK darajasini va sohani tanlab natijani toraytiring. “Butun so‘z” — xitoycha so‘zning aniq o‘zini qidiradi («学生» so‘zi faqat alohida so‘z sifatida uchrasa chiqadi).</p>
+    <h3>Gap qanday qo‘shaman?</h3>
+    <p>“Gap qo‘shish” sahifasida xitoycha gap, tarjima, soha va manbani to‘ldirib yuboring. Yozuv darhol korpusga kirmaydi — admin tekshiruviga o‘tadi.</p>
+    <h3>Hissam holatini qayerda ko‘raman?</h3>
+    <p>“Mening hissalarim” sahifasida: <strong>kutilmoqda</strong> (admin hali ko‘rmagan), <strong>tasdiqlandi</strong> (korpusga qo‘shildi), <strong>rad etildi</strong> (sabab bilan birga ko‘rinadi — tuzatib qayta yuborishingiz mumkin).</p>
+    <h3>Parolimni unutdim</h3>
+    <p>Kirish sahifasida “Parolni unutdim” ni bosing — emailingizga tiklash havolasi boradi.</p>
+    <h3>Texnik muammo?</h3>
+    <p>Telefon: <a href="tel:+998946134643">+998 94 613 46 43</a></p>
+  </div>
+</section>
+
+<!-- FOYDALANISH TARTIBI -->
+<section id="view-terms" class="view" hidden>
+  <div class="about">
+    <h2>Foydalanish tartibi</h2>
+    <p>1. Korpus xitoycha–o‘zbekcha parallel gaplardan iborat ochiq (MVP) ta’lim resursidir. Qidiruv va statistika ro‘yxatdan o‘tgan foydalanuvchilar uchun.</p>
+    <p>2. Yuborilgan har bir gap juftligi admin tekshiruvidan o‘tadi. Tasdiqlanmagan yozuv korpusda ko‘rinmaydi; rad etilgan yozuv sababi bilan “Mening hissalarim”da ko‘rinadi.</p>
+    <p>3. Hissa yuborish orqali siz matnga huquqingiz borligini va uni <strong>CC BY 4.0</strong> bilan ulashishga roziligingizni bildirasiz.</p>
+    <p>4. Shaxsiy ma’lumotlar (ism, email, faoliyat turi) faqat hisob uchun saqlanadi; parol ochiq holda saqlanmaydi (hash). Ma’lumotlar uchinchi shaxslarga berilmaydi.</p>
+    <p>5. Qonunga zid, boshqaning asarini ruxsatsiz ko‘chirgan yoki spam mazmundagi hissalar rad etiladi.</p>
+    <p>6. “Tekshirilgan” belgisi faqat admin tasdiqlagan foydalanuvchi hissalarida chiqadi; import qilingan AI gaplar shu belgiga ega emas.</p>
+  </div>
+</section>
+
+<!-- TEZ ORADA -->
+<section id="view-soon" class="view" hidden>
+  <div class="about soon-box">
+    <h2 id="soonTitle">Tez orada</h2>
+    <p>Bu bo‘lim hozircha ishlab chiqilmoqda va tez orada ochiladi.</p>
+    <p><button type="button" data-goto="search">← Qidiruvga qaytish</button></p>
   </div>
 </section>
 
@@ -136,19 +342,29 @@
     </div>
     <nav aria-label="Menyu">
       <h3>Menyu</h3>
-      <button type="button" data-goto="search">Qidiruv</button>
-      <button type="button" data-goto="stats">Statistika</button>
-      <button type="button" data-goto="add">Gap qo‘shish</button>
+      <button type="button" data-goto="soon" data-title="Tahrirlash">Tahrirlash <span class="badge">BETA</span></button>
       <button type="button" data-goto="about">Korpus haqida</button>
+      <button type="button" data-goto="soon" data-title="Yangiliklar">Yangiliklar</button>
+      <button type="button" data-goto="soon" data-title="Lug‘atlar">Lug‘atlar</button>
+    </nav>
+    <nav aria-label="Mijozlar uchun">
+      <h3>Mijozlar uchun</h3>
+      <button type="button" data-goto="soon" data-title="Mobil ilovalarimiz">Mobil ilovalarimiz</button>
+      <button type="button" data-goto="help">Yordam bo‘limi</button>
+      <button type="button" data-goto="terms">Foydalanish tartibi</button>
+      <button type="button" data-goto="profile">Shaxsiy kabinet</button>
     </nav>
     <div class="footer-contact">
-      <h3>Aloqa</h3>
+      <h3>Murojaat uchun</h3>
       <p><a href="tel:+998946134643">+998 94 613 46 43</a></p>
+      <p><a href="mailto:manzil@misol.uz">manzil@misol.uz</a></p>
     </div>
   </div>
   <p class="copyright">© 2026 汉语 ↔ O‘zbekcha multikorpus</p>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -84,6 +84,28 @@ vercel deploy --prod --yes --project ozbek-xitoy-korpusi --create-if-missing
 - «Gap qo‘shish» shakli Vercelda server API siz ishlaydi — yozuv faqat brauzer `localStorage`ga “tekshiruvda (faqat bu brauzerda)” deb saqlanadi, admin uni ko‘rmaydi. Admin moderatsiyasi lokal `scripts/server.py` + `site/admin.html` orqali ishlaydi.
 - `vercel-deploy/` generatsiya qilingan papka — gitga kirmaydi.
 
+## Supabase (auth va baza)
+
+Sayt Supabase bilan ishlashga tayyor: `site/config.js`dagi `SUPABASE_URL` / `SUPABASE_ANON_KEY` to‘ldirilsa, mehmon faqat tanishtiruvni ko‘radi, qidiruv/hissa/profil faqat kirgandan keyin ochiladi. Kalitsiz — demo rejim (qidiruv ochiq, kirish talab qilinmaydi).
+
+1. [supabase.com](https://supabase.com)da hisob yarating va **New project** oching (nom, mintaqa, DB parol).
+2. **SQL Editor**da `supabase/schema.sql` mazmunini Run qiling (profiles, pairs, RLS, triggerlar).
+3. **Table Editor → pairs → Import data**: `supabase/seed_pairs.csv`ni yuklang (10 000 approved gap, `zh_seg` va HSK hisoblangan).
+4. **Authentication → Providers → Email**: yoqilgan bo‘lsin. MVP sinovi uchun **Confirm email**ni o‘chiring (aks holda ro‘yxatdan o‘tishda email tasdig‘i talab qilinadi).
+5. Birinchi admin: saytda o‘z emailingiz bilan ro‘yxatdan o‘ting, keyin SQL Editor’da:
+   `update public.profiles set role = 'admin' where email = 'sizning@email.uz';`
+   Boshqa adminlar ham shu buyruq bilan (email almashtirib) qo‘shiladi.
+6. Loyiha **Settings → API** dan URL va `anon` kalitni oling. Lokal tayyorlash uchun env sozlang, keyin deploy qiling:
+
+```powershell
+$env:SUPABASE_URL="https://<loyiha-ref>.supabase.co"
+$env:SUPABASE_ANON_KEY="<anon public key>"
+python scripts/prepare_vercel.py
+cd vercel-deploy; vercel deploy --prod --yes --project ozbek-xitoy-korpusi
+```
+
+Eslatma: `anon` kalit ochiq (brauzerda ko‘rinadi) — ma’lumot RLS bilan himoyalangan. `service_role` kalitni saytga yoki gitga **hech qachon** qo‘ymang.
+
 ## Holat
 
 - **Tayyor: 10 000 / 10 000 gap**, xatosiz (validator: 0 error, reja bilan to‘liq mos).

@@ -1,21 +1,25 @@
 """Build site/data.json from data/corpus.jsonl (+ data/additions.jsonl if present).
 
-MVP data model per record:
-  {"id": int, "uid": str, "text_x": zh, "text_y": uz, "pinyin": str,
-   "audio": str|None, "hsk_level": int|None, "target_word": str,
-   "genre": domain, "source": str, "year": None, "license": str,
-   "checked": bool}
-X = Chinese (Simplified), Y = Uzbek.
+Unified pair model (see supabase/schema.sql):
+  {"id": int, "uid": str, "zh": str, "zh_seg": str, "pinyin": str, "uz": str,
+   "hsk": int, "domain": str, "source": str, "license": str, "year": None,
+   "status": "approved", "checked": bool, "audio": str|None, "target_word": str}
+Imported corpus: approved but checked=false (not human-verified yet).
+Admin-approved additions (local server workflow): checked=true.
 """
 import json
+import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from segment import segment, sentence_hsk  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
-FIELDS = ["id", "uid", "text_x", "text_y", "pinyin", "audio", "hsk_level",
-          "target_word", "genre", "source", "year", "license", "checked"]
+FIELDS = ["id", "uid", "zh", "zh_seg", "pinyin", "uz", "hsk", "domain", "source",
+          "license", "year", "status", "checked", "audio", "target_word"]
 
 CORPUS_LICENSE = "AI sintetik matn (so‘zlar ro‘yxati: HSK University, CC BY 4.0)"
-USER_LICENSE = "Foydalanuvchi qo‘shgan yozuv"
+USER_LICENSE = "Foydalanuvchi hissasi (CC BY 4.0)"
 
 
 def _read(path):
@@ -25,26 +29,29 @@ def _read(path):
 
 
 def _transform(r, num_id, uid, origin):
+    zh = r.get("zh_hans", "")
     if origin == "user":
         source = r.get("source_text") or "Foydalanuvchi qo‘shdi"
-        license_ = USER_LICENSE
+        license_, checked = USER_LICENSE, True
     else:
         source = "AI sintetik (HSK 3.0 so‘zlari asosida)"
-        license_ = CORPUS_LICENSE
+        license_, checked = CORPUS_LICENSE, False
     return {
         "id": num_id,
         "uid": uid,
-        "text_x": r.get("zh_hans", ""),
-        "text_y": r.get("uz", ""),
+        "zh": zh,
+        "zh_seg": r.get("zh_seg") or segment(zh),
         "pinyin": r.get("pinyin", ""),
-        "audio": r.get("audio"),
-        "hsk_level": r.get("hsk_level"),
-        "target_word": r.get("target_word", ""),
-        "genre": r.get("domain", ""),
+        "uz": r.get("uz", ""),
+        "hsk": r.get("hsk") or sentence_hsk(zh),
+        "domain": r.get("domain", ""),
         "source": source,
-        "year": None,
         "license": license_,
-        "checked": r.get("status") == "verified",
+        "year": None,
+        "status": "approved",
+        "checked": checked,
+        "audio": r.get("audio"),
+        "target_word": r.get("target_word", ""),
     }
 
 

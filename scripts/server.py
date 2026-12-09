@@ -21,6 +21,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_site  # noqa: E402
+from segment import segment, sentence_hsk  # noqa: E402
 from pypinyin import Style, lazy_pinyin  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -139,10 +140,24 @@ class Handler(SimpleHTTPRequestHandler):
                 return
             if genre not in DOMAINS:
                 genre = "kundalik"
+            import re
+            if not re.search(r"[\u4e00-\u9fff]", zh):
+                self._json(400, {"ok": False, "error": "Xitoycha gapda iyeroglif topilmadi"})
+                return
+
+            def norm(s):
+                return re.sub(r"[\s，。？！、；：,.?!;:]", "", s or "")
+
+            corpus = read_jsonl(DATA / "corpus.jsonl")
+            if norm(zh) in ({norm(r.get("zh_hans", "")) for r in corpus}
+                            | {norm(r.get("zh_hans", "")) for r in read_jsonl(PENDING)}):
+                self._json(409, {"ok": False, "error": "Bunday gap korpusda yoki navbatda allaqachon bor"})
+                return
             rec = {
                 "pending_id": uuid.uuid4().hex[:12],
                 "submitted_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                 "zh_hans": zh, "uz": uz, "pinyin": make_pinyin(zh),
+                "zh_seg": segment(zh), "hsk": sentence_hsk(zh),
                 "domain": genre, "source_text": source,
                 "hsk_level": None, "target_word": "", "audio": None,
                 "status": "pending",
@@ -162,18 +177,24 @@ class Handler(SimpleHTTPRequestHandler):
             if path == "/api/admin/approve":
                 rec = self._move_pending(pid, ADDITIONS, lambda r: {
                     "zh_hans": r["zh_hans"], "uz": r["uz"], "pinyin": r["pinyin"],
+                    "zh_seg": r.get("zh_seg", ""), "hsk": r.get("hsk"),
                     "domain": r["domain"], "source_text": r["source_text"],
                     "hsk_level": None, "target_word": "", "audio": None,
                     "status": "draft_ai",
-                }, {})
+                }, {"reviewed_at": now})
                 if rec is None:
                     self._json(404, {"ok": False, "error": "pending_id topilmadi"})
                     return
                 records = build_site.write_data()
                 self._json(200, {"ok": True, "status": "approved", "record": records[-1]})
             else:
+                reason = (data.get("reject_reason") or "").strip()
+                if not reason:
+                    self._json(400, {"ok": False, "error": "Rad etish sababi majburiy"})
+                    return
                 rec = self._move_pending(pid, REJECTED, lambda r: dict(r),
-                                         {"rejected_at": now})
+                                         {"rejected_at": now, "reject_reason": reason,
+                                          "reviewed_at": now})
                 if rec is None:
                     self._json(404, {"ok": False, "error": "pending_id topilmadi"})
                     return

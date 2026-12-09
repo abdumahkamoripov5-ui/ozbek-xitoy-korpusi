@@ -59,9 +59,14 @@ async function load() {
 }
 
 async function act(id, action) {
+  let reject_reason = "";
+  if (action === "reject") {
+    reject_reason = (prompt("Rad etish sababi (majburiy):") || "").trim();
+    if (!reject_reason) { setMsg("Rad etish sababi kiritilmadi — amal bekor qilindi.", "err"); return; }
+  }
   setMsg("Bajarilmoqda…");
   try {
-    const r = await api("/api/admin/" + action, { method: "POST", body: JSON.stringify({ pending_id: id }) });
+    const r = await api("/api/admin/" + action, { method: "POST", body: JSON.stringify({ pending_id: id, reject_reason }) });
     const data = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(data.error || "Xato");
     setMsg(action === "approve" ? "Tasdiqlandi — yozuv korpusga qo‘shildi." : "Rad etildi.", "ok");
