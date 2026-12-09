@@ -87,7 +87,7 @@ function render() {
         <span class="tag">${esc(r.genre)}</span>
         ${r.hsk_level ? `<span class="tag">HSK ${r.hsk_level}</span>` : ""}
         ${r.target_word ? `<span class="tag">so‘z: ${esc(r.target_word)}</span>` : ""}
-        <span class="tag">${r.checked ? "✓ tekshirilgan" : "tekshirilmagan"}</span>
+        <span class="tag">${r.checked ? "✓ tekshirilgan" : "tekshirilmagan"}</span>${r.local_pending ? '<span class="tag">Tekshiruvda (faqat bu brauzerda)</span>' : ""}
         ${r.audio ? `<button class="play" data-audio="${esc(r.audio)}">▶ Tinglash</button>` : ""}
       </div>
     </article>`;
@@ -168,11 +168,16 @@ async function submitPair(e) {
     });
     const data = await resp.json().catch(() => ({}));
     if (!resp.ok || !data.ok) throw new Error(data.error || "Server xatosi");
-    DATA.push(data.record);
-    DATA.forEach((r, i) => r.id = i + 1);
-    setMsg("Qo‘shildi va serverga saqlandi (checked=false).", "ok");
+    if (data.status === "pending") {
+      setMsg("Yuborildi! Yozuv admin tekshiruviga o‘tdi (pending). Admin tasdiqlagach korpusga qo‘shiladi.", "ok");
+    } else if (data.record) {
+      DATA.push(data.record);
+      DATA.forEach((r, i) => r.id = i + 1);
+      setMsg("Qo‘shildi (checked=false).", "ok");
+      renderStats();
+    }
     $("addForm").reset();
-    page = 0; render(); renderStats();
+    page = 0; render();
   } catch {
     const saved = localAdditions();
     saved.push(rec);
@@ -182,9 +187,10 @@ async function submitPair(e) {
       text_x: rec.text_x, text_y: rec.text_y, pinyin: "", audio: null,
       hsk_level: null, target_word: "", genre: rec.genre, source: rec.source,
       year: null, license: "Foydalanuvchi qo‘shgan (brauzerda)", checked: false,
+      local_pending: true,
     });
-    setMsg("Server API topilmadi — faqat shu brauzerda (localStorage) saqlandi. "
-      + "Doimiy saqlash uchun serverni scripts/server.py bilan ishga tushiring.", "err");
+    setMsg("Server API topilmadi — yozuv faqat shu brauzerda (localStorage) qoldi va admin uni ko‘rmaydi. "
+      + "Admin paneliga tushishi uchun lokal server (scripts/server.py) orqali yuboring.", "err");
     $("addForm").reset();
     page = 0; render(); renderStats();
   }
@@ -273,6 +279,7 @@ fetch("data.json")
         id: DATA.length + 1, uid: "local", text_x: rec.text_x, text_y: rec.text_y,
         pinyin: "", audio: null, hsk_level: null, target_word: "", genre: rec.genre,
         source: rec.source, year: null, license: "Foydalanuvchi qo‘shgan (brauzerda)", checked: false,
+        local_pending: true,
       });
     }
     DATA.forEach((r, i) => r.id = i + 1);

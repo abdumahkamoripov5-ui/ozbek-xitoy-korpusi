@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin — kutilayotgan hissalar</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Admin panel</h1>
+  <p>Foydalanuvchilar yuborgan juftliklar shu yerda tasdiqlanadi. Tasdiqlangan yozuv korpusga qo‘shiladi.</p>
+</header>
+
+<main class="admin-main">
+  <form id="tokenForm" class="admin-token">
+    <label>Admin token
+      <input type="password" id="tokenInput" autocomplete="current-password" placeholder="data/.admin_token ichidagi token">
+    </label>
+    <button type="submit">Kirish</button>
+  </form>
+  <p id="adminMsg" class="form-msg"></p>
+  <div id="adminList" class="admin-list"></div>
+</main>
+
+<footer>
+  <p><a href="index.html">← Korpus saytiga qaytish</a> · 汉语 ↔ O‘zbekcha multikorpus (admin, faqat lokal serverda)</p>
+</footer>
+<script src="admin.js"></script>
+</body>
+</html>

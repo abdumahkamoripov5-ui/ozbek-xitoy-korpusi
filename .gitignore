@@ -3,3 +3,6 @@ __pycache__/
 .DS_Store
 Thumbs.db
 /vercel-deploy/
+/data/.admin_token
+/data/pending.jsonl
+/data/rejected.jsonl

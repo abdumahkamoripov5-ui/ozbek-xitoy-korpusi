@@ -1,0 +1,80 @@
+"use strict";
+const $ = id => document.getElementById(id);
+const listEl = $("adminList"), msgEl = $("adminMsg"), tokenInput = $("tokenInput");
+
+function esc(s) { const d = document.createElement("div"); d.textContent = s ?? ""; return d.innerHTML; }
+function setMsg(text, cls) { msgEl.textContent = text || ""; msgEl.className = "form-msg " + (cls || ""); }
+function token() { return sessionStorage.getItem("corpus_admin_token") || ""; }
+
+async function api(path, opts = {}) {
+  return fetch(path, {
+    ...opts,
+    headers: { "Content-Type": "application/json", "X-Admin-Token": token(), ...(opts.headers || {}) },
+  });
+}
+
+async function load() {
+  if (!token()) { listEl.innerHTML = ""; return; }
+  setMsg("Yuklanmoqda…");
+  let data;
+  try {
+    const r = await api("/api/admin/pending");
+    data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || "Xato");
+  } catch (e) {
+    setMsg("Kirish imkoni yo‘q: " + e.message + " (scripts/server.py ishlayaptimi, token to‘g‘rimi?)", "err");
+    listEl.innerHTML = "";
+    return;
+  }
+  setMsg("");
+  const items = data.pending || [];
+  if (!items.length) {
+    listEl.innerHTML = '<div class="empty">Kutilayotgan hissalar yo‘q. Yangi yuborilgan juftlik shu yerga tushadi.</div>';
+    return;
+  }
+  listEl.innerHTML = items.map(r => `
+    <article class="pair pending-card">
+      <div class="cols">
+        <div class="col zh-col"><div class="lang zh">Xitoycha (X)</div>
+          <div class="maintext">${esc(r.zh_hans)}</div>
+          ${r.pinyin ? `<div class="pinyin">${esc(r.pinyin)}</div>` : ""}
+        </div>
+        <div class="col uz-col"><div class="lang uz">O‘zbekcha (Y)</div>
+          <div class="maintext">${esc(r.uz)}</div>
+        </div>
+      </div>
+      <div class="meta">
+        <span class="tag">Manba: ${esc(r.source_text)}</span>
+        <span class="tag">${esc(r.domain)}</span>
+        <span class="tag">${esc((r.submitted_at || "").replace("T", " ").slice(0, 19))} (UTC)</span>
+        <span class="admin-actions">
+          <button type="button" class="approve" data-id="${esc(r.pending_id)}">✓ Tasdiqlash — korpusga qo‘shish</button>
+          <button type="button" class="reject" data-id="${esc(r.pending_id)}">Rad etish</button>
+        </span>
+      </div>
+    </article>`).join("");
+
+  listEl.querySelectorAll(".approve").forEach(b => b.addEventListener("click", () => act(b.dataset.id, "approve")));
+  listEl.querySelectorAll(".reject").forEach(b => b.addEventListener("click", () => act(b.dataset.id, "reject")));
+}
+
+async function act(id, action) {
+  setMsg("Bajarilmoqda…");
+  try {
+    const r = await api("/api/admin/" + action, { method: "POST", body: JSON.stringify({ pending_id: id }) });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || "Xato");
+    setMsg(action === "approve" ? "Tasdiqlandi — yozuv korpusga qo‘shildi." : "Rad etildi.", "ok");
+  } catch (e) {
+    setMsg("Xato: " + e.message, "err");
+  }
+  load();
+}
+
+$("tokenForm").addEventListener("submit", e => {
+  e.preventDefault();
+  sessionStorage.setItem("corpus_admin_token", tokenInput.value.trim());
+  load();
+});
+
+if (token()) { tokenInput.value = token(); load(); }
