@@ -74,8 +74,11 @@ Pinyin avtomatik yasaladi: ko‘p ma’noli belgilar (多音字) kamdan-kam noto
 ```powershell
 python scripts/prepare_vercel.py        # vercel-deploy/ ga yassi nusxa yasaydi (ovozsiz, ~5 MB)
 cd vercel-deploy
-vercel deploy --prod --yes --project ozbek-xitoy-korpusi
+vercel deploy --prod --yes --project ozbek-xitoy-korpusi --create-if-missing
+# (--create-if-missing faqat birinchi marta kerak; keyingi deploylarda tashlab ketish mumkin)
 ```
+
+**Production:** https://ozbek-xitoy-korpusi.vercel.app
 
 - Ovozlar (155 MB) Vercel paketiga kirmaydi (statik limitlardan katta): saytdagi pleer lokal fayl bo‘lmasa, GitHub’dagi ochiq repo raw fayllariga (`raw.githubusercontent.com/.../main/audio/...`) o‘tadi.
 - «Gap qo‘shish» shakli Vercelda server API siz ishlaydi — yozuvlar brauzer `localStorage`ga saqlanadi. Serverga doimiy saqlash uchun lokal `scripts/server.py` kerak.

@@ -3,7 +3,8 @@
 Copies site/index.html, style.css, app.js and the freshly built data.json
 to the staging root. Audio files (155 MB) are NOT copied: on Vercel the
 player falls back to the public GitHub repo's raw files (app.js).
-Then deploy with:  vercel deploy --prod --yes --project ozbek-xitoy-korpusi
+Then deploy with:  vercel deploy --prod --yes --project ozbek-xitoy-korpusi --create-if-missing
+(--create-if-missing is only needed the first time; omit it afterwards.)
 (run inside the vercel-deploy/ folder).
 """
 import json
