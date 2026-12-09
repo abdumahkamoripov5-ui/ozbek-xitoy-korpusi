@@ -93,7 +93,7 @@ Sayt Supabase bilan ishlashga tayyor: `site/config.js`dagi `SUPABASE_URL` / `SUP
 3. **Table Editor → pairs → Import data**: `supabase/seed_pairs.csv`ni yuklang (10 000 approved gap, `zh_seg` va HSK hisoblangan).
 4. **Authentication → Providers → Email**: yoqilgan bo‘lsin. MVP sinovi uchun **Confirm email**ni o‘chiring (aks holda ro‘yxatdan o‘tishda email tasdig‘i talab qilinadi).
 5. Birinchi admin: saytda o‘z emailingiz bilan ro‘yxatdan o‘ting, keyin SQL Editor’da:
-   `update public.profiles set role = 'admin' where email = 'sizning@email.uz';`
+   `update public.profiles set role = 'admin' where email = 'abdumahkamoripov5@gmail.com';`
    Boshqa adminlar ham shu buyruq bilan (email almashtirib) qo‘shiladi.
 6. Loyiha **Settings → API** dan URL va `anon` kalitni oling. Lokal tayyorlash uchun env sozlang, keyin deploy qiling:
 
