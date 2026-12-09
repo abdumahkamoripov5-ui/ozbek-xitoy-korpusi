@@ -323,3 +323,21 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .about h2 { color: #ff8fa0; }
   .form-msg.ok { color: #6fd598; } .form-msg.err { color: #ff9d94; }
 }
+
+/* ---------- cleanup: compact hero & simple footer ---------- */
+.hero { margin-top: 22px; }
+.hero h2 { font-size: clamp(21px, 3vw, 27px); }
+.hero p { margin-bottom: 12px; }
+.example-card {
+  display: inline-flex; flex-wrap: wrap; align-items: baseline; justify-content: center;
+  gap: 4px 10px; width: auto; max-width: 100%; margin: 4px auto 0;
+  padding: 10px 20px; border-radius: 999px; text-align: center;
+  border: 1.5px solid var(--line); border-top: 4px solid var(--accent);
+}
+.example-card .ex-hint { width: 100%; text-align: center; margin-top: 2px; }
+.site-footer .footer-grid { grid-template-columns: 1.5fr 1fr 1fr; }
+.about button[data-goto] {
+  font: inherit; font-weight: 700; color: var(--accent); background: none; border: 0;
+  padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
+}
+.about button[data-goto]:hover { color: var(--accent-dark); }

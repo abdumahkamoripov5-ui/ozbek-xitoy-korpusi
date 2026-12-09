@@ -87,7 +87,7 @@ function render() {
         <span class="tag">${esc(r.genre)}</span>
         ${r.hsk_level ? `<span class="tag">HSK ${r.hsk_level}</span>` : ""}
         ${r.target_word ? `<span class="tag">so‘z: ${esc(r.target_word)}</span>` : ""}
-        <span class="tag">${r.checked ? "✓ tekshirilgan" : "tekshirilmagan"}</span>${r.local_pending ? '<span class="tag">Tekshiruvda (faqat bu brauzerda)</span>' : ""}
+        ${r.local_pending ? '<span class="tag">Tekshiruvda (faqat bu brauzerda)</span>' : ""}
         ${r.audio ? `<button class="play" data-audio="${esc(r.audio)}">▶ Tinglash</button>` : ""}
       </div>
     </article>`;
@@ -123,13 +123,13 @@ function counter(items) { const m = new Map(); for (const x of items) m.set(x, (
 
 function renderStats() {
   const withAudio = DATA.filter(r => r.audio).length;
-  const checked = DATA.filter(r => r.checked).length;
   const words = new Set(DATA.map(r => r.target_word).filter(Boolean)).size;
+  const avg = words ? (DATA.length / words).toFixed(1).replace(".", ",") : "0";
   $("statCards").innerHTML = [
     [DATA.length, "gap juftliklari"],
     [words, "noyob HSK so‘zlari"],
     [withAudio, "ovozli gaplar"],
-    [checked, "tekshirilgan gaplar"],
+    [avg, "o‘rtacha gap / so‘z"],
   ].map(([n, l]) => `<div class="stat-card"><div class="num">${n.toLocaleString()}</div><div class="lbl">${l}</div></div>`).join("");
 
   const byLevel = counter(DATA.map(r => r.hsk_level ? `HSK ${r.hsk_level}` : "Darajasiz"));
@@ -236,20 +236,6 @@ document.querySelectorAll("[data-goto]").forEach(el => el.addEventListener("clic
   if (el.dataset.goto === "search") setTimeout(() => els.q.focus(), 50);
 }));
 
-/* Auth modal: accounts are a later stage; the corpus is open for now. */
-const authModal = $("authModal");
-if (authModal) {
-  const openAuth = mode => {
-    $("authTitle").textContent = mode === "register" ? "Ro‘yxatdan o‘tish" : "Kirish";
-    authModal.hidden = false;
-    $("authClose").focus();
-  };
-  document.querySelectorAll(".auth-open").forEach(b =>
-    b.addEventListener("click", () => openAuth(b.dataset.mode)));
-  $("authClose").addEventListener("click", () => authModal.hidden = true);
-  authModal.addEventListener("click", e => { if (e.target === authModal) authModal.hidden = true; });
-  document.addEventListener("keydown", e => { if (e.key === "Escape") authModal.hidden = true; });
-}
 
 /* Example card -> search that word in the corpus. */
 const exampleCard = $("exampleCard");
