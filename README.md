@@ -86,7 +86,9 @@ vercel deploy --prod --yes --project ozbek-xitoy-korpusi --create-if-missing
 
 ## Supabase (auth va baza)
 
-Sayt Supabase bilan ishlashga tayyor: `site/config.js`dagi `SUPABASE_URL` / `SUPABASE_ANON_KEY` to‘ldirilsa, mehmon faqat tanishtiruvni ko‘radi, qidiruv/hissa/profil faqat kirgandan keyin ochiladi. Kalitsiz — demo rejim (qidiruv ochiq, kirish talab qilinmaydi).
+Sayt Supabase bilan ishlashga tayyor: `site/config.js`dagi `SUPABASE_URL` / `SUPABASE_ANON_KEY` to‘ldirilsa, mehmon faqat tanishtiruvni ko‘radi, qidiruv/hissa/profil faqat kirgandan keyin ochiladi.
+
+Kalitsiz ikki rejim bor: **lokal server** (`scripts/server.py`, http://localhost:8000) — haqiqiy hisoblar shu kompyuterda (`data/users.json`, parollar pbkdf2 hash bilan; birinchi ro‘yxatdan o‘tgan foydalanuvchi admin bo‘ladi, boshqalarni admin token bilan `POST /api/admin/promote` orqali admin qilish mumkin), mehmon faqat tanishtiruvni ko‘radi; **statik Vercel** — demo hisoblar faqat brauzerda (`localStorage`, boshqa qurilmada ishlamaydi), qidiruv ochiq.
 
 1. [supabase.com](https://supabase.com)da hisob yarating va **New project** oching (nom, mintaqa, DB parol).
 2. **SQL Editor**da `supabase/schema.sql` mazmunini Run qiling (profiles, pairs, RLS, triggerlar).

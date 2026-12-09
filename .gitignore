@@ -5,5 +5,7 @@ Thumbs.db
 /vercel-deploy/
 /site/config.js
 /data/.admin_token
+/data/users.json
+/data/sessions.json
 /data/pending.jsonl
 /data/rejected.jsonl

@@ -14,7 +14,20 @@ try {
   }
 } catch { supabase = null; }
 const SUPA_ON = Boolean(supabase);
-const gated = () => SUPA_ON && !currentUser;
+let localApi = false;
+const AUTH_ON = () => SUPA_ON || localApi;
+const gated = () => AUTH_ON() && !currentUser;
+const LS_USERS = "corpus_demo_users", LS_SESSION = "corpus_demo_session";
+async function sha256(s) {
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+}
+function demoUsers() { try { return JSON.parse(localStorage.getItem(LS_USERS) || "[]"); } catch { return []; } }
+function saveDemoUsers(u) { localStorage.setItem(LS_USERS, JSON.stringify(u)); }
+function demoSessionUser() {
+  const em = localStorage.getItem(LS_SESSION);
+  return demoUsers().find(u => u.email === em) || null;
+}
 
 const $ = id => document.getElementById(id);
 const els = {
@@ -95,7 +108,7 @@ function showView(name) {
     name = "login";
     setTimeout(() => setMsg("liMsg", "Davom etish uchun avval tizimga kiring.", "err"), 0);
   }
-  if (name === "admin" && SUPA_ON && profile?.role !== "admin") name = "mine";
+  if (name === "admin" && !(profile?.role === "admin" || currentUser?.role === "admin")) name = "mine";
   currentView = name;
   document.querySelectorAll(".tabs button").forEach(b =>
     b.classList.toggle("active", b.dataset.view === name));
@@ -108,12 +121,19 @@ function showView(name) {
 function setMsg(id, text, cls) { const m = $(id); if (m) { m.textContent = text || ""; m.className = "form-msg " + (cls || ""); } }
 
 function setSessionUI(initial = false) {
-  $("authGuest").hidden = SUPA_ON ? !!currentUser : false;
-  $("authUser").hidden = !SUPA_ON || !currentUser;
+  const isAdmin = (SUPA_ON && profile?.role === "admin") || (localApi && currentUser?.role === "admin");
+  $("authGuest").hidden = !!currentUser;
+  $("authUser").hidden = !currentUser;
   $("appTabs").hidden = gated();
-  $("tabAdmin").hidden = !(SUPA_ON && profile?.role === "admin");
-  $("authNotice").hidden = SUPA_ON;
-  if (currentUser) $("authUserName").textContent = profile?.name || currentUser.email || "";
+  $("tabAdmin").hidden = !isAdmin;
+  const notice = $("authNotice");
+  if (notice) {
+    notice.hidden = SUPA_ON;
+    notice.textContent = localApi
+      ? "Lokal server rejimi: hisoblar shu kompyuterda (data/users.json) saqlanadi. Birinchi ro‘yxatdan o‘tgan foydalanuvchi admin bo‘ladi."
+      : "Demo rejim (statik sayt): hisob faqat shu brauzerda saqlanadi va boshqa qurilmada ishlamaydi. Jonli hisoblar uchun Supabase ulanishi kerak (README).";
+  }
+  if (currentUser) $("authUserName").textContent = currentUser.name || profile?.name || currentUser.email || "";
   if (gated()) {
     els.stats.textContent = "Mehmon rejimi — qidiruv uchun kiring yoki ro‘yxatdan o‘ting";
     if (initial) showView("intro");
@@ -305,6 +325,17 @@ async function renderMine() {
     setMsg("mineMsg", "");
     list.innerHTML = data.length ? data.map(pairCard).join("")
       : '<div class="empty">Hali hissa yubormagansiz. “Gap qo‘shish”dan birinchi juftlikni yuboring.</div>';
+  } else if (localApi && currentUser) {
+    setMsg("mineMsg", "Yuklanmoqda…");
+    try {
+      const r = await fetch("/api/my/contributions");
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || "Xato");
+      setMsg("mineMsg", "");
+      const items = d.contributions || [];
+      list.innerHTML = items.length ? items.map(pairCard).join("")
+        : '<div class="empty">Hali hissa yubormagansiz. “Gap qo‘shish”dan birinchi juftlikni yuboring.</div>';
+    } catch (e) { setMsg("mineMsg", "Xato: " + e.message, "err"); }
   } else {
     const items = localAdditions();
     setMsg("mineMsg", items.length ? "Demo rejim: bu yozuvlar faqat shu brauzerda (admin ularni ko‘rmaydi)." : "");
@@ -316,7 +347,30 @@ async function renderMine() {
 
 async function renderAdmin() {
   const list = $("spAdminList");
-  if (!list || !supabase || profile?.role !== "admin") return;
+  if (!list) return;
+  if (localApi && currentUser?.role === "admin") {
+    setMsg("spAdminMsg", "Yuklanmoqda…");
+    const r = await fetch("/api/admin/pending").catch(() => null);
+    const d = r ? await r.json().catch(() => ({})) : {};
+    if (!r?.ok) { setMsg("spAdminMsg", "Xato: " + (d.error || "server javob bermadi"), "err"); return; }
+    setMsg("spAdminMsg", "");
+    const items = d.pending || [];
+    if (!items.length) { list.innerHTML = '<div class="empty">Kutilayotgan hissalar yo‘q.</div>'; return; }
+    list.innerHTML = items.map(rec =>
+      pairCard({ zh: rec.zh_hans, uz: rec.uz, pinyin: rec.pinyin, domain: rec.domain, source: rec.source_text, status: "pending", created_at: rec.submitted_at })
+      + `<div class="admin-act" data-id="${esc(rec.pending_id)}"><input class="reject-reason-in" placeholder="Rad etish sababi"><button type="button" class="approve">✓ Tasdiqlash</button><button type="button" class="reject">Rad etish</button></div>`).join("");
+    list.querySelectorAll(".admin-act").forEach(box => {
+      const id = box.dataset.id;
+      box.querySelector(".approve").addEventListener("click", () => actLocalAdmin(id, "approve", ""));
+      box.querySelector(".reject").addEventListener("click", () => {
+        const reason = box.querySelector(".reject-reason-in").value.trim();
+        if (!reason) { setMsg("spAdminMsg", "Rad etish uchun sabab yozing.", "err"); return; }
+        actLocalAdmin(id, "reject", reason);
+      });
+    });
+    return;
+  }
+  if (!supabase || profile?.role !== "admin") return;
   setMsg("spAdminMsg", "Yuklanmoqda…");
   const { data, error } = await supabase.from("pairs").select("*")
     .eq("status", "pending").order("created_at", { ascending: true });
@@ -342,6 +396,18 @@ async function renderAdmin() {
       actAdmin(id, "rejected", reason);
     });
   });
+}
+
+async function actLocalAdmin(id, action, reason) {
+  const r = await fetch("/api/admin/" + action, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ pending_id: id, reject_reason: reason }),
+  }).catch(() => null);
+  const d = r ? await r.json().catch(() => ({})) : {};
+  if (!r?.ok) { setMsg("spAdminMsg", "Xato: " + (d.error || "server javob bermadi"), "err"); return; }
+  setMsg("spAdminMsg", action === "approve" ? "Tasdiqlandi — gap korpusga qo‘shildi." : "Rad etildi.", "ok");
+  await loadData(true);
+  renderAdmin(); renderMine();
 }
 
 async function actAdmin(id, status, reason) {
@@ -379,6 +445,7 @@ async function submitPair(e) {
         ? "Bunday gap navbatda yoki korpusda allaqachon bor." : error.message);
       setMsg("fMsg", "Yuborildi! Admin tekshiruvidan keyin korpusga qo‘shiladi. Holatni “Mening hissalarim”da ko‘ring.", "ok");
       $("addForm").reset();
+      btn.disabled = false;
       renderMine();
       return;
     }
@@ -389,7 +456,8 @@ async function submitPair(e) {
       body: JSON.stringify({ text_x: zh, text_y: uz, pinyin: pin, source: src, genre }),
     });
     const data = await resp.json().catch(() => ({}));
-    if (resp.status === 409) { setMsg("fMsg", data.error || "Bunday gap allaqachon bor.", "err"); return; }
+    if (resp.status === 409) { setMsg("fMsg", data.error || "Bunday gap allaqachon bor.", "err"); btn.disabled = false; return; }
+    if (resp.status === 401) { setMsg("fMsg", data.error || "Avval tizimga kiring.", "err"); btn.disabled = false; showView("login"); return; }
     if (!resp.ok || !data.ok) throw new Error(data.error || "Server xatosi");
     if (data.status === "pending") {
       setMsg("fMsg", "Yuborildi! Yozuv admin tekshiruviga o‘tdi (pending). Admin tasdiqlagach korpusga qo‘shiladi.", "ok");
@@ -432,29 +500,59 @@ async function fetchProfile(user) {
   return data || null;
 }
 function fillProfile() {
-  if (!supabase) { $("pfEmail").textContent = "Demo rejim (hisob yo‘q)"; return; }
-  if (!currentUser) return;
+  if (!currentUser) {
+    $("pfEmail").textContent = SUPA_ON || localApi ? "Kirishdan keyin ko‘rinadi" : "Demo rejim (hisob yo‘q)";
+    return;
+  }
   $("pfEmail").textContent = currentUser.email || "—";
-  if (profile) { $("pfName").value = profile.name || ""; $("pfOcc").value = profile.occupation || ""; }
+  $("pfName").value = profile?.name || currentUser.name || "";
+  $("pfOcc").value = profile?.occupation || currentUser.occupation || "";
 }
 async function logout() {
   if (supabase) await supabase.auth.signOut();
+  else if (localApi) await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+  else localStorage.removeItem(LS_SESSION);
   currentUser = null; profile = null; dataLoaded = false; DATA = [];
   setSessionUI();
-  showView(SUPA_ON ? "intro" : "search");
-  if (!SUPA_ON) loadData(true);
+  showView(AUTH_ON() ? "intro" : "search");
+  if (!AUTH_ON()) loadData(true);
 }
 
 $("loginForm").addEventListener("submit", async e => {
   e.preventDefault();
-  if (!supabase) { setMsg("liMsg", "Demo rejim: Supabase ulanmagan, kirish talab qilinmaydi — qidiruv ochiq.", "err"); return; }
-  const { error } = await supabase.auth.signInWithPassword({
-    email: $("liEmail").value.trim(), password: $("liPass").value,
-  });
-  if (error) setMsg("liMsg", uzError(error.message), "err");
+  const email = $("liEmail").value.trim().toLowerCase(), password = $("liPass").value;
+  if (supabase) {
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) setMsg("liMsg", uzError(error.message), "err");
+    return;
+  }
+  if (localApi) {
+    const r = await fetch("/api/auth/login", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    }).catch(() => null);
+    const d = r ? await r.json().catch(() => ({})) : {};
+    if (!r?.ok) { setMsg("liMsg", d.error || "Serverga ulanib bo‘lmadi", "err"); return; }
+    currentUser = d.user; profile = null;
+    setSessionUI(); fillProfile();
+    await loadData(); showView("search"); renderMine();
+    return;
+  }
+  const user = demoUsers().find(u => u.email === email);
+  if (!user || user.hash !== await sha256(user.salt + password)) {
+    setMsg("liMsg", "Email yoki parol noto‘g‘ri. Demo rejimda avval ro‘yxatdan o‘ting.", "err");
+    return;
+  }
+  localStorage.setItem(LS_SESSION, email);
+  currentUser = { email: user.email, name: user.name, occupation: user.occupation, role: user.role || "user" };
+  setSessionUI(); fillProfile(); showView("search"); renderMine();
 });
 $("forgotBtn").addEventListener("click", async () => {
-  if (!supabase) { setMsg("liMsg", "Demo rejim: Supabase ulanmagan.", "err"); return; }
+  if (localApi && !supabase) {
+    setMsg("liMsg", "Lokal rejimda email yuborilmaydi — parolni sayt egasi (admin) tiklab beradi.", "err");
+    return;
+  }
+  if (!supabase) { setMsg("liMsg", "Demo rejimda parol tiklash yo‘q — hisob faqat shu brauzerda, qayta ro‘yxatdan o‘ting.", "err"); return; }
   const email = $("liEmail").value.trim();
   if (!email) { setMsg("liMsg", "Avval emailingizni yozing.", "err"); return; }
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
@@ -464,19 +562,49 @@ $("forgotBtn").addEventListener("click", async () => {
 });
 $("regForm").addEventListener("submit", async e => {
   e.preventDefault();
-  if (!supabase) { setMsg("rgMsg", "Demo rejim: Supabase ulanmagan, ro‘yxatdan o‘tish talab qilinmaydi.", "err"); return; }
-  const name = $("rgName").value.trim(), email = $("rgEmail").value.trim();
+  const name = $("rgName").value.trim(), email = $("rgEmail").value.trim().toLowerCase();
+  const occupation = $("rgOcc").value || null;
   const p1 = $("rgPass").value, p2 = $("rgPass2").value;
+  if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { setMsg("rgMsg", "Ism va to‘g‘ri email yozing.", "err"); return; }
   if (p1.length < 8) { setMsg("rgMsg", "Parol kamida 8 belgi bo‘lsin.", "err"); return; }
   if (p1 !== p2) { setMsg("rgMsg", "Parollar mos kelmadi.", "err"); return; }
-  const { data, error } = await supabase.auth.signUp({
-    email, password: p1,
-    options: { data: { name, occupation: $("rgOcc").value } },
-  });
-  if (error) { setMsg("rgMsg", uzError(error.message), "err"); return; }
-  setMsg("rgMsg", data.session
-    ? "Ro‘yxatdan o‘tdingiz va kirdingiz."
-    : "Tasdiqlash xabari emailingizga yuborildi — havolani bosib kirishni yakunlang.", "ok");
+
+  if (supabase) {
+    const { data, error } = await supabase.auth.signUp({
+      email, password: p1,
+      options: { data: { name, occupation } },
+    });
+    if (error) { setMsg("rgMsg", uzError(error.message), "err"); return; }
+    setMsg("rgMsg", data.session
+      ? "Ro‘yxatdan o‘tdingiz va kirdingiz."
+      : "Tasdiqlash xabari emailingizga yuborildi — havolani bosib kirishni yakunlang.", "ok");
+    return;
+  }
+  if (localApi) {
+    const r = await fetch("/api/auth/register", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, email, password: p1, occupation }),
+    }).catch(() => null);
+    const d = r ? await r.json().catch(() => ({})) : {};
+    if (!r?.ok) { setMsg("rgMsg", d.error || "Serverga ulanib bo‘lmadi", "err"); return; }
+    currentUser = d.user; profile = null;
+    setMsg("rgMsg", "Ro‘yxatdan o‘tdingiz va kirdingiz.", "ok");
+    setSessionUI(); fillProfile();
+    await loadData(); showView("search"); renderMine();
+    return;
+  }
+  const users = demoUsers();
+  if (users.some(u => u.email === email)) {
+    setMsg("rgMsg", "Bu email allaqachon ro‘yxatdan o‘tgan (demo rejim). Kirishni sinab ko‘ring.", "err");
+    return;
+  }
+  const salt = Date.now().toString(36) + Math.random().toString(36).slice(2);
+  users.push({ name, email, occupation, role: "user", salt, hash: await sha256(salt + p1) });
+  saveDemoUsers(users);
+  localStorage.setItem(LS_SESSION, email);
+  currentUser = { email, name, occupation, role: "user" };
+  setMsg("rgMsg", "Ro‘yxatdan o‘tdingiz (demo rejim: hisob faqat shu brauzerda).", "ok");
+  setSessionUI(); fillProfile(); showView("search"); renderMine();
 });
 $("resetForm").addEventListener("submit", async e => {
   e.preventDefault();
@@ -489,22 +617,52 @@ $("resetForm").addEventListener("submit", async e => {
 });
 $("profileForm").addEventListener("submit", async e => {
   e.preventDefault();
-  if (!supabase || !currentUser) { setMsg("pfMsg", "Demo rejim: profil yo‘q.", "err"); return; }
-  const { error } = await supabase.from("profiles").update({
-    name: $("pfName").value.trim(), occupation: $("pfOcc").value || null,
-  }).eq("id", currentUser.id);
-  if (error) { setMsg("pfMsg", "Xato: " + error.message, "err"); return; }
-  profile = { ...profile, name: $("pfName").value.trim(), occupation: $("pfOcc").value || null };
+  if (!currentUser) { setMsg("pfMsg", "Avval tizimga kiring.", "err"); return; }
+  const name = $("pfName").value.trim(), occupation = $("pfOcc").value || null;
+  if (supabase) {
+    const { error } = await supabase.from("profiles").update({ name, occupation }).eq("id", currentUser.id);
+    if (error) { setMsg("pfMsg", "Xato: " + error.message, "err"); return; }
+    profile = { ...profile, name, occupation };
+  } else if (localApi) {
+    const r = await fetch("/api/auth/profile", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, occupation }),
+    }).catch(() => null);
+    const d = r ? await r.json().catch(() => ({})) : {};
+    if (!r?.ok) { setMsg("pfMsg", d.error || "Serverga ulanib bo‘lmadi", "err"); return; }
+    currentUser = d.user;
+  } else {
+    const users = demoUsers();
+    const rec = users.find(u => u.email === currentUser.email);
+    if (rec) { rec.name = name; rec.occupation = occupation; saveDemoUsers(users); }
+    currentUser = { ...currentUser, name, occupation };
+  }
   setSessionUI();
   setMsg("pfMsg", "Saqlanadi.", "ok");
 });
 $("pfChangePass").addEventListener("click", async () => {
-  if (!supabase || !currentUser) { setMsg("pfMsg", "Demo rejim: profil yo‘q.", "err"); return; }
+  if (!currentUser) { setMsg("pfMsg", "Avval tizimga kiring.", "err"); return; }
   const p1 = $("pfPass").value, p2 = $("pfPass2").value;
   if (p1.length < 8) { setMsg("pfMsg", "Parol kamida 8 belgi bo‘lsin.", "err"); return; }
   if (p1 !== p2) { setMsg("pfMsg", "Parollar mos kelmadi.", "err"); return; }
-  const { error } = await supabase.auth.updateUser({ password: p1 });
-  setMsg("pfMsg", error ? uzError(error.message) : "Parol o‘zgartirildi.", error ? "err" : "ok");
+  if (supabase) {
+    const { error } = await supabase.auth.updateUser({ password: p1 });
+    setMsg("pfMsg", error ? uzError(error.message) : "Parol o‘zgartirildi.", error ? "err" : "ok");
+    return;
+  }
+  if (localApi) {
+    const r = await fetch("/api/auth/password", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password: p1 }),
+    }).catch(() => null);
+    const d = r ? await r.json().catch(() => ({})) : {};
+    setMsg("pfMsg", !r?.ok ? (d.error || "Serverga ulanib bo‘lmadi") : "Parol o‘zgartirildi.", r?.ok ? "ok" : "err");
+    return;
+  }
+  const users = demoUsers();
+  const rec = users.find(u => u.email === currentUser.email);
+  if (rec) { rec.salt = Date.now().toString(36) + Math.random().toString(36).slice(2); rec.hash = await sha256(rec.salt + p1); saveDemoUsers(users); }
+  setMsg("pfMsg", "Parol o‘zgartirildi (demo rejim).", "ok");
 });
 $("logoutBtn").addEventListener("click", logout);
 $("pfLogout").addEventListener("click", logout);
@@ -589,7 +747,25 @@ fetch("hsk_words.json").then(r => r.json()).then(words => {
     });
     setSessionUI(true);
   } else {
-    setSessionUI(true);
-    await loadData();
+    try {
+      const r = await fetch("/api/health");
+      const j = r.ok ? await r.json().catch(() => null) : null;
+      localApi = Boolean(j?.ok);
+    } catch {}
+    if (localApi) {
+      try {
+        const r = await fetch("/api/auth/me");
+        if (r.ok) { const d = await r.json().catch(() => ({})); currentUser = d.user || null; }
+      } catch {}
+      setSessionUI(true);
+      fillProfile();
+      if (currentUser) await loadData();
+    } else {
+      const demo = demoSessionUser();
+      if (demo) currentUser = { email: demo.email, name: demo.name, occupation: demo.occupation, role: demo.role || "user" };
+      setSessionUI(true);
+      fillProfile();
+      await loadData();
+    }
   }
 })();
