@@ -1,0 +1,114 @@
+{"target_word_id": "hsk30-b3-0137", "target_word": "当初", "zh": "当初我不喜欢学习汉语。", "uz": "Dastlab men xitoy tilini o‘rganishni yoqtirmasdim.", "domain": "talim"}
+{"target_word_id": "hsk30-b3-0137", "target_word": "当初", "zh": "当初他一个人去旅行了。", "uz": "Dastlab u yolg‘iz sayohatga ketgan edi.", "domain": "sayohat_transport"}
+{"target_word_id": "hsk30-b3-0137", "target_word": "当初", "zh": "当初我们说好今天去公园。", "uz": "Dastlab biz bugun bog‘ga boramiz deb kelishgan edik.", "domain": "kundalik"}
+{"target_word_id": "hsk30-b3-0137", "target_word": "当初", "zh": "当初工人说三天修好这条路。", "uz": "Dastlab ishchilar bu yo‘lni uch kunda tuzatamiz degan edi.", "domain": "qurilish_texnika"}
+{"target_word_id": "hsk30-b3-0138", "target_word": "当地", "zh": "当地工人在修一座新桥。", "uz": "Mahalliy ishchilar yangi ko‘prik qurmoqda.", "domain": "qurilish_texnika"}
+{"target_word_id": "hsk30-b3-0138", "target_word": "当地", "zh": "当地人做的面条很好吃。", "uz": "Mahalliy aholi tayyorlagan noodle juda mazali.", "domain": "ovqat_uy"}
+{"target_word_id": "hsk30-b3-0138", "target_word": "当地", "zh": "当地公司正在招新工人。", "uz": "Mahalliy kompaniya yangi ishchilarni ishga olmoqda.", "domain": "ish_kasb"}
+{"target_word_id": "hsk30-b3-0138", "target_word": "当地", "zh": "当地农民今年种了很多麦子。", "uz": "Mahalliy dehqonlar bu yil ko‘p bug‘doy ekdi.", "domain": "qishloq_xojaligi"}
+{"target_word_id": "hsk30-b3-0138", "target_word": "当地", "zh": "当地妈妈每天陪孩子去学校。", "uz": "Mahalliy ona har kuni bolani maktabga olib boradi.", "domain": "oila_shaxsiy"}
+{"target_word_id": "hsk30-b3-0139", "target_word": "当然", "zh": "当然可以帮你收麦子。", "uz": "Albatta, bug‘doy yig‘ishda sizga yordam bera olaman.", "domain": "qishloq_xojaligi"}
+{"target_word_id": "hsk30-b3-0139", "target_word": "当然", "zh": "当然可以陪妈妈去买菜。", "uz": "Albatta, onamga sabzavot olishga hamroh bo‘la olaman.", "domain": "oila_shaxsiy"}
+{"target_word_id": "hsk30-b3-0139", "target_word": "当然", "zh": "当然要多喝水多休息。", "uz": "Albatta, ko‘p suv ichib, ko‘p dam olish kerak.", "domain": "sogliq"}
+{"target_word_id": "hsk30-b3-0139", "target_word": "当然", "zh": "当然春天会下雨啊。", "uz": "Albatta, bahorda yomg‘ir yog‘adi.", "domain": "tabiat_obhavo"}
+{"target_word_id": "hsk30-b3-0140", "target_word": "当中", "zh": "森林当中住着很多小鸟。", "uz": "O‘rmon orasida ko‘p mayda qush yashaydi.", "domain": "tabiat_obhavo"}
+{"target_word_id": "hsk30-b3-0140", "target_word": "当中", "zh": "客人当中有人在买手机。", "uz": "Mijozlar orasida telefon sotib olayotgan odam bor.", "domain": "biznes_savdo"}
+{"target_word_id": "hsk30-b3-0140", "target_word": "当中", "zh": "节日当中大家唱歌跳舞。", "uz": "Bayramda hamma kuylaydi va raqsga tushadi.", "domain": "madaniyat_jamiyat"}
+{"target_word_id": "hsk30-b3-0140", "target_word": "当中", "zh": "学生当中有人在认真读书。", "uz": "Talabalar orasida jiddiy kitob o‘qiyotganlar bor.", "domain": "talim"}
+{"target_word_id": "hsk30-b3-0140", "target_word": "当中", "zh": "游客当中有人在拍照。", "uz": "Sayyohlar orasida suratga olayotgan odam bor.", "domain": "sayohat_transport"}
+{"target_word_id": "hsk30-b3-0141", "target_word": "刀", "zh": "老师用小刀削铅笔。", "uz": "O‘qituvchi kichkina pichoq bilan qalam yo‘nadi.", "domain": "talim"}
+{"target_word_id": "hsk30-b3-0141", "target_word": "刀", "zh": "旅行时妈妈带了一把小刀。", "uz": "Sayohatda onam kichkina pichoq olib ketdi.", "domain": "sayohat_transport"}
+{"target_word_id": "hsk30-b3-0141", "target_word": "刀", "zh": "厨房里有一把新刀。", "uz": "Oshxonada yangi pichoq bor.", "domain": "kundalik"}
+{"target_word_id": "hsk30-b3-0141", "target_word": "刀", "zh": "工人用刀打开大纸箱。", "uz": "Ishchi katta karton qutini pichoq bilan ochadi.", "domain": "qurilish_texnika"}
+{"target_word_id": "hsk30-b3-0142", "target_word": "导演", "zh": "导演在工地拍电影。", "uz": "Rejissyor qurilishda film suratga olmoqda.", "domain": "qurilish_texnika"}
+{"target_word_id": "hsk30-b3-0142", "target_word": "导演", "zh": "导演喜欢在家里做饭吃。", "uz": "Rejissyor uyda ovqat pishirishni yaxshi ko‘radi.", "domain": "ovqat_uy"}
+{"target_word_id": "hsk30-b3-0142", "target_word": "导演", "zh": "导演认真地给演员讲戏。", "uz": "Rejissyor aktyorga sahnani jiddiy tushuntiradi.", "domain": "ish_kasb"}
+{"target_word_id": "hsk30-b3-0142", "target_word": "导演", "zh": "导演去村里拍农民的生活。", "uz": "Rejissyor dehqonlar hayotini suratga olish uchun qishloqqa ketdi.", "domain": "qishloq_xojaligi"}
+{"target_word_id": "hsk30-b3-0142", "target_word": "导演", "zh": "导演的女儿喜欢唱歌。", "uz": "Rejissyorning qizi kuylashni yaxshi ko‘radi.", "domain": "oila_shaxsiy"}
+{"target_word_id": "hsk30-b3-0143", "target_word": "到达", "zh": "我们明天到达农村。", "uz": "Biz ertaga qishloqqa yetib boramiz.", "domain": "qishloq_xojaligi"}
+{"target_word_id": "hsk30-b3-0143", "target_word": "到达", "zh": "爸爸晚上到达家里。", "uz": "Dadam kechqurun uyga yetib keldi.", "domain": "oila_shaxsiy"}
+{"target_word_id": "hsk30-b3-0143", "target_word": "到达", "zh": "救护车很快到达医院。", "uz": "Tez yordam mashinasi tezda kasalxonaga yetib keldi.", "domain": "sogliq"}
+{"target_word_id": "hsk30-b3-0143", "target_word": "到达", "zh": "我们到达山脚下时下雨了。", "uz": "Biz tog‘ etagiga yetganimizda yomg‘ir yog‘ayotgan edi.", "domain": "tabiat_obhavo"}
+{"target_word_id": "hsk30-b3-0144", "target_word": "到底", "zh": "这场雨到底什么时候停？", "uz": "Bu yomg‘ir oxiri qachon to‘xtaydi?", "domain": "tabiat_obhavo"}
+{"target_word_id": "hsk30-b3-0144", "target_word": "到底", "zh": "这件衣服到底多少钱？", "uz": "Bu kiyim oxiri qancha turadi?", "domain": "biznes_savdo"}
+{"target_word_id": "hsk30-b3-0144", "target_word": "到底", "zh": "晚会到底几点开始？", "uz": "Tadbir oxiri soat nechada boshlanadi?", "domain": "madaniyat_jamiyat"}
+{"target_word_id": "hsk30-b3-0144", "target_word": "到底", "zh": "这个问题到底怎么做？", "uz": "Bu masala oxiri qanday qilinadi?", "domain": "talim"}
+{"target_word_id": "hsk30-b3-0144", "target_word": "到底", "zh": "火车到底几点到达？", "uz": "Poyezd oxiri soat nechada yetib keladi?", "domain": "sayohat_transport"}
+{"target_word_id": "hsk30-b3-0145", "target_word": "得分", "zh": "他这次考试得分很高。", "uz": "U bu safar imtihonda yuqori ball oldi.", "domain": "talim"}
+{"target_word_id": "hsk30-b3-0145", "target_word": "得分", "zh": "旅行比赛中他得分最多。", "uz": "Sayohat musobaqasida u eng ko‘p ball oldi.", "domain": "sayohat_transport"}
+{"target_word_id": "hsk30-b3-0145", "target_word": "得分", "zh": "游戏得分高的人笑了。", "uz": "O‘yinda yuqori ball olgan kishi kuldi.", "domain": "kundalik"}
+{"target_word_id": "hsk30-b3-0145", "target_word": "得分", "zh": "比赛得分高的是建筑队。", "uz": "Musobaqada yuqori ball olgan jamoa quruvchilar jamoasi bo‘ldi.", "domain": "qurilish_texnika"}
+{"target_word_id": "hsk30-b3-0145", "target_word": "得分", "zh": "做菜比赛他得分最高。", "uz": "Ovqat pishirish musobaqasida u eng yuqori ball oldi.", "domain": "ovqat_uy"}
+{"target_word_id": "hsk30-b3-0146", "target_word": "等待", "zh": "工人正在等待新机器。", "uz": "Ishchilar yangi mashinani kutmoqda.", "domain": "qurilish_texnika"}
+{"target_word_id": "hsk30-b3-0146", "target_word": "等待", "zh": "我们在餐厅等待上菜。", "uz": "Biz restoranda taom kelishini kutmoqdamiz.", "domain": "ovqat_uy"}
+{"target_word_id": "hsk30-b3-0146", "target_word": "等待", "zh": "她在办公室等待老板。", "uz": "U idorada boshliqni kutmoqda.", "domain": "ish_kasb"}
+{"target_word_id": "hsk30-b3-0146", "target_word": "等待", "zh": "农民在地里等待下雨。", "uz": "Dehqon dalada yomg‘irni kutmoqda.", "domain": "qishloq_xojaligi"}
+{"target_word_id": "hsk30-b3-0147", "target_word": "底下", "zh": "大树底下有小草。", "uz": "Katta daraxt tagida kichkina o‘tlar bor.", "domain": "qishloq_xojaligi"}
+{"target_word_id": "hsk30-b3-0147", "target_word": "底下", "zh": "桌子底下有一只小猫。", "uz": "Stol tagida kichkina mushuk bor.", "domain": "oila_shaxsiy"}
+{"target_word_id": "hsk30-b3-0147", "target_word": "底下", "zh": "病人坐在树底下休息。", "uz": "Bemor daraxt tagida o‘tirib dam olmoqda.", "domain": "sogliq"}
+{"target_word_id": "hsk30-b3-0147", "target_word": "底下", "zh": "山底下有一条小河。", "uz": "Tog‘ tagida kichkina daryo bor.", "domain": "tabiat_obhavo"}
+{"target_word_id": "hsk30-b3-0147", "target_word": "底下", "zh": "楼底下有一家小商店。", "uz": "Binoning past qavatida kichkina do‘kon bor.", "domain": "biznes_savdo"}
+{"target_word_id": "hsk30-b3-0148", "target_word": "地区", "zh": "这个地区春天很暖和。", "uz": "Bu hududda bahor juda iliq.", "domain": "tabiat_obhavo"}
+{"target_word_id": "hsk30-b3-0148", "target_word": "地区", "zh": "这个地区有很多商店。", "uz": "Bu hududda ko‘p do‘kon bor.", "domain": "biznes_savdo"}
+{"target_word_id": "hsk30-b3-0148", "target_word": "地区", "zh": "这个地区的人喜欢唱歌。", "uz": "Bu hudud odamlari kuylashni yaxshi ko‘radi.", "domain": "madaniyat_jamiyat"}
+{"target_word_id": "hsk30-b3-0148", "target_word": "地区", "zh": "这个地区的学校很多。", "uz": "Bu hududda maktablar ko‘p.", "domain": "talim"}
+{"target_word_id": "hsk30-b3-0149", "target_word": "电视剧", "zh": "老师让我们看中文电视剧。", "uz": "O‘qituvchi bizga xitoycha teleserial ko‘rishni aytdi.", "domain": "talim"}
+{"target_word_id": "hsk30-b3-0149", "target_word": "电视剧", "zh": "在火车上他看电视剧。", "uz": "Poyezdda u teleserial ko‘rmoqda.", "domain": "sayohat_transport"}
+{"target_word_id": "hsk30-b3-0149", "target_word": "电视剧", "zh": "晚上妈妈看电视剧。", "uz": "Kechqurun onam teleserial ko‘radi.", "domain": "kundalik"}
+{"target_word_id": "hsk30-b3-0149", "target_word": "电视剧", "zh": "工人晚上看电视剧。", "uz": "Ishchilar kechqurun teleserial ko‘radi.", "domain": "qurilish_texnika"}
+{"target_word_id": "hsk30-b3-0149", "target_word": "电视剧", "zh": "爸爸一边吃饭一边看电视剧。", "uz": "Dadam ovqatlanayotib teleserial ko‘radi.", "domain": "ovqat_uy"}
+{"target_word_id": "hsk30-b3-0150", "target_word": "电视台", "zh": "电视台在工地拍新闻。", "uz": "Televideniye qurilishda yangiliklar suratga olmoqda.", "domain": "qurilish_texnika"}
+{"target_word_id": "hsk30-b3-0150", "target_word": "电视台", "zh": "电视台介绍好吃的菜。", "uz": "Televideniye mazali taomlarni tanishtiradi.", "domain": "ovqat_uy"}
+{"target_word_id": "hsk30-b3-0150", "target_word": "电视台", "zh": "她想去电视台上班。", "uz": "U televideniyeda ishlashni xohlaydi.", "domain": "ish_kasb"}
+{"target_word_id": "hsk30-b3-0150", "target_word": "电视台", "zh": "电视台去农村采访。", "uz": "Televideniye qishloqqa intervyu olishga ketdi.", "domain": "qishloq_xojaligi"}
+{"target_word_id": "hsk30-b3-0151", "target_word": "电台", "zh": "农民在田里听电台。", "uz": "Dehqon dalada radiostansiyani tinglamoqda.", "domain": "qishloq_xojaligi"}
+{"target_word_id": "hsk30-b3-0151", "target_word": "电台", "zh": "爷爷每天听电台新闻。", "uz": "Bobom har kuni radio yangiliklarini tinglaydi.", "domain": "oila_shaxsiy"}
+{"target_word_id": "hsk30-b3-0151", "target_word": "电台", "zh": "电台说今天要多穿衣服。", "uz": "Radio bugun qalinroq kiyinish kerakligini aytdi.", "domain": "sogliq"}
+{"target_word_id": "hsk30-b3-0151", "target_word": "电台", "zh": "电台说明天会下雨。", "uz": "Radio ertaga yomg‘ir yog‘ishini aytdi.", "domain": "tabiat_obhavo"}
+{"target_word_id": "hsk30-b3-0151", "target_word": "电台", "zh": "电台在介绍新手机。", "uz": "Radio yangi telefonni reklama qilmoqda.", "domain": "biznes_savdo"}
+{"target_word_id": "hsk30-b3-0152", "target_word": "电子邮件", "zh": "妈妈用电子邮件发来天气照片。", "uz": "Onam elektron pochta orqali ob-havo suratini yubordi.", "domain": "tabiat_obhavo"}
+{"target_word_id": "hsk30-b3-0152", "target_word": "电子邮件", "zh": "她用电子邮件谈生意。", "uz": "U elektron pochta orqali biznesni muhokama qilmoqda.", "domain": "biznes_savdo"}
+{"target_word_id": "hsk30-b3-0152", "target_word": "电子邮件", "zh": "他用电子邮件发节日祝福。", "uz": "U elektron pochta orqali bayram tabrigi yubordi.", "domain": "madaniyat_jamiyat"}
+{"target_word_id": "hsk30-b3-0152", "target_word": "电子邮件", "zh": "老师用电子邮件发作业。", "uz": "O‘qituvchi elektron pochta orqali vazifalarni yubordi.", "domain": "talim"}
+{"target_word_id": "hsk30-b3-0152", "target_word": "电子邮件", "zh": "她用电子邮件订旅馆。", "uz": "U elektron pochta orqali mehmonxona buyurtma qildi.", "domain": "sayohat_transport"}
+{"target_word_id": "hsk30-b3-0153", "target_word": "调", "zh": "钢琴老师在调这架钢琴。", "uz": "Piyano o‘qituvchisi bu pianinoni sozlamoqda.", "domain": "talim"}
+{"target_word_id": "hsk30-b3-0153", "target_word": "调", "zh": "旅行时爸爸调收音机的声音。", "uz": "Sayohatda dadam radio ovozini sozladi.", "domain": "sayohat_transport"}
+{"target_word_id": "hsk30-b3-0153", "target_word": "调", "zh": "他在调手机的音量。", "uz": "U telefon ovozini sozlamoqda.", "domain": "kundalik"}
+{"target_word_id": "hsk30-b3-0153", "target_word": "调", "zh": "工人在调机器的声音。", "uz": "Ishchi mashina ovozini sozlamoqda.", "domain": "qurilish_texnika"}
+{"target_word_id": "hsk30-b3-0154", "target_word": "调查", "zh": "他们在调查大楼的质量。", "uz": "Ular binoning sifatini tekshirmoqda.", "domain": "qurilish_texnika"}
+{"target_word_id": "hsk30-b3-0154", "target_word": "调查", "zh": "他们在调查饭馆的卫生。", "uz": "Ular oshxonaning tozaligini tekshirmoqda.", "domain": "ovqat_uy"}
+{"target_word_id": "hsk30-b3-0154", "target_word": "调查", "zh": "经理在调查公司的工作。", "uz": "Menejer kompaniya ishini tekshirmoqda.", "domain": "ish_kasb"}
+{"target_word_id": "hsk30-b3-0154", "target_word": "调查", "zh": "他们在调查农村的收成。", "uz": "Ular qishloq hosilini tekshirmoqda.", "domain": "qishloq_xojaligi"}
+{"target_word_id": "hsk30-b3-0154", "target_word": "调查", "zh": "家里人在调查孩子学习的情况。", "uz": "Oiladagilar bolaning o‘qish ahvolini tekshirmoqda.", "domain": "oila_shaxsiy"}
+{"target_word_id": "hsk30-b3-0155", "target_word": "订", "zh": "农民订了新的种子。", "uz": "Dehqon yangi urug‘ buyurtma qildi.", "domain": "qishloq_xojaligi"}
+{"target_word_id": "hsk30-b3-0155", "target_word": "订", "zh": "妈妈订了明天的报纸。", "uz": "Onam ertangi gazetani buyurtma qildi.", "domain": "oila_shaxsiy"}
+{"target_word_id": "hsk30-b3-0155", "target_word": "订", "zh": "爸爸订了去医院的车。", "uz": "Dadam kasalxonaga boradigan mashinani buyurtma qildi.", "domain": "sogliq"}
+{"target_word_id": "hsk30-b3-0155", "target_word": "订", "zh": "我们订了去山里玩的票。", "uz": "Biz tog‘ga borish uchun chipta buyurtma qildik.", "domain": "tabiat_obhavo"}
+{"target_word_id": "hsk30-b3-0156", "target_word": "定期", "zh": "农民定期看天气。", "uz": "Dehqon muntazam ob-havoni kuzatadi.", "domain": "tabiat_obhavo"}
+{"target_word_id": "hsk30-b3-0156", "target_word": "定期", "zh": "商店定期进新货。", "uz": "Do‘kon muntazam yangi tovar oladi.", "domain": "biznes_savdo"}
+{"target_word_id": "hsk30-b3-0156", "target_word": "定期", "zh": "图书馆定期开读书会。", "uz": "Kutubxona muntazam kitobxonlik tadbiri o‘tkazadi.", "domain": "madaniyat_jamiyat"}
+{"target_word_id": "hsk30-b3-0156", "target_word": "定期", "zh": "学校定期检查学生视力。", "uz": "Maktab muntazam o‘quvchilar ko‘rish qobiliyatini tekshiradi.", "domain": "talim"}
+{"target_word_id": "hsk30-b3-0156", "target_word": "定期", "zh": "旅行社定期去农村考察。", "uz": "Sayyohlik agentligi muntazam qishloqqa borib tekshiradi.", "domain": "sayohat_transport"}
+{"target_word_id": "hsk30-b3-0157", "target_word": "东部", "zh": "学校在城市的东部。", "uz": "Maktab shaharning sharqida joylashgan.", "domain": "talim"}
+{"target_word_id": "hsk30-b3-0157", "target_word": "东部", "zh": "我们去城市的东部旅行。", "uz": "Biz shaharning sharqiga sayohat qilamiz.", "domain": "sayohat_transport"}
+{"target_word_id": "hsk30-b3-0157", "target_word": "东部", "zh": "他住在城市的东部。", "uz": "U shaharning sharqida yashaydi.", "domain": "kundalik"}
+{"target_word_id": "hsk30-b3-0157", "target_word": "东部", "zh": "工人在东部建新房子。", "uz": "Ishchilar sharqda yangi uy qurmoqda.", "domain": "qurilish_texnika"}
+{"target_word_id": "hsk30-b3-0158", "target_word": "动力", "zh": "这台机器动力很大。", "uz": "Bu mashinaning kuchi juda katta.", "domain": "qurilish_texnika"}
+{"target_word_id": "hsk30-b3-0158", "target_word": "动力", "zh": "厨房机器动力很强。", "uz": "Oshxona mashinasining kuchi juda kuchli.", "domain": "ovqat_uy"}
+{"target_word_id": "hsk30-b3-0158", "target_word": "动力", "zh": "新员工工作动力很强。", "uz": "Yangi xodimning ishlashga ishtiyoqi juda kuchli.", "domain": "ish_kasb"}
+{"target_word_id": "hsk30-b3-0158", "target_word": "动力", "zh": "拖拉机动力很大。", "uz": "Traktor kuchi juda katta.", "domain": "qishloq_xojaligi"}
+{"target_word_id": "hsk30-b3-0158", "target_word": "动力", "zh": "爸爸工作动力很强。", "uz": "Dadamning ishlashga ishtiyoqi juda kuchli.", "domain": "oila_shaxsiy"}
+{"target_word_id": "hsk30-b3-0159", "target_word": "动人", "zh": "村里老人的故事很动人。", "uz": "Qishloqdagi cholning hikoyasi juda ta’sirli.", "domain": "qishloq_xojaligi"}
+{"target_word_id": "hsk30-b3-0159", "target_word": "动人", "zh": "妈妈唱的歌很动人。", "uz": "Onam kuylagan qo‘shiq juda ta’sirli.", "domain": "oila_shaxsiy"}
+{"target_word_id": "hsk30-b3-0159", "target_word": "动人", "zh": "护士的话很动人。", "uz": "Hamshiraning so‘zlari juda ta’sirli.", "domain": "sogliq"}
+{"target_word_id": "hsk30-b3-0159", "target_word": "动人", "zh": "山里的晚霞很动人。", "uz": "Tog‘dagi kechgi quyosh juda ta’sirli go‘zal.", "domain": "tabiat_obhavo"}
+{"target_word_id": "hsk30-b3-0160", "target_word": "读者", "zh": "读者喜欢看天气书。", "uz": "Kitobxonlar ob-havo haqidagi kitoblarni o‘qishni yaxshi ko‘radi.", "domain": "tabiat_obhavo"}
+{"target_word_id": "hsk30-b3-0160", "target_word": "读者", "zh": "读者在书店买新书。", "uz": "Kitobxon kitob do‘konida yangi kitob sotib olmoqda.", "domain": "biznes_savdo"}
+{"target_word_id": "hsk30-b3-0160", "target_word": "读者", "zh": "读者喜欢看节日故事。", "uz": "Kitobxonlar bayram hikoyalarini o‘qishni yaxshi ko‘radi.", "domain": "madaniyat_jamiyat"}
+{"target_word_id": "hsk30-b3-0160", "target_word": "读者", "zh": "读者在图书馆认真读书。", "uz": "Kitobxon kutubxonada jiddiy kitob o‘qimoqda.", "domain": "talim"}
+{"target_word_id": "hsk30-b3-0160", "target_word": "读者", "zh": "读者在火车上读书。", "uz": "Kitobxon poyezdda kitob o‘qimoqda.", "domain": "sayohat_transport"}
+{"target_word_id": "hsk30-b3-0161", "target_word": "短处", "zh": "他的短处是写字慢。", "uz": "Uning kamchiligi yozuvi sekinligi.", "domain": "talim"}
+{"target_word_id": "hsk30-b3-0161", "target_word": "短处", "zh": "他旅行的短处是方向感不好。", "uz": "Uning sayohatdagi kamchiligi yo‘nalish hissi yomonligi.", "domain": "sayohat_transport"}
+{"target_word_id": "hsk30-b3-0161", "target_word": "短处", "zh": "她的短处是不爱说话。", "uz": "Uning kamchiligi gaplashishni yoqtirmasligi.", "domain": "kundalik"}
+{"target_word_id": "hsk30-b3-0161", "target_word": "短处", "zh": "这座房子的短处是太小。", "uz": "Bu uyning kamchiligi juda kichikligi.", "domain": "qurilish_texnika"}
+{"target_word_id": "hsk30-b3-0161", "target_word": "短处", "zh": "这家饭馆的短处是菜太少。", "uz": "Bu oshxonaning kamchiligi taomlari ozligi.", "domain": "ovqat_uy"}

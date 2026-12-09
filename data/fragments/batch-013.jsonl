@@ -1,0 +1,114 @@
+{"target_word_id": "hsk30-b1-0329", "target_word": "生病", "zh": "农民生病了，不能去田里。", "uz": "Dehqon kasal bo‘ldi, dalaga bora olmaydi.", "domain": "qishloq_xojaligi"}
+{"target_word_id": "hsk30-b1-0329", "target_word": "生病", "zh": "爸爸生病了，在家休息。", "uz": "Dadam kasal bo‘ldi, uyda dam olyapti.", "domain": "oila_shaxsiy"}
+{"target_word_id": "hsk30-b1-0329", "target_word": "生病", "zh": "她生病了，要去看医生。", "uz": "U kasal bo‘ldi, shifokorga borishi kerak.", "domain": "sogliq"}
+{"target_word_id": "hsk30-b1-0329", "target_word": "生病", "zh": "天气很冷，容易生病。", "uz": "Havo juda sovuq, kasal bo‘lish oson.", "domain": "tabiat_obhavo"}
+{"target_word_id": "hsk30-b1-0330", "target_word": "生气", "zh": "今天下雨，他有点生气。", "uz": "Bugun yomg‘ir yog‘yapti, u biroz jahli chiqdi.", "domain": "tabiat_obhavo"}
+{"target_word_id": "hsk30-b1-0330", "target_word": "生气", "zh": "顾客等太久，生气了。", "uz": "Mijoz juda uzoq kutib, jahli chiqdi.", "domain": "biznes_savdo"}
+{"target_word_id": "hsk30-b1-0330", "target_word": "生气", "zh": "朋友说话不好听，他生气了。", "uz": "Do‘stining gaplari yomon edi, u jahli chiqdi.", "domain": "madaniyat_jamiyat"}
+{"target_word_id": "hsk30-b1-0330", "target_word": "生气", "zh": "老师批评他，他生气了。", "uz": "O‘qituvchi uni tanqid qildi, u jahli chiqdi.", "domain": "talim"}
+{"target_word_id": "hsk30-b1-0330", "target_word": "生气", "zh": "车晚点了，乘客有点生气。", "uz": "Avtobus kechikdi, yo‘lovchining biroz jahli chiqdi.", "domain": "sayohat_transport"}
+{"target_word_id": "hsk30-b1-0331", "target_word": "生日", "zh": "同学给我买了生日礼物。", "uz": "Sinfdoshim menga tug‘ilgan kun sovg‘asi oldi.", "domain": "talim"}
+{"target_word_id": "hsk30-b1-0331", "target_word": "生日", "zh": "旅行时正好是她的生日。", "uz": "Sayohat payti aynan uning tug‘ilgan kuni ekan.", "domain": "sayohat_transport"}
+{"target_word_id": "hsk30-b1-0331", "target_word": "生日", "zh": "今天是妈妈的生日。", "uz": "Bugun onamning tug‘ilgan kuni.", "domain": "kundalik"}
+{"target_word_id": "hsk30-b1-0331", "target_word": "生日", "zh": "工地老板今天过生日。", "uz": "Qurilish maydoni boshlig‘ining bugun tug‘ilgan kuni.", "domain": "qurilish_texnika"}
+{"target_word_id": "hsk30-b1-0332", "target_word": "十", "zh": "这里有十个工人。", "uz": "Bu yerda o‘nta ishchi bor.", "domain": "qurilish_texnika"}
+{"target_word_id": "hsk30-b1-0332", "target_word": "十", "zh": "桌上有十个苹果。", "uz": "Stolda o‘nta olma bor.", "domain": "ovqat_uy"}
+{"target_word_id": "hsk30-b1-0332", "target_word": "十", "zh": "公司有十个新员工。", "uz": "Kompaniyada o‘nta yangi xodim bor.", "domain": "ish_kasb"}
+{"target_word_id": "hsk30-b1-0332", "target_word": "十", "zh": "田里有十头牛。", "uz": "Dalada o‘nta sigir bor.", "domain": "qishloq_xojaligi"}
+{"target_word_id": "hsk30-b1-0332", "target_word": "十", "zh": "孩子今年十岁了。", "uz": "Bola bu yil o‘n yoshga to‘ldi.", "domain": "oila_shaxsiy"}
+{"target_word_id": "hsk30-b1-0333", "target_word": "时候", "zh": "农民忙的时候不休息。", "uz": "Dehqon band bo‘lganida dam olmaydi.", "domain": "qishloq_xojaligi"}
+{"target_word_id": "hsk30-b1-0333", "target_word": "时候", "zh": "爸爸回家的时候，给我买书。", "uz": "Dadam uyga qaytganda menga kitob sotib oladi.", "domain": "oila_shaxsiy"}
+{"target_word_id": "hsk30-b1-0333", "target_word": "时候", "zh": "生病的时候要多休息。", "uz": "Kasal bo‘lganda ko‘proq dam olish kerak.", "domain": "sogliq"}
+{"target_word_id": "hsk30-b1-0333", "target_word": "时候", "zh": "下雨的时候，天气很凉。", "uz": "Yomg‘ir yog‘ganda havo salqin bo‘ladi.", "domain": "tabiat_obhavo"}
+{"target_word_id": "hsk30-b1-0333", "target_word": "时候", "zh": "忙的时候，老板要工作到很晚。", "uz": "Band paytda boshliq juda kech ishlaydi.", "domain": "biznes_savdo"}
+{"target_word_id": "hsk30-b1-0334", "target_word": "时间", "zh": "今天天气好，我们有时间去公园。", "uz": "Bugun havo yaxshi, parkka borishga vaqtimiz bor.", "domain": "tabiat_obhavo"}
+{"target_word_id": "hsk30-b1-0334", "target_word": "时间", "zh": "商店开门的时间是九点。", "uz": "Do‘kon ochilish vaqti soat to‘qqizda.", "domain": "biznes_savdo"}
+{"target_word_id": "hsk30-b1-0334", "target_word": "时间", "zh": "活动的时间是明天上午。", "uz": "Tadbir vaqti ertaga tushdan oldin.", "domain": "madaniyat_jamiyat"}
+{"target_word_id": "hsk30-b1-0334", "target_word": "时间", "zh": "上课的时间是八点。", "uz": "Dars vaqti soat sakkizda.", "domain": "talim"}
+{"target_word_id": "hsk30-b1-0335", "target_word": "事", "zh": "学校的事情很多，我很忙。", "uz": "Maktabdagi ishlar ko‘p, juda bandman.", "domain": "talim"}
+{"target_word_id": "hsk30-b1-0335", "target_word": "事", "zh": "旅行的事已经准备好了。", "uz": "Sayohat ishlari allaqachon tayyor.", "domain": "sayohat_transport"}
+{"target_word_id": "hsk30-b1-0335", "target_word": "事", "zh": "今天的事情很少。", "uz": "Bugungi ishlar kam.", "domain": "kundalik"}
+{"target_word_id": "hsk30-b1-0335", "target_word": "事", "zh": "工地的事情明天再说。", "uz": "Qurilish maydonidagi ishni ertaga gaplashamiz.", "domain": "qurilish_texnika"}
+{"target_word_id": "hsk30-b1-0335", "target_word": "事", "zh": "做饭的事情我来做。", "uz": "Ovqat pishirish ishini men qilaman.", "domain": "ovqat_uy"}
+{"target_word_id": "hsk30-b1-0336", "target_word": "试", "zh": "工人试了一下新机器。", "uz": "Ishchi yangi mashinani bir sinab ko‘rdi.", "domain": "qurilish_texnika"}
+{"target_word_id": "hsk30-b1-0336", "target_word": "试", "zh": "她试了新做的菜。", "uz": "U yangi pishirilgan taomni tatib ko‘rdi.", "domain": "ovqat_uy"}
+{"target_word_id": "hsk30-b1-0336", "target_word": "试", "zh": "他试着写一份报告。", "uz": "U hisobot yozib ko‘rmoqchi.", "domain": "ish_kasb"}
+{"target_word_id": "hsk30-b1-0336", "target_word": "试", "zh": "农民试了一下新种子。", "uz": "Dehqon yangi urug‘ni bir sinab ko‘rdi.", "domain": "qishloq_xojaligi"}
+{"target_word_id": "hsk30-b1-0337", "target_word": "是", "zh": "他是种地的农民。", "uz": "U yerga ishlaydigan dehqon.", "domain": "qishloq_xojaligi"}
+{"target_word_id": "hsk30-b1-0337", "target_word": "是", "zh": "她是我姐姐。", "uz": "U mening opam.", "domain": "oila_shaxsiy"}
+{"target_word_id": "hsk30-b1-0337", "target_word": "是", "zh": "他是医生，不是病人。", "uz": "U shifokor, bemor emas.", "domain": "sogliq"}
+{"target_word_id": "hsk30-b1-0337", "target_word": "是", "zh": "今天是晴天。", "uz": "Bugun havo ochiq.", "domain": "tabiat_obhavo"}
+{"target_word_id": "hsk30-b1-0337", "target_word": "是", "zh": "这是公司的产品。", "uz": "Bu kompaniyaning mahsuloti.", "domain": "biznes_savdo"}
+{"target_word_id": "hsk30-b1-0338", "target_word": "是不是", "zh": "今天是不是要下雨？", "uz": "Bugun yomg‘ir yog‘adimi?", "domain": "tabiat_obhavo"}
+{"target_word_id": "hsk30-b1-0338", "target_word": "是不是", "zh": "这个是不是我们的货？", "uz": "Bu bizning tovarimizmi?", "domain": "biznes_savdo"}
+{"target_word_id": "hsk30-b1-0338", "target_word": "是不是", "zh": "这是不是中国的节日？", "uz": "Bu Xitoyning bayramimi?", "domain": "madaniyat_jamiyat"}
+{"target_word_id": "hsk30-b1-0338", "target_word": "是不是", "zh": "今天是不是要考试？", "uz": "Bugun imtihon bo‘ladimi?", "domain": "talim"}
+{"target_word_id": "hsk30-b1-0339", "target_word": "手", "zh": "他用手写字。", "uz": "U qo‘li bilan yozadi.", "domain": "talim"}
+{"target_word_id": "hsk30-b1-0339", "target_word": "手", "zh": "司机用手开车门。", "uz": "Haydovchi qo‘li bilan eshikni ochdi.", "domain": "sayohat_transport"}
+{"target_word_id": "hsk30-b1-0339", "target_word": "手", "zh": "我的手很冷。", "uz": "Qo‘lim juda sovuq.", "domain": "kundalik"}
+{"target_word_id": "hsk30-b1-0339", "target_word": "手", "zh": "工人的手受伤了。", "uz": "Ishchining qo‘li jarohatlandi.", "domain": "qurilish_texnika"}
+{"target_word_id": "hsk30-b1-0339", "target_word": "手", "zh": "吃饭前要洗手。", "uz": "Ovqatdan oldin qo‘l yuvish kerak.", "domain": "ovqat_uy"}
+{"target_word_id": "hsk30-b1-0340", "target_word": "手机", "zh": "工地用手机联系。", "uz": "Qurilish maydonida telefon bilan aloqa qiladilar.", "domain": "qurilish_texnika"}
+{"target_word_id": "hsk30-b1-0340", "target_word": "手机", "zh": "吃饭时不要看手机。", "uz": "Ovqatlanganda telefonni qaramang.", "domain": "ovqat_uy"}
+{"target_word_id": "hsk30-b1-0340", "target_word": "手机", "zh": "上班时不要玩手机。", "uz": "Ish vaqtida telefon o‘ynamang.", "domain": "ish_kasb"}
+{"target_word_id": "hsk30-b1-0340", "target_word": "手机", "zh": "农民用手机看天气。", "uz": "Dehqon telefon bilan ob-havoni ko‘radi.", "domain": "qishloq_xojaligi"}
+{"target_word_id": "hsk30-b1-0340", "target_word": "手机", "zh": "我的手机坏了，爸爸帮我修。", "uz": "Telefonim buzuldi, dadam tuzatishga yordam berdi.", "domain": "oila_shaxsiy"}
+{"target_word_id": "hsk30-b1-0341", "target_word": "书", "zh": "农民看了一本书。", "uz": "Dehqon bir kitob o‘qidi.", "domain": "qishloq_xojaligi"}
+{"target_word_id": "hsk30-b1-0341", "target_word": "书", "zh": "姐姐送我一本书。", "uz": "Opam menga bir kitob sovg‘a qildi.", "domain": "oila_shaxsiy"}
+{"target_word_id": "hsk30-b1-0341", "target_word": "书", "zh": "医生写了一本书。", "uz": "Shifokor bir kitob yozdi.", "domain": "sogliq"}
+{"target_word_id": "hsk30-b1-0341", "target_word": "书", "zh": "天气好的时候看一本书。", "uz": "Havo yaxshi paytda bir kitob o‘qiyman.", "domain": "tabiat_obhavo"}
+{"target_word_id": "hsk30-b1-0342", "target_word": "书包", "zh": "下雨天他背着书包去学校。", "uz": "Yomg‘irli kuni u sumkasini ko‘tarib maktabga bordi.", "domain": "tabiat_obhavo"}
+{"target_word_id": "hsk30-b1-0342", "target_word": "书包", "zh": "商店里有新书包卖。", "uz": "Do‘konda yangi sumkalar sotiladi.", "domain": "biznes_savdo"}
+{"target_word_id": "hsk30-b1-0342", "target_word": "书包", "zh": "节日时孩子们背新书包。", "uz": "Bayramda bolalar yangi sumka ko‘taradi.", "domain": "madaniyat_jamiyat"}
+{"target_word_id": "hsk30-b1-0342", "target_word": "书包", "zh": "我的书包里有两本书。", "uz": "Sumkamda ikkita kitob bor.", "domain": "talim"}
+{"target_word_id": "hsk30-b1-0342", "target_word": "书包", "zh": "旅行时我背着书包。", "uz": "Sayohatda men ryukzak ko‘taraman.", "domain": "sayohat_transport"}
+{"target_word_id": "hsk30-b1-0343", "target_word": "书店", "zh": "我们学校旁边有书店。", "uz": "Maktabimiz yonida kitob do‘koni bor.", "domain": "talim"}
+{"target_word_id": "hsk30-b1-0343", "target_word": "书店", "zh": "车站附近有一家书店。", "uz": "Vokzal yaqinida kitob do‘koni bor.", "domain": "sayohat_transport"}
+{"target_word_id": "hsk30-b1-0343", "target_word": "书店", "zh": "我常去书店买书。", "uz": "Men kitob sotib olish uchun kitob do‘koniga tez-tez boraman.", "domain": "kundalik"}
+{"target_word_id": "hsk30-b1-0343", "target_word": "书店", "zh": "工人正在修一个新的书店。", "uz": "Ishchilar yangi kitob do‘konini tuzatyapti.", "domain": "qurilish_texnika"}
+{"target_word_id": "hsk30-b1-0344", "target_word": "树", "zh": "工地旁边有一棵树。", "uz": "Qurilish maydoni yonida bitta daraxt bor.", "domain": "qurilish_texnika"}
+{"target_word_id": "hsk30-b1-0344", "target_word": "树", "zh": "窗前有一棵果树。", "uz": "Deraza oldida bitta mevali daraxt bor.", "domain": "ovqat_uy"}
+{"target_word_id": "hsk30-b1-0344", "target_word": "树", "zh": "公司门口有一棵大树。", "uz": "Kompaniya darvozasida katta daraxt bor.", "domain": "ish_kasb"}
+{"target_word_id": "hsk30-b1-0344", "target_word": "树", "zh": "田里有一棵老树。", "uz": "Dalada bitta keksa daraxt bor.", "domain": "qishloq_xojaligi"}
+{"target_word_id": "hsk30-b1-0344", "target_word": "树", "zh": "爷爷在树下休息。", "uz": "Buvam daraxt tagida dam olyapti.", "domain": "oila_shaxsiy"}
+{"target_word_id": "hsk30-b1-0345", "target_word": "水", "zh": "田里需要很多水。", "uz": "Dalaga ko‘p suv kerak.", "domain": "qishloq_xojaligi"}
+{"target_word_id": "hsk30-b1-0345", "target_word": "水", "zh": "家里没有水了。", "uz": "Uyda suv qolmadi.", "domain": "oila_shaxsiy"}
+{"target_word_id": "hsk30-b1-0345", "target_word": "水", "zh": "生病时要多喝水。", "uz": "Kasal bo‘lganda ko‘p suv ichish kerak.", "domain": "sogliq"}
+{"target_word_id": "hsk30-b1-0345", "target_word": "水", "zh": "河里的水很清。", "uz": "Daryo suvi juda tiniq.", "domain": "tabiat_obhavo"}
+{"target_word_id": "hsk30-b1-0346", "target_word": "水果", "zh": "夏天的水果很甜。", "uz": "Yozgi mevalar juda shirin.", "domain": "tabiat_obhavo"}
+{"target_word_id": "hsk30-b1-0346", "target_word": "水果", "zh": "市场里的水果很便宜。", "uz": "Bozordagi mevalar juda arzon.", "domain": "biznes_savdo"}
+{"target_word_id": "hsk30-b1-0346", "target_word": "水果", "zh": "春节时大家吃水果。", "uz": "Bahor bayramida hamma meva yeydi.", "domain": "madaniyat_jamiyat"}
+{"target_word_id": "hsk30-b1-0346", "target_word": "水果", "zh": "学生们喜欢吃水果。", "uz": "O‘quvchilar meva yeyishni yaxshi ko‘radi.", "domain": "talim"}
+{"target_word_id": "hsk30-b1-0346", "target_word": "水果", "zh": "旅行时我买了水果。", "uz": "Sayohatda men meva sotib oldim.", "domain": "sayohat_transport"}
+{"target_word_id": "hsk30-b1-0347", "target_word": "睡", "zh": "上课时不能睡。", "uz": "Darsda uxlab bo‘lmaydi.", "domain": "talim"}
+{"target_word_id": "hsk30-b1-0347", "target_word": "睡", "zh": "在火车上我睡了四个小时。", "uz": "Poyezdda to‘rt soat uxladim.", "domain": "sayohat_transport"}
+{"target_word_id": "hsk30-b1-0347", "target_word": "睡", "zh": "我每天晚上十一点睡。", "uz": "Men har kuni kechasi o‘n birda uxlayman.", "domain": "kundalik"}
+{"target_word_id": "hsk30-b1-0347", "target_word": "睡", "zh": "工人太累了，想睡一会儿。", "uz": "Ishchi juda charchadi, biroz uxlamoqchi.", "domain": "qurilish_texnika"}
+{"target_word_id": "hsk30-b1-0348", "target_word": "睡觉", "zh": "工人工作累了，要睡觉。", "uz": "Ishchi ishlab charchadi, uxlamoqchi.", "domain": "qurilish_texnika"}
+{"target_word_id": "hsk30-b1-0348", "target_word": "睡觉", "zh": "吃完饭孩子去睡觉。", "uz": "Ovqatdan keyin bola uxlamoqchi bo‘ldi.", "domain": "ovqat_uy"}
+{"target_word_id": "hsk30-b1-0348", "target_word": "睡觉", "zh": "下班后我想回家睡觉。", "uz": "Ishdan keyin uyga borib uxlamoqchiman.", "domain": "ish_kasb"}
+{"target_word_id": "hsk30-b1-0348", "target_word": "睡觉", "zh": "农民天黑后才睡觉。", "uz": "Dehqon faqat qorong‘i tushganda uxlaydi.", "domain": "qishloq_xojaligi"}
+{"target_word_id": "hsk30-b1-0348", "target_word": "睡觉", "zh": "爸爸在房间里睡觉。", "uz": "Dadam xonada uxlayapti.", "domain": "oila_shaxsiy"}
+{"target_word_id": "hsk30-b1-0349", "target_word": "说", "zh": "农民说今年麦子很好。", "uz": "Dehqon bu yil bug‘doy yaxshi, dedi.", "domain": "qishloq_xojaligi"}
+{"target_word_id": "hsk30-b1-0349", "target_word": "说", "zh": "妈妈说今天很开心。", "uz": "Onam bugun juda xursandman, dedi.", "domain": "oila_shaxsiy"}
+{"target_word_id": "hsk30-b1-0349", "target_word": "说", "zh": "医生说你要多休息。", "uz": "Shifokor ko‘proq dam olishing kerak, dedi.", "domain": "sogliq"}
+{"target_word_id": "hsk30-b1-0349", "target_word": "说", "zh": "预报说今天会下雨。", "uz": "Bashoratda bugun yomg‘ir yog‘adi, deyilgan.", "domain": "tabiat_obhavo"}
+{"target_word_id": "hsk30-b1-0349", "target_word": "说", "zh": "老板说今天生意很好。", "uz": "Boshliq bugun savdo yaxshi, dedi.", "domain": "biznes_savdo"}
+{"target_word_id": "hsk30-b1-0350", "target_word": "说话", "zh": "风很大的时候说话听不清。", "uz": "Shamol kuchli bo‘lganda gap eshitilmaydi.", "domain": "tabiat_obhavo"}
+{"target_word_id": "hsk30-b1-0350", "target_word": "说话", "zh": "顾客正在和老板说话。", "uz": "Mijoz boshliq bilan gaplashayapti.", "domain": "biznes_savdo"}
+{"target_word_id": "hsk30-b1-0350", "target_word": "说话", "zh": "在节日里，大家一起说话唱歌。", "uz": "Bayramda hamma birga gaplashib, qo‘shiq aytadi.", "domain": "madaniyat_jamiyat"}
+{"target_word_id": "hsk30-b1-0350", "target_word": "说话", "zh": "上课时不要说话。", "uz": "Darsda gaplashmang.", "domain": "talim"}
+{"target_word_id": "hsk30-b1-0351", "target_word": "四", "zh": "我们班有四十个学生。", "uz": "Sinchimizda qirqta o‘quvchi bor.", "domain": "talim"}
+{"target_word_id": "hsk30-b1-0351", "target_word": "四", "zh": "到北京要四小时。", "uz": "Pekinga to‘rt soat ketadi.", "domain": "sayohat_transport"}
+{"target_word_id": "hsk30-b1-0351", "target_word": "四", "zh": "今天是星期四。", "uz": "Bugun payshanba.", "domain": "kundalik"}
+{"target_word_id": "hsk30-b1-0351", "target_word": "四", "zh": "这里有四个工人。", "uz": "Bu yerda to‘rtta ishchi bor.", "domain": "qurilish_texnika"}
+{"target_word_id": "hsk30-b1-0351", "target_word": "四", "zh": "桌上有四个盘子。", "uz": "Stolda to‘rtta likopcha bor.", "domain": "ovqat_uy"}
+{"target_word_id": "hsk30-b1-0352", "target_word": "送", "zh": "工人送材料去工地。", "uz": "Ishchilar materiallarni qurilish maydoniga yetkazadi.", "domain": "qurilish_texnika"}
+{"target_word_id": "hsk30-b1-0352", "target_word": "送", "zh": "妈妈送汤给我喝。", "uz": "Onam menga sho‘rva olib keldi.", "domain": "ovqat_uy"}
+{"target_word_id": "hsk30-b1-0352", "target_word": "送", "zh": "他每天送文件去公司。", "uz": "U har kuni hujjatlarni kompaniyaga yetkazadi.", "domain": "ish_kasb"}
+{"target_word_id": "hsk30-b1-0352", "target_word": "送", "zh": "农民送菜去市场。", "uz": "Dehqon sabzavotlarni bozorga yetkazadi.", "domain": "qishloq_xojaligi"}
+{"target_word_id": "hsk30-b1-0353", "target_word": "岁", "zh": "爷爷今年七十岁，还种地。", "uz": "Buvam bu yil yetmish yoshda, hamon yerda ishlaydi.", "domain": "qishloq_xojaligi"}
+{"target_word_id": "hsk30-b1-0353", "target_word": "岁", "zh": "妹妹今年五岁了。", "uz": "Singlim bu yil besh yoshga to‘ldi.", "domain": "oila_shaxsiy"}
+{"target_word_id": "hsk30-b1-0353", "target_word": "岁", "zh": "他五十岁了，身体很好。", "uz": "U ellik yoshda, sog‘lig‘i juda yaxshi.", "domain": "sogliq"}
+{"target_word_id": "hsk30-b1-0353", "target_word": "岁", "zh": "天气冷，他八十岁了还出门。", "uz": "Havo sovuq, u sakson yoshda bo‘lsa ham tashqariga chiqadi.", "domain": "tabiat_obhavo"}
+{"target_word_id": "hsk30-b1-0353", "target_word": "岁", "zh": "这位经理四十岁了。", "uz": "Bu boshliq qirq yoshda.", "domain": "biznes_savdo"}

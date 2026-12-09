@@ -1,0 +1,114 @@
+{"target_word_id": "hsk30-b1-0179", "target_word": "介绍", "zh": "老师今天介绍新课文里的生词。", "uz": "O'qituvchi bugun yangi matndagi so'zlarni tanishtiradi.", "domain": "talim"}
+{"target_word_id": "hsk30-b1-0179", "target_word": "介绍", "zh": "导游在车上给游客介绍北京的名胜。", "uz": "Gid avtobusda sayyohlarni Pekin diqqatga sazovor joylari bilan tanishtirib boradi.", "domain": "sayohat_transport"}
+{"target_word_id": "hsk30-b1-0179", "target_word": "介绍", "zh": "请你介绍一下你的新朋友给我认识。", "uz": "Iltimos, yangi do'stingni menga tanishtirib qo'y.", "domain": "kundalik"}
+{"target_word_id": "hsk30-b1-0179", "target_word": "介绍", "zh": "工长给新工人介绍怎样安全地工作。", "uz": "Ustalar boshlig'i yangi ishchilarga qanday xavfsiz ishlashni tanishtirib beradi.", "domain": "qurilish_texnika"}
+{"target_word_id": "hsk30-b1-0179", "target_word": "介绍", "zh": "妈妈介绍她做饭需要什么材料。", "uz": "Onam ovqat tayyorlash uchun qanday masalliqlar kerakligini tanishtirib beradi.", "domain": "ovqat_uy"}
+{"target_word_id": "hsk30-b1-0180", "target_word": "今年", "zh": "今年我们要建一座新的学校。", "uz": "Bu yil biz yangi maktab quramiz.", "domain": "qurilish_texnika"}
+{"target_word_id": "hsk30-b1-0180", "target_word": "今年", "zh": "今年妈妈想学做中国菜。", "uz": "Bu yil onam Xitoy taomini tayyorlashni o'rganmoqchi.", "domain": "ovqat_uy"}
+{"target_word_id": "hsk30-b1-0180", "target_word": "今年", "zh": "今年我在公司工作得很忙。", "uz": "Bu yil kompaniyada juda band ishlayapman.", "domain": "ish_kasb"}
+{"target_word_id": "hsk30-b1-0180", "target_word": "今年", "zh": "今年农民种了很多小麦。", "uz": "Bu yil fermerlar ko'p bug'doy ekdi.", "domain": "qishloq_xojaligi"}
+{"target_word_id": "hsk30-b1-0181", "target_word": "今天", "zh": "今天农民在田里种菜。", "uz": "Bugun fermer dalada sabzavot ekyapti.", "domain": "qishloq_xojaligi"}
+{"target_word_id": "hsk30-b1-0181", "target_word": "今天", "zh": "今天我和家人一起去公园。", "uz": "Bugun men oilam bilan bog'ga boraman.", "domain": "oila_shaxsiy"}
+{"target_word_id": "hsk30-b1-0181", "target_word": "今天", "zh": "今天我有点累，想早点休息。", "uz": "Bugun biroz charchadim, erta dam olmoqchiman.", "domain": "sogliq"}
+{"target_word_id": "hsk30-b1-0181", "target_word": "今天", "zh": "今天天气很好，我们出去走走。", "uz": "Bugun ob-havo yaxshi, keling sayrga chiqamiz.", "domain": "tabiat_obhavo"}
+{"target_word_id": "hsk30-b1-0181", "target_word": "今天", "zh": "今天商店里的客人很多。", "uz": "Bugun do'konga mijozlar ko'p kelyapti.", "domain": "biznes_savdo"}
+{"target_word_id": "hsk30-b1-0182", "target_word": "进", "zh": "风很大，我们快进屋吧。", "uz": "Shamol kuchli, keling tez uyga kiraylik.", "domain": "tabiat_obhavo"}
+{"target_word_id": "hsk30-b1-0182", "target_word": "进", "zh": "客人进商店以后，先看了看手机。", "uz": "Mijoz do'konga kirgach, avval telefonni ko'rdi.", "domain": "biznes_savdo"}
+{"target_word_id": "hsk30-b1-0182", "target_word": "进", "zh": "我们进图书馆的时候要安静。", "uz": "Kutubxonaga kirganimizda jim o'tirishimiz kerak.", "domain": "madaniyat_jamiyat"}
+{"target_word_id": "hsk30-b1-0182", "target_word": "进", "zh": "学生们进教室以后开始学习。", "uz": "O'quvchilar sinfxonaga kirgach o'qishni boshlaydi.", "domain": "talim"}
+{"target_word_id": "hsk30-b1-0183", "target_word": "进来", "zh": "请老师进来坐一坐。", "uz": "Iltimos, o'qituvchi ichkariga kirib o'tirsin.", "domain": "talim"}
+{"target_word_id": "hsk30-b1-0183", "target_word": "进来", "zh": "请大家从前门进来，不要从后面上车。", "uz": "Iltimos, hammangiz old eshikdan kiringlar, orqadan avtobusga chiqmanglar.", "domain": "sayohat_transport"}
+{"target_word_id": "hsk30-b1-0183", "target_word": "进来", "zh": "弟弟跑进来，告诉我他的好消息。", "uz": "Ukam yugurib ichkariga kirdi va menga yaxshi xabarini aytdi.", "domain": "kundalik"}
+{"target_word_id": "hsk30-b1-0183", "target_word": "进来", "zh": "工人推着车进来，车上有很多砖。", "uz": "Ishchi aravani ichkariga surib kirdi, aravada ko'p g'isht bor edi.", "domain": "qurilish_texnika"}
+{"target_word_id": "hsk30-b1-0183", "target_word": "进来", "zh": "妈妈端着热汤进来，屋里很香。", "uz": "Onam issiq sho'rva ko'tarib ichkariga kirdi, xona mazali hidga to'ldi.", "domain": "ovqat_uy"}
+{"target_word_id": "hsk30-b1-0184", "target_word": "进去", "zh": "他走进去看看房子建得怎么样了。", "uz": "U ichkariga kirib uy qanday qurilganini ko'rib chiqadi.", "domain": "qurilish_texnika"}
+{"target_word_id": "hsk30-b1-0184", "target_word": "进去", "zh": "把菜放进去，然后加点盐炒一炒。", "uz": "Avval sabzavotni qozonga soling, keyin ozgina tuz solib qovuring.", "domain": "ovqat_uy"}
+{"target_word_id": "hsk30-b1-0184", "target_word": "进去", "zh": "他拿着报告走进去，交给经理。", "uz": "U hisobotni olib ichkariga kirdi va menejerga topshirdi.", "domain": "ish_kasb"}
+{"target_word_id": "hsk30-b1-0184", "target_word": "进去", "zh": "农民推着小车走进去，车里装着种子。", "uz": "Dehqon aravani surib ichkariga kirdi, aravada urug'lar bor edi.", "domain": "qishloq_xojaligi"}
+{"target_word_id": "hsk30-b1-0185", "target_word": "九", "zh": "田里有九头牛在吃草。", "uz": "Dalada to'qqizta sigir o't yeyapti.", "domain": "qishloq_xojaligi"}
+{"target_word_id": "hsk30-b1-0185", "target_word": "九", "zh": "我家里有九口人，吃饭很热闹。", "uz": "Uyimizda to'qqiz kishi bor, ovqatlanish har doim jonli o'tadi.", "domain": "oila_shaxsiy"}
+{"target_word_id": "hsk30-b1-0185", "target_word": "九", "zh": "我每天走九千步，身体很好。", "uz": "Men har kuni to'qqiz ming qadam yuraman, sog'lig'im yaxshi.", "domain": "sogliq"}
+{"target_word_id": "hsk30-b1-0185", "target_word": "九", "zh": "今天是九月，天气开始凉了。", "uz": "Bugun sentabr, ob-havo salqinlasha boshladi.", "domain": "tabiat_obhavo"}
+{"target_word_id": "hsk30-b1-0185", "target_word": "九", "zh": "这件衣服九十块钱，很便宜。", "uz": "Bu kiyim to'qson yuan, juda arzon.", "domain": "biznes_savdo"}
+{"target_word_id": "hsk30-b1-0186", "target_word": "就", "zh": "天气一热，雪就化了。", "uz": "Havo issiq bo'lishi bilanoq qor erib ketadi.", "domain": "tabiat_obhavo"}
+{"target_word_id": "hsk30-b1-0186", "target_word": "就", "zh": "你买得多，他就给你便宜一点。", "uz": "Ko'p xarid qilsang, u narxni biroz arzonlashtirib beradi.", "domain": "biznes_savdo"}
+{"target_word_id": "hsk30-b1-0186", "target_word": "就", "zh": "大家一到图书馆，就安静地看书。", "uz": "Hamma kutubxonaga kelishi bilanoq jim kitob o'qiy boshlaydi.", "domain": "madaniyat_jamiyat"}
+{"target_word_id": "hsk30-b1-0186", "target_word": "就", "zh": "老师一讲完，我们就做练习。", "uz": "O'qituvchi tushuntirib bo'lishi bilanoq biz mashq qilamiz.", "domain": "talim"}
+{"target_word_id": "hsk30-b1-0186", "target_word": "就", "zh": "火车一到，我们就上车去北京。", "uz": "Poyezd kelishi bilanoq biz minib Pekinga ketamiz.", "domain": "sayohat_transport"}
+{"target_word_id": "hsk30-b1-0187", "target_word": "觉得", "zh": "我觉得这门课很有意思。", "uz": "Men bu fanni juda qiziqarli deb hisoblayman.", "domain": "talim"}
+{"target_word_id": "hsk30-b1-0187", "target_word": "觉得", "zh": "我觉得坐火车比坐汽车舒服。", "uz": "Men poyezdda sayohat avtobusga qaraganda qulayroq deb o'ylayman.", "domain": "sayohat_transport"}
+{"target_word_id": "hsk30-b1-0187", "target_word": "觉得", "zh": "我觉得今天这件衣服很漂亮。", "uz": "Bugun bu kiyim juda chiroyli deb o'ylayman.", "domain": "kundalik"}
+{"target_word_id": "hsk30-b1-0187", "target_word": "觉得", "zh": "工人觉得这座桥建得很结实。", "uz": "Ishchilar bu ko'prik mustahkam qurilgan deb hisoblaydi.", "domain": "qurilish_texnika"}
+{"target_word_id": "hsk30-b1-0188", "target_word": "开", "zh": "工人明天开这台新机器。", "uz": "Ishchilar ertaga bu yangi mashinani ishga tushiradi.", "domain": "qurilish_texnika"}
+{"target_word_id": "hsk30-b1-0188", "target_word": "开", "zh": "妈妈开火做饭，家里很香。", "uz": "Onam olovni yoqib ovqat pishiryapti, uy mazali hidga to'ldi.", "domain": "ovqat_uy"}
+{"target_word_id": "hsk30-b1-0188", "target_word": "开", "zh": "我每天开电脑工作八个小时。", "uz": "Men har kuni kompyuterda sakkiz soat ishlayman.", "domain": "ish_kasb"}
+{"target_word_id": "hsk30-b1-0188", "target_word": "开", "zh": "农民开拖拉机去田里干活。", "uz": "Dehqon dalada ishlash uchun traktor haydab ketadi.", "domain": "qishloq_xojaligi"}
+{"target_word_id": "hsk30-b1-0188", "target_word": "开", "zh": "爸爸开车送我去学校。", "uz": "Otam meni mashinada maktabga olib boradi.", "domain": "oila_shaxsiy"}
+{"target_word_id": "hsk30-b1-0189", "target_word": "开车", "zh": "叔叔开车去田里送水。", "uz": "Tog'am suv yetkazib berish uchun dalaga mashina haydab ketdi.", "domain": "qishloq_xojaligi"}
+{"target_word_id": "hsk30-b1-0189", "target_word": "开车", "zh": "妈妈开车接我回家。", "uz": "Onam mashina haydab meni uyga olib keladi.", "domain": "oila_shaxsiy"}
+{"target_word_id": "hsk30-b1-0189", "target_word": "开车", "zh": "爷爷不能开车，因为眼睛不好。", "uz": "Bobom ko'zi yaxshi ko'rmagani uchun mashina hayday olmaydi.", "domain": "sogliq"}
+{"target_word_id": "hsk30-b1-0189", "target_word": "开车", "zh": "天下雨的时候，他不开车去上班。", "uz": "Yomg'ir yog'ayotganda u ishga mashina haydab bormaydi.", "domain": "tabiat_obhavo"}
+{"target_word_id": "hsk30-b1-0190", "target_word": "开会", "zh": "因为要下雨了，我们今天开会讨论周末去爬山。", "uz": "Yomg'ir yog'ishi kutilayotgani uchun bugun biz dam olish kunlari tog'ga chiqishni muhokama qilamiz.", "domain": "tabiat_obhavo"}
+{"target_word_id": "hsk30-b1-0190", "target_word": "开会", "zh": "经理和同事们开会谈新产品的价钱。", "uz": "Menejer hamkasblar bilan yangi mahsulot narxi haqida yig'ilish o'tkazmoqda.", "domain": "biznes_savdo"}
+{"target_word_id": "hsk30-b1-0190", "target_word": "开会", "zh": "社区的人开会谈怎样帮助老人。", "uz": "Mahalla odamlari keksa insonlarga qanday yordam berishni muhokama qilish uchun yig'ilmoqda.", "domain": "madaniyat_jamiyat"}
+{"target_word_id": "hsk30-b1-0190", "target_word": "开会", "zh": "老师开会的时候，学生们在教室里学习。", "uz": "O'qituvchi yig'ilishda bo'lganida o'quvchilar sinfda o'qiydi.", "domain": "talim"}
+{"target_word_id": "hsk30-b1-0190", "target_word": "开会", "zh": "司机开会讨论怎样安全开车去机场。", "uz": "Haydovchilar aeroportga qanday xavfsiz haydashni yig'ilishda muhokama qilmoqda.", "domain": "sayohat_transport"}
+{"target_word_id": "hsk30-b1-0191", "target_word": "开玩笑", "zh": "同学们上课的时候喜欢开玩笑，老师笑了。", "uz": "O'quvchilar darsda hazillashganda o'qituvchi kulib yubordi.", "domain": "talim"}
+{"target_word_id": "hsk30-b1-0191", "target_word": "开玩笑", "zh": "司机在路上开玩笑，乘客都笑了。", "uz": "Haydovchi yo'lda hazillashdi, yo'lovchilar kulib yuborishdi.", "domain": "sayohat_transport"}
+{"target_word_id": "hsk30-b1-0191", "target_word": "开玩笑", "zh": "朋友之间开玩笑，大家都很开心。", "uz": "Do'stlar orasida hazillashganda hamma xursand bo'ladi.", "domain": "kundalik"}
+{"target_word_id": "hsk30-b1-0191", "target_word": "开玩笑", "zh": "工人们休息的时候开玩笑，笑声很大。", "uz": "Ishchilar dam olayotganda hazillashishdi, kulgu baland bo'ldi.", "domain": "qurilish_texnika"}
+{"target_word_id": "hsk30-b1-0192", "target_word": "看", "zh": "工人每天看图纸建房子。", "uz": "Ishchilar har kuni chizmaga qarab uy quradi.", "domain": "qurilish_texnika"}
+{"target_word_id": "hsk30-b1-0192", "target_word": "看", "zh": "妈妈看锅里的饭好了没有。", "uz": "Onam qozondagi ovqat pishdimi yo'qmi deb qaraydi.", "domain": "ovqat_uy"}
+{"target_word_id": "hsk30-b1-0192", "target_word": "看", "zh": "我看电脑里的文件，然后回信。", "uz": "Men kompyuterdagi fayllarni ko'rib, keyin xatga javob yozaman.", "domain": "ish_kasb"}
+{"target_word_id": "hsk30-b1-0192", "target_word": "看", "zh": "农民每天看天，看看会不会下雨。", "uz": "Dehqon har kuni osmonga qaraydi, yomg'ir yog'adimi yo'qmi deb.", "domain": "qishloq_xojaligi"}
+{"target_word_id": "hsk30-b1-0192", "target_word": "看", "zh": "晚上我看书，弟弟看电视。", "uz": "Kechqurun men kitob o'qiyman, ukam televizor ko'radi.", "domain": "oila_shaxsiy"}
+{"target_word_id": "hsk30-b1-0193", "target_word": "看病", "zh": "农民头疼的时候去看病。", "uz": "Dehqonning boshi og'riganda u vrachga boradi.", "domain": "qishloq_xojaligi"}
+{"target_word_id": "hsk30-b1-0193", "target_word": "看病", "zh": "妈妈带生病的孩子去看病。", "uz": "Onam kasal bolani vrachga olib boradi.", "domain": "oila_shaxsiy"}
+{"target_word_id": "hsk30-b1-0193", "target_word": "看病", "zh": "他发烧了，今天去医院看病。", "uz": "Uning harorati ko'tarildi, bugun shifoxonaga vrachga boradi.", "domain": "sogliq"}
+{"target_word_id": "hsk30-b1-0193", "target_word": "看病", "zh": "天气冷的时候，老人容易生病去看病。", "uz": "Havo sovuq bo'lganda keksa odamlar tez kasallanib shifokorga boradi.", "domain": "tabiat_obhavo"}
+{"target_word_id": "hsk30-b1-0194", "target_word": "看到", "zh": "我们在山上看到了一片云海。", "uz": "Tog'da biz bulutlar dengizini ko'rdik.", "domain": "tabiat_obhavo"}
+{"target_word_id": "hsk30-b1-0194", "target_word": "看到", "zh": "顾客看到新手机，很想买。", "uz": "Mijoz yangi telefonni ko'rib, sotib olgingisi keldi.", "domain": "biznes_savdo"}
+{"target_word_id": "hsk30-b1-0194", "target_word": "看到", "zh": "我在图书馆看到老朋友了。", "uz": "Kutubxonada eski do'stimni ko'rib qoldim.", "domain": "madaniyat_jamiyat"}
+{"target_word_id": "hsk30-b1-0194", "target_word": "看到", "zh": "学生看到黑板上的字，认真地写下来。", "uz": "O'quvchi doskadagi yozuvni ko'rib diqqat bilan yozib oldi.", "domain": "talim"}
+{"target_word_id": "hsk30-b1-0194", "target_word": "看到", "zh": "孩子们在火车上看到外面的山。", "uz": "Bolalar poyezdda tashqaridagi tog'larni ko'rishdi.", "domain": "sayohat_transport"}
+{"target_word_id": "hsk30-b1-0195", "target_word": "看见", "zh": "老师看见学生认真学习，很高兴。", "uz": "O'qituvchi o'quvchilarning diqqat bilan o'qiyotganini ko'rib juda xursand bo'ldi.", "domain": "talim"}
+{"target_word_id": "hsk30-b1-0195", "target_word": "看见", "zh": "我在路上看见一辆红色的汽车。", "uz": "Yo'lda men qizil mashinani ko'rdim.", "domain": "sayohat_transport"}
+{"target_word_id": "hsk30-b1-0195", "target_word": "看见", "zh": "她看见桌子上有我买的花。", "uz": "U stol ustida men sotib olgan gullarni ko'rdi.", "domain": "kundalik"}
+{"target_word_id": "hsk30-b1-0195", "target_word": "看见", "zh": "工人看见新房子建好了，很高兴。", "uz": "Ishchilar yangi uy qurib bitganini ko'rib xursand bo'lishdi.", "domain": "qurilish_texnika"}
+{"target_word_id": "hsk30-b1-0195", "target_word": "看见", "zh": "弟弟看见妈妈做了他喜欢的面条。", "uz": "Ukam onam uning sevimli un taomini tayyorlaganini ko'rdi.", "domain": "ovqat_uy"}
+{"target_word_id": "hsk30-b1-0196", "target_word": "考", "zh": "工人明天考安全知识，要认真准备。", "uz": "Ishchilar ertaga xavfsizlik bo'yicha imtihon topshiradi, jiddiy tayyorlanish kerak.", "domain": "qurilish_texnika"}
+{"target_word_id": "hsk30-b1-0196", "target_word": "考", "zh": "妈妈考我，看看我认不认识这些菜名。", "uz": "Onam meni imtihon qiladi, bu taom nomlarini taniymanmi deb ko'radi.", "domain": "ovqat_uy"}
+{"target_word_id": "hsk30-b1-0196", "target_word": "考", "zh": "公司明天考我们计算机打字。", "uz": "Kompaniya ertaga bizni kompyuterda yozish bo'yicha sinaydi.", "domain": "ish_kasb"}
+{"target_word_id": "hsk30-b1-0196", "target_word": "考", "zh": "村里考年轻人会不会开拖拉机。", "uz": "Qishloqda yoshlarning traktor hayday olishini sinashadi.", "domain": "qishloq_xojaligi"}
+{"target_word_id": "hsk30-b1-0197", "target_word": "考试", "zh": "农民的孩子明天考试，今天在家复习。", "uz": "Dehqonning bolasi ertaga imtihon beradi, bugun uyda takrorlayapti.", "domain": "qishloq_xojaligi"}
+{"target_word_id": "hsk30-b1-0197", "target_word": "考试", "zh": "姐姐每天为考试很努力地学习。", "uz": "Opam har kuni imtihon uchun astoydil o'qiydi.", "domain": "oila_shaxsiy"}
+{"target_word_id": "hsk30-b1-0197", "target_word": "考试", "zh": "生病以后，我先休息再去考试。", "uz": "Kasallanganimdan keyin avval dam olaman, keyin imtihonga boraman.", "domain": "sogliq"}
+{"target_word_id": "hsk30-b1-0197", "target_word": "考试", "zh": "因为下雪，学生要推迟考试。", "uz": "Qor yog'ayotgani sababli o'quvchilar imtihonni kechiktirishi kerak.", "domain": "tabiat_obhavo"}
+{"target_word_id": "hsk30-b1-0197", "target_word": "考试", "zh": "想当我的店员，先要通过考试。", "uz": "Mening do'konimda ishlashni istagan kishi avval imtihondan o'tishi kerak.", "domain": "biznes_savdo"}
+{"target_word_id": "hsk30-b1-0198", "target_word": "渴", "zh": "天气热的时候人很容易渴。", "uz": "Havo issiq bo'lganda odam tez chanqaydi.", "domain": "tabiat_obhavo"}
+{"target_word_id": "hsk30-b1-0198", "target_word": "渴", "zh": "在商店跑了一天，我渴得想买水喝。", "uz": "Do'konda butun kun yurganimdan chanqab, suv sotib olgim keldi.", "domain": "biznes_savdo"}
+{"target_word_id": "hsk30-b1-0198", "target_word": "渴", "zh": "听了很长的演讲，大家都渴了。", "uz": "Uzoq ma'ruzani tinglab, hamma chanqadi.", "domain": "madaniyat_jamiyat"}
+{"target_word_id": "hsk30-b1-0198", "target_word": "渴", "zh": "上完体育课以后，我又渴又累。", "uz": "Jismoniy tarbiya darsidan keyin ham chanqadim, ham charchadim.", "domain": "talim"}
+{"target_word_id": "hsk30-b1-0199", "target_word": "课", "zh": "今天的汉语课很有意思。", "uz": "Bugungi xitoy tili darsi juda qiziqarli.", "domain": "talim"}
+{"target_word_id": "hsk30-b1-0199", "target_word": "课", "zh": "火车上的人都在听课。", "uz": "Poyezddagi odamlar dars tinglashmoqda.", "domain": "sayohat_transport"}
+{"target_word_id": "hsk30-b1-0199", "target_word": "课", "zh": "我晚上上完课以后回家吃饭。", "uz": "Men kechqurun darsdan keyin uyga ovqatlangani boraman.", "domain": "kundalik"}
+{"target_word_id": "hsk30-b1-0199", "target_word": "课", "zh": "工地上有安全课，工人们都要听。", "uz": "Qurilishda xavfsizlik darsi bor, barcha ishchilar uni tinglashi kerak.", "domain": "qurilish_texnika"}
+{"target_word_id": "hsk30-b1-0199", "target_word": "课", "zh": "妈妈在厨房给我上了一课，教我做面条。", "uz": "Onam oshxonada menga saboq berdi, lag'mon tayyorlashni o'rgatdi.", "domain": "ovqat_uy"}
+{"target_word_id": "hsk30-b1-0200", "target_word": "课本", "zh": "工人在工地上看安全知识课本。", "uz": "Ishchi qurilishda xavfsizlik bo'yicha darslikni o'qiyapti.", "domain": "qurilish_texnika"}
+{"target_word_id": "hsk30-b1-0200", "target_word": "课本", "zh": "吃饭前我看一会儿课本，妈妈叫我吃饭。", "uz": "Ovqatlanishdan oldin men biroz darslikni o'qiyman, onam ovqatga chaqiradi.", "domain": "ovqat_uy"}
+{"target_word_id": "hsk30-b1-0200", "target_word": "课本", "zh": "他把课本放在办公桌上，开始工作。", "uz": "U darslikni ofis stoliga qo'yib, ishlay boshladi.", "domain": "ish_kasb"}
+{"target_word_id": "hsk30-b1-0200", "target_word": "课本", "zh": "孩子带课本去田边，休息时看书。", "uz": "Bola darslikni dala chetiga olib boradi, dam olayotganda kitob o'qiydi.", "domain": "qishloq_xojaligi"}
+{"target_word_id": "hsk30-b1-0201", "target_word": "课文", "zh": "农民的孩子在家里读汉语课文。", "uz": "Dehqonning bolasi uyda xitoycha matnni o'qiyapti.", "domain": "qishloq_xojaligi"}
+{"target_word_id": "hsk30-b1-0201", "target_word": "课文", "zh": "姐姐教我读课文，我慢慢学会了。", "uz": "Opam menga matnni o'qishni o'rgatdi, men sekin o'rganib oldim.", "domain": "oila_shaxsiy"}
+{"target_word_id": "hsk30-b1-0201", "target_word": "课文", "zh": "生病好了以后，我开始读课文。", "uz": "Kasalimdan tuzalgach, matn o'qishni boshladim.", "domain": "sogliq"}
+{"target_word_id": "hsk30-b1-0201", "target_word": "课文", "zh": "窗外下雨，我在家读课文。", "uz": "Tashqarida yomg'ir yog'yapti, men uyda matn o'qiyapman.", "domain": "tabiat_obhavo"}
+{"target_word_id": "hsk30-b1-0201", "target_word": "课文", "zh": "店员休息的时候读汉语课文。", "uz": "Sotuvchi dam olayotganda xitoycha matn o'qiydi.", "domain": "biznes_savdo"}
+{"target_word_id": "hsk30-b1-0202", "target_word": "口", "zh": "因为天干，我口渴，想喝水。", "uz": "Havo quruq bo'lgani uchun men chanqadim, suv ichgim keldi.", "domain": "tabiat_obhavo"}
+{"target_word_id": "hsk30-b1-0202", "target_word": "口", "zh": "客人买水，因为他们口渴。", "uz": "Mijozlar chanqagani uchun suv sotib olmoqda.", "domain": "biznes_savdo"}
+{"target_word_id": "hsk30-b1-0202", "target_word": "口", "zh": "社区里有一句口号，叫多读书。", "uz": "Mahallada ko'p kitob o'qi degan shior bor.", "domain": "madaniyat_jamiyat"}
+{"target_word_id": "hsk30-b1-0202", "target_word": "口", "zh": "老师让我们张开口，读生词。", "uz": "O'qituvchi og'zimizni ochib yangi so'zlarni o'qishimizni aytdi.", "domain": "talim"}
+{"target_word_id": "hsk30-b1-0202", "target_word": "口", "zh": "火车门口站着很多人等着上车。", "uz": "Poyezd eshigi oldida ko'p odam minib olishni kutib turibdi.", "domain": "sayohat_transport"}
+{"target_word_id": "hsk30-b1-0203", "target_word": "块", "zh": "老师给我一块橡皮，我写错了字。", "uz": "O'qituvchi menga bir bo'lak o'chirg'ich berdi, men so'zni xato yozdim.", "domain": "talim"}
+{"target_word_id": "hsk30-b1-0203", "target_word": "块", "zh": "司机把车停在一块空地上休息。", "uz": "Haydovchi mashinani bo'sh maydonga to'xtatib dam oldi.", "domain": "sayohat_transport"}
+{"target_word_id": "hsk30-b1-0203", "target_word": "块", "zh": "桌上有一块面包，我慢慢吃。", "uz": "Stol ustida bir bo'lak non bor, men sekin yeyapman.", "domain": "kundalik"}
+{"target_word_id": "hsk30-b1-0203", "target_word": "块", "zh": "工人搬来一块砖，开始建墙。", "uz": "Ishchi bir g'isht olib kelib, devor qurishni boshladi.", "domain": "qurilish_texnika"}

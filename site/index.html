@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O‘zbekcha ↔ Xitoycha parallel korpus</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="watermark" aria-hidden="true">语料库</div>
+  <h1>汉语 ↔ O‘zbekcha parallel korpus</h1>
+  <p id="stats">Yuklanmoqda…</p>
+  <nav class="tabs">
+    <button data-view="search" class="active">Qidiruv</button>
+    <button data-view="stats">Statistika</button>
+    <button data-view="add">Gap qo‘shish</button>
+    <button data-view="about">Korpus haqida</button>
+  </nav>
+</header>
+
+<!-- QIDIRUV -->
+<section id="view-search" class="view">
+  <div class="controls">
+    <label class="searchbox">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="21" y2="21"/></svg>
+      <input id="q" type="search" placeholder="So‘z yozing: xitoycha, o‘zbekcha yoki pinyin…">
+    </label>
+    <select id="direction" title="Tarjima yo‘nalishi">
+      <option value="zh-uz">Xitoycha → O‘zbekcha</option>
+      <option value="uz-zh">O‘zbekcha → Xitoycha</option>
+    </select>
+    <label><input type="checkbox" id="whole"> Butun so‘z</label>
+    <select id="level">
+      <option value="">Barcha darajalar</option>
+      <option value="1">HSK 1</option>
+      <option value="2">HSK 2</option>
+      <option value="3">HSK 3</option>
+    </select>
+    <select id="genre"><option value="">Barcha sohalar</option></select>
+    <label><input type="checkbox" id="showPinyin" checked> Pinyin</label>
+  </div>
+  <main id="list"></main>
+  <nav class="pager">
+    <button id="prev">← Oldingi</button>
+    <span id="pageInfo"></span>
+    <button id="next">Keyingi →</button>
+  </nav>
+</section>
+
+<!-- STATISTIKA -->
+<section id="view-stats" class="view" hidden>
+  <div id="statCards" class="stat-cards"></div>
+  <div class="stat-grid">
+    <div class="stat-block"><h2>Darajalar bo‘yicha</h2><div id="byLevel"></div></div>
+    <div class="stat-block"><h2>Sohalar (janr) bo‘yicha</h2><div id="byGenre"></div></div>
+    <div class="stat-block"><h2>Eng ko‘p uchraydigan o‘zbekcha so‘zlar</h2><div id="topUz"></div></div>
+    <div class="stat-block"><h2>Eng ko‘p uchraydigan xitoycha belgilar</h2><div id="topZh"></div></div>
+  </div>
+</section>
+
+<!-- GAP QO‘SHISH -->
+<section id="view-add" class="view" hidden>
+  <form id="addForm" class="add-form">
+    <h2>Yangi gap juftligi</h2>
+    <label>Xitoycha gap (X)
+      <textarea id="fZh" rows="2" required placeholder="Masalan: 我喜欢学习汉语。"></textarea>
+    </label>
+    <label>O‘zbekcha tarjima (Y)
+      <textarea id="fUz" rows="2" required placeholder="Masalan: Menga xitoy tilini o‘rganish yoqadi."></textarea>
+    </label>
+    <label>Manba (majburiy)
+      <input id="fSource" required placeholder="Kitob, sayt, suhbat, o‘qituvchi va h.k.">
+    </label>
+    <label>Sohasi (janri)
+      <select id="fGenre">
+        <option>kundalik</option><option>oila_shaxsiy</option><option>talim</option>
+        <option>ish_kasb</option><option>biznes_savdo</option><option>qurilish_texnika</option>
+        <option>sogliq</option><option>sayohat_transport</option><option>qishloq_xojaligi</option>
+        <option>madaniyat_jamiyat</option><option>ovqat_uy</option><option>tabiat_obhavo</option>
+      </select>
+    </label>
+    <button type="submit" id="fSubmit">Saqlash</button>
+    <p id="fMsg" class="form-msg"></p>
+    <p class="hint">Yangi yozuvlar <code>data/additions.jsonl</code> fayliga qo‘shiladi va <code>checked = false</code> (tekshirilmagan) bo‘ladi.</p>
+  </form>
+</section>
+
+<!-- KORPUS HAQIDA -->
+<section id="view-about" class="view" hidden>
+  <div class="about">
+    <h2>Parallel korpus nima?</h2>
+    <p>Bu — xitoycha (X) va o‘zbekcha (Y) gaplarning bir-biriga moslangan to‘plami: har bir xitoycha gapda uning o‘zbekcha tarjimasi bor. Qidiruvda so‘z yozsangiz, uning konteksti va tarjimasi birga ko‘rinadi.</p>
+    <h2>Ma’lumot modeli</h2>
+    <p><code>id</code> — yozuv raqami; <code>text_x</code> — xitoycha gap; <code>text_y</code> — o‘zbekcha tarjima; <code>source</code> — manba; <code>genre</code> — soha/janr; <code>year</code> — manba yili (hozircha noma’lum); <code>license</code> — litsenziya holati; <code>checked</code> — odam tekshirganmi.</p>
+    <p>Qo‘shimcha maydonlar: <code>pinyin</code> (xitoycha talaffuz), <code>audio</code> (ovoz fayli), <code>hsk_level</code> (1–3), <code>target_word</code> (gap qaysi HSK so‘ziga tuzilgan).</p>
+    <h2>Manba va litsenziya</h2>
+    <p>Gaplar AI yordamida HSK 3.0 (2021 standarti, 1–3 daraja) so‘zlari asosida tuzilgan. So‘zlar ro‘yxati: HSK University (CC BY 4.0). Barcha yozuvlar hozircha <code>checked=false</code> — nashrdan oldin odam tekshirishi kerak.</p>
+    <h2>Yuklab olish</h2>
+    <p>
+      <a class="dl" href="data.json" download>JSON</a>
+      <button class="dl" id="dlTsv" type="button">TSV</button>
+      <button class="dl" id="dlTmx" type="button">TMX</button>
+    </p>
+    <p class="hint">«Butun so‘z» rejimi: xitoycha va pinyin uchun qism match, o‘zbekcha uchun alohida so‘z (token) sifatida aniq moslik.</p>
+  </div>
+</section>
+
+<footer>
+  <p>O‘zbekcha ↔ Xitoycha parallel korpus — MVP sayti. X = xitoycha, Y = o‘zbekcha.</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
