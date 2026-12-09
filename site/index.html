@@ -3,13 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>O‘zbekcha ↔ Xitoycha parallel korpus</title>
+<title>汉语 ↔ O‘zbekcha multikorpus</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
   <div class="watermark" aria-hidden="true">语料库</div>
-  <h1>汉语 ↔ O‘zbekcha parallel korpus</h1>
+  <div class="authbar">
+    <button type="button" class="auth-open" data-mode="login">Kirish</button>
+    <button type="button" class="auth-open primary" data-mode="register">Ro‘yxatdan o‘tish</button>
+  </div>
+  <h1>汉语 ↔ O‘zbekcha multikorpus</h1>
   <p id="stats">Yuklanmoqda…</p>
   <nav class="tabs">
     <button data-view="search" class="active">Qidiruv</button>
@@ -21,6 +25,22 @@
 
 <!-- QIDIRUV -->
 <section id="view-search" class="view">
+  <div class="hero">
+    <h2>Xitoycha va o‘zbekcha gaplar bir joyda</h2>
+    <p>Bu korpus xitoycha gaplarni o‘zbekcha tarjimasi bilan juftlab saqlaydi. So‘z yozasiz, u qanday gaplarda ishlatilishini va qanday tarjima qilinganini ko‘rasiz.</p>
+    <div class="hero-actions">
+      <button type="button" class="auth-open primary" data-mode="register">Ro‘yxatdan o‘tish</button>
+      <button type="button" class="auth-open" data-mode="login">Kirish</button>
+    </div>
+    <button type="button" class="example-card" id="exampleCard" title="Shu so‘zni korpusda qidirish">
+      <span class="ex-q">学生…</span>
+      <span class="ex-line"><span class="ex-zh">我是学生。</span> <span class="ex-pin">wǒ shì xuésheng.</span></span>
+      <span class="ex-line ex-uz">Men talabaman.</span>
+      <span class="ex-hint">▶ Korpusda «学生» ni qidirib ko‘rish</span>
+    </button>
+    <p class="hero-note">Bitta gap, ikki til. Korpusning har bir yozuvi shunday juftlikdan iborat.</p>
+  </div>
+
   <div class="controls">
     <label class="searchbox">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="21" y2="21"/></svg>
@@ -46,6 +66,39 @@
     <span id="pageInfo"></span>
     <button id="next">Keyingi →</button>
   </nav>
+
+  <div class="landing">
+    <h2>Korpus nima?</h2>
+    <p>Korpus — matnlar to‘plami. Parallel korpusda har bir xitoycha gapning yoniga uning o‘zbekcha tarjimasi qo‘yiladi. Tarjimonlar, o‘qituvchilar va tilni o‘rganayotganlar undan so‘zning haqiqiy qo‘llanishini ko‘rish uchun foydalanadi.</p>
+
+    <h2>Nimalar qila olasiz?</h2>
+    <div class="feature-grid">
+      <button type="button" class="feature-card" data-goto="search">
+        <strong>Qidirish</strong><span>Iyeroglif, pinyin yoki o‘zbekcha so‘z bilan, ikki yo‘nalishda.</span>
+      </button>
+      <button type="button" class="feature-card" data-goto="search">
+        <strong>Toraytirish</strong><span>HSK darajasi va soha bo‘yicha, butun so‘z rejimida.</span>
+      </button>
+      <button type="button" class="feature-card" data-goto="stats">
+        <strong>Statistika</strong><span>Qancha gap, qaysi so‘zlar ko‘p uchraydi.</span>
+      </button>
+      <button type="button" class="feature-card" data-goto="add">
+        <strong>Gap qo‘shish</strong><span>O‘zingiz topgan juftlikni tekshiruvga yuborish.</span>
+      </button>
+    </div>
+
+    <h2>Kimlar uchun?</h2>
+    <p>Xitoy tilini o‘rganuvchilar, tarjimonlar, o‘qituvchilar va tadqiqotchilar uchun.</p>
+
+    <div class="cta">
+      <p><strong>Funksiyalardan foydalanish uchun tizimga kiring.</strong></p>
+      <p>Ro‘yxatdan o‘tish bepul va bir daqiqa oladi.</p>
+      <div class="hero-actions">
+        <button type="button" class="auth-open primary" data-mode="register">Ro‘yxatdan o‘tish</button>
+        <button type="button" class="auth-open" data-mode="login">Kirish</button>
+      </div>
+    </div>
+  </div>
 </section>
 
 <!-- STATISTIKA -->
@@ -106,9 +159,45 @@
   </div>
 </section>
 
-<footer>
-  <p>O‘zbekcha ↔ Xitoycha parallel korpus — MVP sayti. X = xitoycha, Y = o‘zbekcha.</p>
+<footer class="site-footer">
+  <div class="footer-grid">
+    <div>
+      <div class="footer-brand">汉语 ↔ O‘zbekcha multikorpusi</div>
+      <p>Xitoycha va o‘zbekcha parallel gaplar korpusi. Hozircha MVP (sinov) versiyasi.</p>
+    </div>
+    <nav aria-label="Menyu">
+      <h3>Menyu</h3>
+      <button type="button" data-goto="add">Tahrirlash <span class="badge">BETA</span></button>
+      <button type="button" data-goto="about">Korpus haqida</button>
+      <span class="soon">Yangiliklar <em>tez orada</em></span>
+      <span class="soon">Lug‘atlar <em>tez orada</em></span>
+      <span class="soon">Mijozlar uchun <em>tez orada</em></span>
+      <span class="soon">Mobil ilovalarimiz <em>tez orada</em></span>
+    </nav>
+    <nav aria-label="Yordam">
+      <h3>Yordam</h3>
+      <button type="button" data-goto="about">Yordam bo‘limi</button>
+      <button type="button" data-goto="about">Foydalanish tartibi</button>
+      <button type="button" class="auth-open" data-mode="login">Shaxsiy kabinet</button>
+      <a href="mailto:manzil@misol.uz">Murojaat uchun</a>
+    </nav>
+    <div class="footer-contact" id="contact">
+      <h3>Aloqa</h3>
+      <p><a href="tel:+998946134643">+998 94 613 46 43</a></p>
+      <p><a href="mailto:manzil@misol.uz">manzil@misol.uz</a></p>
+    </div>
+  </div>
+  <p class="copyright">© 2026 汉语 ↔ O‘zbekcha multikorpusi</p>
 </footer>
+
+<div id="authModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="modal-card">
+    <h3 id="authTitle">Kirish</h3>
+    <p>Hisoblar (kirish / ro‘yxatdan o‘tish) MVPdan keyingi bosqichda qo‘shiladi. Hozircha korpus ochiq — barcha funksiyalar ro‘yxatsiz ishlaydi, shaxsiy kabinet talab qilinmaydi.</p>
+    <button type="button" id="authClose">Tushundim</button>
+  </div>
+</div>
+
 <script src="app.js"></script>
 </body>
 </html>

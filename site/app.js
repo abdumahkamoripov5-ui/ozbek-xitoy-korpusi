@@ -217,11 +217,42 @@ $("dlTmx").addEventListener("click", () => {
 });
 
 /* ---------- wiring ---------- */
-document.querySelectorAll(".tabs button").forEach(btn => btn.addEventListener("click", () => {
-  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("active", b === btn));
-  document.querySelectorAll(".view").forEach(v => v.hidden = v.id !== "view-" + btn.dataset.view);
-  if (btn.dataset.view === "stats") renderStats();
+function showView(name) {
+  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("active", b.dataset.view === name));
+  document.querySelectorAll(".view").forEach(v => v.hidden = v.id !== "view-" + name);
+  if (name === "stats") renderStats();
+  window.scrollTo({ top: 0 });
+}
+document.querySelectorAll(".tabs button").forEach(btn =>
+  btn.addEventListener("click", () => showView(btn.dataset.view)));
+document.querySelectorAll("[data-goto]").forEach(el => el.addEventListener("click", () => {
+  showView(el.dataset.goto);
+  if (el.dataset.goto === "search") setTimeout(() => els.q.focus(), 50);
 }));
+
+/* Auth modal: accounts are a later stage; the corpus is open for now. */
+const authModal = $("authModal");
+if (authModal) {
+  const openAuth = mode => {
+    $("authTitle").textContent = mode === "register" ? "Ro‘yxatdan o‘tish" : "Kirish";
+    authModal.hidden = false;
+    $("authClose").focus();
+  };
+  document.querySelectorAll(".auth-open").forEach(b =>
+    b.addEventListener("click", () => openAuth(b.dataset.mode)));
+  $("authClose").addEventListener("click", () => authModal.hidden = true);
+  authModal.addEventListener("click", e => { if (e.target === authModal) authModal.hidden = true; });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") authModal.hidden = true; });
+}
+
+/* Example card -> search that word in the corpus. */
+const exampleCard = $("exampleCard");
+if (exampleCard) exampleCard.addEventListener("click", () => {
+  els.q.value = "学生";
+  els.whole.checked = false;
+  page = 0; render();
+  document.querySelector(".controls").scrollIntoView({ behavior: "smooth" });
+});
 for (const el of [els.q, els.level, els.genre, els.direction]) {
   el.addEventListener("input", () => { page = 0; render(); });
   el.addEventListener("change", () => { page = 0; render(); });
