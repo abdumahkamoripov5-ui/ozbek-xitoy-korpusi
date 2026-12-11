@@ -30,6 +30,13 @@ local tooling, in `.env.local` (gitignored; copy `.env.example`):
      `pairs` via Table Editor), then run
      `supabase/migrations/20261211_production.sql` (idempotent,
      non-destructive).
+   - **Existing production projects (stats widgets)**: also run
+     `supabase/migrations/20261211_stats2.sql` in SQL Editor. It replaces
+     `stats_overview()` with the v3 shape (unique_words, top_uz/top_zh,
+     by_month, top_contributors). Without it `/api/stats` returns only the
+     basic counts and the frontend hides those blocks. Contributor names in
+     the public RPC never fall back to email addresses (privacy); the API
+     handler sanitizes this too, but apply the migration regardless.
 4. Import the corpus (service_role key in env, never committed):
    ```powershell
    python scripts/import_to_supabase.py            # dry-run plan

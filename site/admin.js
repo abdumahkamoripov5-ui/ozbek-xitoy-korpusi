@@ -3,6 +3,29 @@ const $ = id => document.getElementById(id);
 const listEl = $("adminList"), msgEl = $("adminMsg"), tokenInput = $("tokenInput");
 
 function esc(s) { const d = document.createElement("div"); d.textContent = s ?? ""; return d.innerHTML; }
+function escAttr(s) { return esc(s).replace(/"/g, "&quot;"); }
+/* Pending rows have no mp3 yet — listen via browser TTS (zh-CN voice). */
+let speakingBtn = null;
+function speakZh(btn, text) {
+  if (!text || !("speechSynthesis" in window)) return;
+  if (speakingBtn === btn && window.speechSynthesis.speaking) {
+    window.speechSynthesis.cancel();
+    btn.textContent = "▶ Tinglash";
+    speakingBtn = null;
+    return;
+  }
+  window.speechSynthesis.cancel();
+  if (speakingBtn) speakingBtn.textContent = "▶ Tinglash";
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "zh-CN";
+  const voice = window.speechSynthesis.getVoices().find(v => /^zh[-_]/i.test(v.lang));
+  if (voice) u.voice = voice;
+  u.rate = 0.92;
+  speakingBtn = btn;
+  btn.textContent = "⏸ To‘xtatish";
+  u.onend = u.onerror = () => { if (speakingBtn === btn) { btn.textContent = "▶ Tinglash"; speakingBtn = null; } };
+  window.speechSynthesis.speak(u);
+}
 function setMsg(text, cls) { msgEl.textContent = text || ""; msgEl.className = "form-msg " + (cls || ""); }
 function token() { return sessionStorage.getItem("corpus_admin_token") || ""; }
 
@@ -47,6 +70,7 @@ async function load() {
         <span class="tag">Manba: ${esc(r.source_text)}</span>
         <span class="tag">${esc(r.domain)}</span>
         <span class="tag">${esc((r.submitted_at || "").replace("T", " ").slice(0, 19))} (UTC)</span>
+        <button type="button" class="play" data-zh="${escAttr(r.zh_hans || "")}" aria-label="Xitoycha gapni tinglash">▶ Tinglash</button>
         <span class="admin-actions">
           <button type="button" class="approve" data-id="${esc(r.pending_id)}">✓ Tasdiqlash — korpusga qo‘shish</button>
           <button type="button" class="reject" data-id="${esc(r.pending_id)}">Rad etish</button>
@@ -75,6 +99,11 @@ async function act(id, action) {
   }
   load();
 }
+
+listEl.addEventListener("click", e => {
+  const btn = e.target.closest?.(".play");
+  if (btn) speakZh(btn, btn.dataset.zh || "");
+});
 
 $("tokenForm").addEventListener("submit", e => {
   e.preventDefault();

@@ -4,7 +4,8 @@
   "private": true,
   "engines": { "node": ">=18" },
   "scripts": {
-    "test": "node --test tests/api.test.js"
+    "test": "node --test tests/api.test.js",
+    "check": "node --check site/app.js && node --check site/admin.js && node --check lib/search.js && node --check lib/supabase.js && node --check lib/pinyinSyllables.js && node --check lib/handlers/stats.js && node --check lib/handlers/pairs.js && node --check api/[...route].js"
   },
   "dependencies": {
     "pinyin-pro": "^3.26.0"

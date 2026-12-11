@@ -292,7 +292,7 @@ returns jsonb language sql security definer stable set search_path = public as $
                                    group by 1) ranked) s), '[]'::jsonb),
         'top_contributors', coalesce((select jsonb_agg(item order by c desc) from (
                                select jsonb_build_object('name', nm, 'count', c) as item, c from (
-                                   select coalesce(nullif(pr.name, ''), pr.email) as nm, count(*)::int as c
+                                   select coalesce(nullif(pr.name, ''), 'Foydalanuvchi') as nm, count(*)::int as c
                                    from public.pairs p join public.profiles pr on pr.id = p.submitted_by
                                    where p.submitted_by is not null group by nm, pr.id order by c desc limit 10) ranked) s), '[]'::jsonb)
     );

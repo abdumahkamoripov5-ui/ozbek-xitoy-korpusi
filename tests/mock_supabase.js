@@ -35,7 +35,8 @@ function seed() {
   };
   add({ zh: "我是学生。", uz: "Men talabaman.", pinyin: "wǒ shì xuésheng.", hsk: 1, domain: "talim" });
   add({ zh: "她是老师。", uz: "U o‘qituvchi.", pinyin: "tā shì lǎoshī.", hsk: 1, domain: "talim" });
-  add({ zh: "我喜欢学习汉语。", uz: "Menga xitoy tilini o‘rganish yoqadi.", pinyin: "wǒ xǐhuan xuéxí hànyǔ.", hsk: 2, domain: "talim", audio_url: "audio/uzhz-000003.mp3" });
+  // pinyin is syllable-spaced exactly like production rows ("xué xí"), not word-joined
+  add({ zh: "我喜欢学习汉语。", uz: "Menga xitoy tilini o‘rganish yoqadi.", pinyin: "wǒ xǐ huan xué xí hàn yǔ.", hsk: 2, domain: "talim", audio_url: "audio/uzhz-000003.mp3" });
   add({ zh: "今天天气很好。", uz: "Bugun havo juda yaxshi.", pinyin: "jīntiān tiānqì hěn hǎo.", hsk: 2, domain: "tabiat_obhavo" });
   add({ zh: "他每天去学校。", uz: "U har kuni maktabga boradi.", pinyin: "tā měitiān qù xuéxiào.", hsk: 3, domain: "talim" });
   add({ zh: "我的朋友来了。", uz: "Do‘stim keldi.", pinyin: "wǒ de péngyou lái le.", hsk: 2, domain: "oila_shaxsiy", status: "pending", submitted_by: "user-1" });
@@ -77,8 +78,9 @@ function applyQuery(rows, params) {
     const op = val.slice(0, dot), rest = val.slice(dot + 1);
     out = out.filter(r => matchCond(r, key, op, rest));
   }
-  const orVal = params.get("or");
-  if (orVal) {
+  // Repeated or= params are AND-ed (one group per keyword); within a group, OR.
+  for (const orVal of params.getAll("or")) {
+    if (!orVal) continue;
     const inner = orVal.startsWith("(") ? orVal.slice(1, -1) : orVal;
     const conds = inner.split(",").map(c => {
       const first = c.indexOf("."), second = c.indexOf(".", first + 1);

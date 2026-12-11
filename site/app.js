@@ -1,4 +1,15 @@
 "use strict";
+/* Visual layer: mark <html> as JS-enabled (gates reveal animations) and apply
+ * the saved / OS-preferred theme before any view logic runs. */
+document.documentElement.classList.add("js");
+try {
+  const savedTheme = localStorage.getItem("corpus_theme");
+  if (savedTheme === "dark" || savedTheme === "light") {
+    document.documentElement.dataset.theme = savedTheme;
+  } else if (window.matchMedia?.("(prefers-color-scheme: dark)").matches) {
+    document.documentElement.dataset.theme = "dark";
+  }
+} catch { /* theme is cosmetic — ignore */ }
 /* O‘zbekcha ↔ Xitoycha multikorpus — frontend.
  * Modes: production (Supabase Auth + /api/* serverless), local Python dev
  * server, and browser demo (no config — clearly labelled, no privileges).
@@ -12,7 +23,7 @@ const PROTECTED_VIEWS = ["add", "mine", "admin", "profile"];
 /* ---------------- state ---------------- */
 let DATA = [], page = 0, currentView = "home";
 let currentUser = null, profile = null, dataLoaded = false, dataError = "";
-let currentAudio = null, currentAudioBtn = null;
+let currentAudio = null, currentAudioBtn = null, currentTtsBtn = null;
 let wordSet = new Set(), maxWordLen = 1;
 let productionApi = false, localApi = false;
 let minePage = 1, adminPage = 1, pairsPage = 1, usersPage = 1, adminSection = "queue";
@@ -20,6 +31,7 @@ let apiRows = null, apiSearchKey = "", apiSearchError = "";
 let apiSearchTotal = 0, apiSearchPages = 1;
 let apiSearchController = null, apiSearchRequest = 0;
 let publicStats = null, profileCountsLoadedFor = "";
+let statsFilter = { hsk: "", domain: "" };
 
 /* ---------------- Supabase client (public anon key only) ---------------- */
 let supabaseClient = null;
@@ -37,7 +49,7 @@ const $ = id => document.getElementById(id);
 const els = {};
 function grabEls() {
   els.q = $("q"); els.level = $("level"); els.genre = $("genre"); els.direction = $("direction");
-  els.whole = $("whole"); els.onlyChecked = $("onlyChecked"); els.showPinyin = $("showPinyin");
+  els.whole = $("whole"); els.onlyChecked = $("onlyChecked"); els.showPinyin = $("showPinyin"); els.kwic = $("kwic");
   els.list = $("list"); els.stats = $("stats"); els.pageInfo = $("pageInfo");
   els.prev = $("prev"); els.next = $("next");
 }
@@ -54,6 +66,17 @@ function demoSessionUser() {
   return demoUsers().find(u => u.email === em) || null;
 }
 function esc(s) { const d = document.createElement("div"); d.textContent = s ?? ""; return d.innerHTML; }
+function escAttr(s) { return esc(s).replace(/"/g, "&quot;"); }
+/* Synthesized mp3 path for imported corpus rows (same rule as lib/supabase.js
+ * mapPair): rows 1–10000 with no submitter/reviewer have files in audio/. */
+function rowAudioPath(r) {
+  if (r.audio || r.audio_url) return r.audio || r.audio_url;
+  const id = Number(r.id);
+  if (r.submitted_by == null && !r.reviewed_by && Number.isInteger(id) && id >= 1 && id <= 10000) {
+    return `audio/uzhz-${String(id).padStart(6, "0")}.mp3`;
+  }
+  return "";
+}
 function escRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
 function normUz(s) { return (s || "").toLowerCase().replace(/[ʻʼ‘’`´]/g, "'"); }
 function normPin(s, isQuery = false) {
@@ -127,20 +150,44 @@ function hl(text, q, whole, kind) {
   } catch { return safe; }
   return safe.replace(re, m => `<mark>${m}</mark>`);
 }
-function matches(r, qRaw, whole) {
-  if (!qRaw) return true;
-  const q = qRaw.toLowerCase();
+function tokenMatches(r, token, whole) {
+  const q = token.toLowerCase();
   if (!whole) {
+    // Pinyin is compared space-insensitively: rows store syllables spaced
+    // ("xué xí") while users type "xuexi" / "xuéxí" — compact both sides.
     return (r.zh || "").toLowerCase().includes(q)
-      || normUz(r.uz).includes(normUz(qRaw))
-      || normPin(r.pinyin).includes(normPin(qRaw, true))
+      || normUz(r.uz).includes(normUz(token))
+      || normPin(r.pinyin).replace(/\s+/g, "").includes(normPin(token, true).replace(/\s+/g, ""))
       || (r.target_word || "").toLowerCase().includes(q);
   }
   const segTokens = (r.zh_seg || "").split(/\s+/).filter(Boolean);
-  if (segTokens.includes(qRaw.trim())) return true;
-  if (!segTokens.length && (r.zh || "").includes(qRaw.trim())) return true;
-  if (normPin(r.pinyin).split(/\s+/).includes(normPin(qRaw, true))) return true;
-  return uzTokens(r.uz).includes(normUz(qRaw));
+  if (segTokens.includes(token.trim())) return true;
+  if (!segTokens.length && (r.zh || "").includes(token.trim())) return true;
+  if (!/[\u4e00-\u9fff]/.test(token)) {
+    const pinCompact = normPin(r.pinyin).replace(/\s+/g, "");
+    if (pinCompact.includes(normPin(token, true).replace(/\s+/g, ""))) return true;
+  }
+  return uzTokens(r.uz).includes(normUz(token));
+}
+function matches(r, qRaw, whole) {
+  if (!qRaw) return true;
+  // Multiple keywords are AND-ed (each token may match a different field),
+  // mirroring the server's per-keyword or() groups in lib/search.js.
+  return qRaw.trim().split(/\s+/).filter(Boolean).every(t => tokenMatches(r, t, whole));
+}
+/* KWIC concordance window: ±24 chars around the first (case-insensitive)
+ * occurrence, match highlighted. All segments are escaped before <mark>. */
+function kwicText(text, q) {
+  const raw = String(text || "");
+  if (!q || !raw) return esc(raw);
+  const idx = raw.toLowerCase().indexOf(q.toLowerCase());
+  if (idx < 0) return esc(raw);
+  const W = 24;
+  const start = Math.max(0, idx - W);
+  const end = Math.min(raw.length, idx + q.length + W);
+  return (start > 0 ? "…" : "") + esc(raw.slice(start, idx))
+    + "<mark>" + esc(raw.slice(idx, idx + q.length)) + "</mark>"
+    + esc(raw.slice(idx + q.length, end)) + (end < raw.length ? "…" : "");
 }
 function filtered() {
   const q = els.q.value.trim();
@@ -309,21 +356,22 @@ function paintResults(rows) {
     return;
   }
   const zhLeft = els.direction.value === "zh-uz";
-  els.list.innerHTML = rows.map(r => {
+  els.list.innerHTML = rows.map((r, rowIndex) => {
     const left = zhLeft
       ? { lang: "Xitoycha (X)", text: r.zh, kind: "zh", pinyin: r.pinyin }
       : { lang: "O‘zbekcha (Y)", text: r.uz, kind: "uz", pinyin: "" };
     const right = zhLeft
       ? { lang: "O‘zbekcha (Y)", text: r.uz, kind: "uz", pinyin: "" }
       : { lang: "Xitoycha (X)", text: r.zh, kind: "zh", pinyin: r.pinyin };
+    const kwic = els.kwic?.checked && q;
     const col = c => `
       <div class="col ${c.kind === "zh" ? "zh-col" : "uz-col"}">
         <div class="lang ${c.kind}">${c.lang}</div>
-        <div class="maintext${c.kind === "zh" ? " zh-text" : ""}">${hl(c.text, q, whole, c.kind)}</div>
+        <div class="maintext${c.kind === "zh" ? " zh-text" : ""}">${kwic ? kwicText(c.text, q) : hl(c.text, q, whole, c.kind)}</div>
         ${c.pinyin && els.showPinyin.checked ? `<div class="pinyin">${hl(c.pinyin, q, whole, "pinyin")}</div>` : ""}
       </div>`;
     return `
-    <article class="pair">
+    <article class="pair" style="--d:${Math.min(rowIndex, 14) * 45}ms">
       <div class="cols">${col(left)}${col(right)}</div>
       <div class="meta">
         <span>Manba: ${esc(r.source)}</span>
@@ -332,16 +380,71 @@ function paintResults(rows) {
         ${r.target_word ? `<span class="tag">so‘z: ${esc(r.target_word)}</span>` : ""}
         ${r.checked ? '<span class="tag checked">✓ tekshirilgan</span>' : ""}
         ${r.local_pending ? '<span class="tag">Tekshiruvda (faqat bu brauzerda)</span>' : ""}
-        ${r.audio || r.audio_url ? `<button class="play" type="button" aria-label="Xitoycha gapni tinglash" data-audio="${esc(r.audio || r.audio_url)}">▶ Tinglash</button>` : ""}
+        <button class="play" type="button" aria-label="Xitoycha gapni tinglash" data-audio="${escAttr(rowAudioPath(r))}" data-zh="${escAttr(r.zh || "")}">▶ Tinglash</button>
       </div>
     </article>`;
   }).join("");
-  els.list.querySelectorAll(".play").forEach(btn => btn.addEventListener("click", () => playAudio(btn)));
+  /* .play clicks are handled by one delegated listener (see wiring) so that
+   * pairCard() buttons in mine/admin/preview work too. */
+}
+function resetPlayBtn(btn) {
+  btn.disabled = false;
+  btn.textContent = "▶ Tinglash";
+  btn.classList.remove("play-error", "is-playing");
+  btn.setAttribute("aria-label", "Xitoycha gapni tinglash");
+}
+function failedPlayBtn(btn) {
+  btn.disabled = false;
+  btn.textContent = "Ovoz mavjud emas";
+  btn.classList.remove("is-playing");
+  btn.classList.add("play-error");
+  btn.setAttribute("aria-label", "Bu gap uchun ovoz topilmadi");
+}
+/* Browser TTS fallback (zh-CN voice) for rows without an mp3 file — user
+ * submissions, pending preview, offline use — so EVERY row can be listened to. */
+function speakZh(btn, text) {
+  if (!text || !("speechSynthesis" in window)) return false;
+  try {
+    if (currentTtsBtn && currentTtsBtn !== btn) resetPlayBtn(currentTtsBtn);
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "zh-CN";
+    const voice = window.speechSynthesis.getVoices().find(v => /^zh[-_]/i.test(v.lang));
+    if (voice) u.voice = voice;
+    u.rate = 0.92;
+    btn.disabled = false;
+    btn.textContent = "⏸ To‘xtatish";
+    btn.setAttribute("aria-label", "Ovozni to‘xtatish");
+    btn.classList.remove("play-error");
+    btn.classList.add("is-playing");
+    currentTtsBtn = btn;
+    u.onend = u.onerror = () => {
+      if (currentTtsBtn === btn) { resetPlayBtn(btn); currentTtsBtn = null; }
+    };
+    window.speechSynthesis.speak(u);
+    return true;
+  } catch { return false; }
 }
 function playAudio(btn) {
+  if (currentTtsBtn === btn && window.speechSynthesis?.speaking) {
+    window.speechSynthesis.cancel();
+    resetPlayBtn(btn);
+    currentTtsBtn = null;
+    return;
+  }
   if (currentAudioBtn === btn && currentAudio && !currentAudio.paused) { currentAudio.pause(); return; }
   if (currentAudio) currentAudio.pause();
-  const path = btn.dataset.audio;
+  if (currentTtsBtn && window.speechSynthesis?.speaking) {
+    window.speechSynthesis.cancel();
+    resetPlayBtn(currentTtsBtn);
+    currentTtsBtn = null;
+  }
+  const path = btn.dataset.audio || "";
+  const text = btn.dataset.zh || "";
+  if (!path) {
+    if (!speakZh(btn, text)) failedPlayBtn(btn);
+    return;
+  }
   const audio = new Audio();
   let triedRaw = false, sourceAttempt = 0;
   currentAudio = audio;
@@ -352,14 +455,13 @@ function playAudio(btn) {
   const reset = () => {
     btn.disabled = false;
     btn.textContent = "▶ Tinglash";
-    btn.classList.remove("play-error");
+    btn.classList.remove("play-error", "is-playing");
     btn.setAttribute("aria-label", "Xitoycha gapni tinglash");
   };
   const failed = () => {
-    btn.disabled = false;
-    btn.textContent = "Ovoz mavjud emas";
-    btn.classList.add("play-error");
-    btn.setAttribute("aria-label", "Bu gap uchun ovoz topilmadi");
+    /* mp3 missing/unreachable everywhere — fall back to browser TTS */
+    if (speakZh(btn, text)) return;
+    failedPlayBtn(btn);
   };
   const fallback = () => {
     if (triedRaw) { failed(); return; }
@@ -382,6 +484,7 @@ function playAudio(btn) {
     btn.textContent = "⏸ To‘xtatish";
     btn.setAttribute("aria-label", "Ovozni to‘xtatish");
     btn.classList.remove("play-error");
+    btn.classList.add("is-playing");
   });
   audio.addEventListener("pause", reset);
   audio.addEventListener("ended", reset);
@@ -412,32 +515,36 @@ function renderStats() {
     return;
   }
   if (!DATA.length) return;
-  const withAudio = DATA.filter(r => r.audio).length;
-  const targetWords = new Set(DATA.map(r => r.target_word).filter(Boolean));
+  const rows = DATA.filter(r =>
+    (!statsFilter.hsk || r.hsk === +statsFilter.hsk) &&
+    (!statsFilter.domain || r.domain === statsFilter.domain));
+  const withAudio = rows.filter(r => r.audio).length;
+  const targetWords = new Set(rows.map(r => r.target_word).filter(Boolean));
   const words = targetWords.size
     ? targetWords.size
-    : new Set(DATA.flatMap(r => (r.zh_seg || "").split(/\s+/).filter(Boolean))).size;
-  const avg = words ? (DATA.length / words).toFixed(1).replace(".", ",") : "0";
-  const checkedCount = DATA.filter(r => r.checked).length;
+    : new Set(rows.flatMap(r => (r.zh_seg || "").split(/\s+/).filter(Boolean))).size;
+  const avg = words ? (rows.length / words).toFixed(1).replace(".", ",") : "0";
+  const checkedCount = rows.filter(r => r.checked).length;
   $("topUzBlock").hidden = false;
   $("topZhBlock").hidden = false;
   $("statCards").innerHTML = [
-    [DATA.length, "gap juftliklari"],
+    [rows.length, "gap juftliklari"],
     [words, "noyob so‘zlar"],
     [withAudio, "ovozli gaplar"],
     [checkedCount, "tekshirilgan"],
-    [DATA.length - checkedCount, "tekshirilmagan"],
+    [rows.length - checkedCount, "tekshirilmagan"],
     [avg, "o‘rtacha gap / so‘z"],
   ].map(([n, l]) => `<div class="stat-card"><span class="num">${esc(String(n))}</span><span class="lbl">${esc(l)}</span></div>`).join("");
-  bars($("byLevel"), [...counter(DATA.map(r => r.hsk ? `HSK ${r.hsk}` : "Darajasiz"))].sort((a, b) => a[0].localeCompare(b[0])));
-  bars($("byGenre"), [...counter(DATA.map(r => r.domain || "—"))].sort((a, b) => b[1] - a[1]));
-  const uzCounts = counter(DATA.flatMap(r => (r.uz.match(/[\p{L}][\p{L}\p{M}'’\-]*/gu) || [])
+  bars($("byLevel"), [...counter(rows.map(r => r.hsk ? `HSK ${r.hsk}` : "Darajasiz"))].sort((a, b) => a[0].localeCompare(b[0])));
+  bars($("byGenre"), [...counter(rows.map(r => r.domain || "—"))].sort((a, b) => b[1] - a[1]));
+  const uzCounts = counter(rows.flatMap(r => (r.uz.match(/[\p{L}][\p{L}\p{M}'’\-]*/gu) || [])
     .map(w => normUz(w)).filter(w => w.length > 1)));
   bars($("topUz"), [...uzCounts].sort((a, b) => b[1] - a[1]).slice(0, 15));
-  const zhCounts = counter(DATA.flatMap(r => [...r.zh].filter(ch => /\p{Script=Han}/u.test(ch))));
+  const zhCounts = counter(rows.flatMap(r => [...r.zh].filter(ch => /\p{Script=Han}/u.test(ch))));
   bars($("topZh"), [...zhCounts].sort((a, b) => b[1] - a[1]).slice(0, 15));
   renderHomeStats({
-    total_approved: DATA.length, unique_words: words, with_audio: withAudio, checked: checkedCount,
+    total_approved: DATA.length, unique_words: new Set(DATA.flatMap(r => (r.zh_seg || "").split(/\s+/).filter(Boolean))).size,
+    with_audio: DATA.filter(r => r.audio).length, checked: DATA.filter(r => r.checked).length,
     by_domain: Object.fromEntries(counter(DATA.map(r => r.domain || "—"))),
   });
 }
@@ -447,10 +554,19 @@ async function loadPublicStats(force = false) {
   const msg = $("statsMsg");
   if (msg) { msg.textContent = "Statistika yuklanmoqda…"; msg.className = "form-msg"; }
   try {
-    const response = await apiRequest("/api/stats", { auth: false });
+    const params = new URLSearchParams();
+    if (statsFilter.hsk) params.set("hsk", statsFilter.hsk);
+    if (statsFilter.domain) params.set("domain", statsFilter.domain);
+    const qs = params.toString();
+    const response = await apiRequest(`/api/stats${qs ? `?${qs}` : ""}`, { auth: false });
     publicStats = response.stats || {};
     renderPublicStats();
-    if (msg) { msg.textContent = "Serverdagi tasdiqlangan korpus bo‘yicha yangilangan statistika."; msg.className = "form-msg ok"; }
+    if (msg) {
+      msg.textContent = (statsFilter.hsk || statsFilter.domain)
+        ? "Filtrlangan statistika: ko‘rsatkichlar tanlangan kesimda hisoblandi."
+        : "Serverdagi tasdiqlangan korpus bo‘yicha yangilangan statistika.";
+      msg.className = "form-msg ok";
+    }
   } catch (error) {
     if (msg) { msg.textContent = `Statistikani yuklab bo‘lmadi: ${error.message}`; msg.className = "form-msg err"; }
     $("statCards").innerHTML = "";
@@ -483,7 +599,8 @@ function renderPublicStats() {
   const contrib = Array.isArray(s.top_contributors) ? s.top_contributors.map(x => [x.name, x.count]) : [];
   $("topContributorsBlock").hidden = !contrib.length;
   if (contrib.length) bars($("topContributors"), contrib);
-  renderHomeStats(s);
+  // Filtered stats describe a subset — they must not overwrite the home cards.
+  if (!statsFilter.hsk && !statsFilter.domain) renderHomeStats(s);
 }
 function renderHomeStats(s) {
   const el = $("homeStats");
@@ -499,7 +616,7 @@ function renderHomeStats(s) {
   if (chips) {
     const entries = Object.entries(s.by_domain || {}).sort((a, b) => b[1] - a[1]);
     chips.innerHTML = entries.length
-      ? entries.map(([domain, n]) => `<button type="button" class="chip" data-domain="${esc(domain)}">${esc(domain)} · <b>${Number(n).toLocaleString()}</b></button>`).join("")
+      ? entries.map(([domain, n]) => `<button type="button" class="chip" data-domain="${escAttr(domain)}">${esc(domain)} · <b>${Number(n).toLocaleString()}</b></button>`).join("")
       : '<span class="hint">Sohalar statistikasi hozircha mavjud emas.</span>';
     chips.querySelectorAll("[data-domain]").forEach(btn => btn.addEventListener("click", () => {
       els.genre.value = btn.dataset.domain;
@@ -596,6 +713,7 @@ function pairCard(r, retryIndex = null) {
       <span>Manba: ${esc(r.source)}</span><span class="tag">${esc(r.domain || "")}</span>
       ${statusBadge(r.status)}
       ${r.created_at ? `<span class="tag">${esc(String(r.created_at).replace("T", " ").slice(0, 16))}</span>` : ""}
+      ${r.zh && /[\u4e00-\u9fff]/.test(r.zh) ? `<button class="play" type="button" aria-label="Xitoycha gapni tinglash" data-audio="${escAttr(rowAudioPath(r))}" data-zh="${escAttr(r.zh)}">▶ Tinglash</button>` : ""}
     </div>
     ${r.status === "rejected" && r.reject_reason ? `<p class="reject-reason">Rad etish sababi: ${esc(r.reject_reason)}</p>` : ""}
     ${retryIndex !== null && r.status === "rejected" ? `<button type="button" class="retry-pair" data-retry-index="${retryIndex}">Tahrirlab qayta yuborish</button>` : ""}
@@ -1205,6 +1323,20 @@ async function exportRows() {
   }
   return all;
 }
+/* XML escaping for TMX: esc() (HTML) would emit &nbsp; etc., which are not
+ * valid XML entities and produce malformed TMX. Proper XML escaping here:
+ * control characters invalid in XML 1.0 are removed, NBSP stays a raw char. */
+function xmlEsc(s) {
+  return String(s ?? "")
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, "")
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+}
+function buildTmx(rows) {
+  const tus = rows.map(r =>
+    `<tu tuid="${xmlEsc(r.id ?? "")}"><tuv xml:lang="zh-CN"><seg>${xmlEsc(r.zh)}</seg></tuv><tuv xml:lang="uz"><seg>${xmlEsc(r.uz)}</seg></tuv></tu>`).join("");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<tmx version="1.4"><header creationtool="uz-zh-corpus" segtype="sentence" adminlang="uz" srclang="zh-CN" o-tmf="x" datatype="x" /><body>${tus}</body></tmx>`;
+}
 async function runExport(button, format) {
   button.disabled = true;
   setMsg("downloadMsg", "Yuklab olish uchun tasdiqlangan gaplar olinmoqda…");
@@ -1218,12 +1350,7 @@ async function runExport(button, format) {
         r.source, r.license, r.status || "approved", r.checked ? "ha" : "yo‘q"].map(tsvCell).join("\t"));
       download("corpus.tsv", lines.join("\n"), "text/tab-separated-values;charset=utf-8");
     } else {
-      const x = s => esc(s).replace(/"/g, "&quot;");
-      const tus = rows.map(r =>
-        `<tu><tuv xml:lang="zh-CN"><seg>${x(r.zh)}</seg></tuv><tuv xml:lang="uz"><seg>${x(r.uz)}</seg></tuv></tu>`).join("");
-      download("corpus.tmx",
-        `<?xml version="1.0" encoding="UTF-8"?>\n<tmx version="1.4"><header creationtool="uz-zh-corpus" segtype="sentence" adminlang="uz" srclang="zh-CN" o-tmf="x" datatype="x" /><body>${tus}</body></tmx>`,
-        "text/xml;charset=utf-8");
+      download("corpus.tmx", buildTmx(rows), "text/xml;charset=utf-8");
     }
     setMsg("downloadMsg", `${rows.length.toLocaleString()} ta tasdiqlangan gap tayyor.`, "ok");
     toast(`${rows.length.toLocaleString()} ta gap yuklab olishga tayyor.`, "ok");
@@ -1239,6 +1366,12 @@ $("dlTsv").addEventListener("click", event => runExport(event.currentTarget, "ts
 $("dlTmx").addEventListener("click", event => runExport(event.currentTarget, "tmx"));
 
 /* ---------------- wiring ---------------- */
+/* Single delegated handler for every .play button (search results, mine,
+ * admin lists, add-form preview, hero example). */
+document.addEventListener("click", e => {
+  const btn = e.target.closest?.(".play");
+  if (btn) playAudio(btn);
+});
 document.querySelectorAll(".tabs button").forEach(btn =>
   btn.addEventListener("click", () => showView(btn.dataset.view)));
 document.querySelectorAll("[data-goto]").forEach(el => el.addEventListener("click", () => {
@@ -1261,6 +1394,7 @@ for (const el of [els.direction, els.whole, els.onlyChecked]) {
   el.addEventListener("change", () => { page = 0; render(); });
 }
 els.showPinyin.addEventListener("change", render);
+els.kwic?.addEventListener("change", render);
 $("clearSearch")?.addEventListener("click", resetSearch);
 els.prev.addEventListener("click", () => { page--; render(); window.scrollTo({ top: 0 }); });
 els.next.addEventListener("click", () => { page++; render(); window.scrollTo({ top: 0 }); });
@@ -1280,6 +1414,16 @@ document.querySelectorAll("[data-admin-view]").forEach(button => button.addEvent
   renderAdmin();
 }));
 $("adminStatus").addEventListener("change", () => { pairsPage = 1; renderAdmin(); });
+$("statFilterHsk")?.addEventListener("change", e => {
+  statsFilter.hsk = e.target.value;
+  publicStats = null;
+  if (productionApi) loadPublicStats(true); else renderStats();
+});
+$("statFilterDomain")?.addEventListener("change", e => {
+  statsFilter.domain = e.target.value;
+  publicStats = null;
+  if (productionApi) loadPublicStats(true); else renderStats();
+});
 let adminSearchDebounce;
 $("adminQuery").addEventListener("input", () => {
   pairsPage = 1;
@@ -1373,5 +1517,179 @@ fetch("hsk_words.json").then(r => r.json()).then(words => {
     setSessionUI(true);
     fillProfile();
     await loadData();
+  }
+})();
+
+/* ---------------- visual FX (pure decoration, no data logic) ---------------- */
+(function visualFx() {
+  const root = document.documentElement;
+  const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+  /* theme toggle */
+  const themeBtn = $("themeToggle");
+  const syncThemeBtn = () => {
+    const dark = root.dataset.theme === "dark";
+    themeBtn?.setAttribute("aria-label", dark ? "Yorug‘ rejimni yoqish" : "Qorong‘u rejimni yoqish");
+    themeBtn?.setAttribute("aria-pressed", String(dark));
+  };
+  themeBtn?.addEventListener("click", () => {
+    const dark = root.dataset.theme !== "dark";
+    root.dataset.theme = dark ? "dark" : "light";
+    try { localStorage.setItem("corpus_theme", root.dataset.theme); } catch { /* ignore */ }
+    syncThemeBtn();
+  });
+  syncThemeBtn();
+
+  /* header shadow + reading progress + back-to-top */
+  const header = document.querySelector(".site-header");
+  const progress = $("scrollProgress");
+  const toTop = $("toTop");
+  let ticking = false;
+  const onScroll = () => {
+    const y = window.scrollY;
+    header?.classList.toggle("scrolled", y > 8);
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    if (progress) progress.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
+    toTop?.classList.toggle("show", y > 650);
+    ticking = false;
+  };
+  window.addEventListener("scroll", () => {
+    if (!ticking) { ticking = true; requestAnimationFrame(onScroll); }
+  }, { passive: true });
+  onScroll();
+  toTop?.addEventListener("click", () =>
+    window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" }));
+
+  /* sliding pill behind the active tab */
+  const tabs = $("appTabs");
+  const indicator = tabs?.querySelector(".tab-indicator");
+  const placeIndicator = () => {
+    const active = tabs?.querySelector("button.active:not([hidden])");
+    if (!active || !indicator || window.matchMedia("(max-width: 900px)").matches) return;
+    indicator.style.width = `${active.offsetWidth}px`;
+    indicator.style.transform = `translateX(${active.offsetLeft - 4}px)`;
+  };
+  requestAnimationFrame(placeIndicator);
+  window.addEventListener("resize", placeIndicator);
+  window.addEventListener("load", placeIndicator);
+  tabs?.addEventListener("click", () => requestAnimationFrame(placeIndicator));
+  if (tabs && indicator) {
+    new MutationObserver(placeIndicator).observe(tabs, { subtree: true, attributes: true, attributeFilter: ["class"] });
+  }
+
+  /* Ctrl/Cmd+K or "/" jumps to search */
+  document.addEventListener("keydown", e => {
+    const tag = document.activeElement?.tagName;
+    const typing = ["INPUT", "TEXTAREA", "SELECT"].includes(tag);
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      showView("search");
+      setTimeout(() => els.q?.focus(), 60);
+    } else if (e.key === "/" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      showView("search");
+      setTimeout(() => els.q?.focus(), 60);
+    }
+  });
+
+  /* scroll reveal */
+  const revealEls = document.querySelectorAll(".reveal");
+  if (reducedMotion || !("IntersectionObserver" in window)) {
+    revealEls.forEach(el => el.classList.add("in"));
+  } else {
+    const revealIO = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) { entry.target.classList.add("in"); revealIO.unobserve(entry.target); }
+      }
+    }, { threshold: .1, rootMargin: "0px 0px -6% 0px" });
+    revealEls.forEach(el => revealIO.observe(el));
+  }
+
+  /* animated counters for stats numbers (integers only, e.g. skips "4,6") */
+  const animateCount = el => {
+    if (el.dataset.counted) return;
+    el.dataset.counted = "1";
+    const raw = el.textContent.trim();
+    if (!/^\d{1,3}(,\d{3})*$|^\d+$/.test(raw)) return;
+    const target = Number(raw.replace(/,/g, ""));
+    if (!target || reducedMotion) return;
+    const duration = 1150;
+    const start = performance.now();
+    const frame = now => {
+      const p = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(target * eased).toLocaleString();
+      if (p < 1) requestAnimationFrame(frame);
+      else el.textContent = target.toLocaleString();
+    };
+    requestAnimationFrame(frame);
+  };
+  if (!reducedMotion && "IntersectionObserver" in window) {
+    const countIO = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) { animateCount(entry.target); countIO.unobserve(entry.target); }
+      }
+    }, { threshold: .35 });
+    const watchCounters = () => {
+      document.querySelectorAll(".home-stat .num:not([data-counted]):not([data-observed]), .stat-card .num:not([data-counted]):not([data-observed])")
+        .forEach(el => { el.dataset.observed = "1"; countIO.observe(el); });
+    };
+    watchCounters();
+    const counterMO = new MutationObserver(watchCounters);
+    for (const id of ["homeStats", "statCards", "adminStatsCards"]) {
+      const host = $(id);
+      if (host) counterMO.observe(host, { childList: true, subtree: true });
+    }
+  }
+
+  /* hero: 3D tilt on the example card + glyph parallax */
+  const hero = document.querySelector(".hero");
+  const tiltCard = document.querySelector(".example-pair.tilt");
+  const glyphs = document.querySelector(".glyph-field");
+  const finePointer = window.matchMedia?.("(hover: hover) and (pointer: fine)").matches;
+  if (hero && !reducedMotion && finePointer) {
+    const tiltArea = $("view-home") || hero;
+    const clampHalf = v => Math.max(-.5, Math.min(.5, v));
+    tiltArea.addEventListener("mousemove", e => {
+      const rect = hero.getBoundingClientRect();
+      const x = clampHalf((e.clientX - rect.left) / rect.width - .5);
+      const y = clampHalf((e.clientY - rect.top) / rect.height - .5);
+      if (tiltCard) tiltCard.style.transform =
+        `perspective(950px) rotateY(${(x * 5).toFixed(2)}deg) rotateX(${(-y * 5).toFixed(2)}deg) translateY(-2px)`;
+      if (glyphs) glyphs.style.transform = `translate3d(${(x * -16).toFixed(1)}px, ${(y * -11).toFixed(1)}px, 0)`;
+    });
+    tiltArea.addEventListener("mouseleave", () => {
+      if (tiltCard) tiltCard.style.transform = "";
+      if (glyphs) glyphs.style.transform = "";
+    });
+  }
+
+  /* hero: rotating example sentences (crossfade) */
+  const exZh = $("heroExZh"), exPin = $("heroExPin"), exUz = $("heroExUz"), exTag = $("heroExTag");
+  if (tiltCard && exZh && exPin && exUz && !reducedMotion) {
+    const examples = [
+      { zh: "我是学生。", pin: "wǒ shì xuésheng.", uz: "Men talabaman.", tag: "HSK 1" },
+      { zh: "我学习汉语。", pin: "wǒ xuéxí hànyǔ.", uz: "Men xitoy tilini o‘rganaman.", tag: "HSK 1" },
+      { zh: "今天天气很好。", pin: "jīntiān tiānqì hěn hǎo.", uz: "Bugun ob-havo juda yaxshi.", tag: "HSK 2" },
+      { zh: "谢谢你的帮助。", pin: "xièxie nǐ de bāngzhù.", uz: "Yordamingiz uchun rahmat.", tag: "HSK 2" },
+    ];
+    let exIndex = 0, exPaused = false;
+    tiltCard.addEventListener("mouseenter", () => { exPaused = true; });
+    tiltCard.addEventListener("mouseleave", () => { exPaused = false; });
+    tiltCard.addEventListener("focusin", () => { exPaused = true; });
+    tiltCard.addEventListener("focusout", () => { exPaused = false; });
+    setInterval(() => {
+      if (exPaused || document.hidden || currentView !== "home") return;
+      exIndex = (exIndex + 1) % examples.length;
+      tiltCard.classList.add("swap-out");
+      setTimeout(() => {
+        const ex = examples[exIndex];
+        exZh.textContent = ex.zh; exPin.textContent = ex.pin; exUz.textContent = ex.uz;
+        if (exTag) exTag.textContent = ex.tag;
+        const heroPlay = $("heroPlay");
+        if (heroPlay) heroPlay.dataset.zh = ex.zh;
+        tiltCard.classList.remove("swap-out");
+      }, 340);
+    }, 4600);
   }
 })();

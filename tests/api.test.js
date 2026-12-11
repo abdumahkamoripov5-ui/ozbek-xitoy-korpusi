@@ -182,6 +182,84 @@ test("public stats come from one source (RPC mock)", async () => {
   assert.ok("by_hsk" in r.json.stats && "by_domain" in r.json.stats);
 });
 
+test("audio: imported rows get synthesized mp3 path, user rows stay null", async () => {
+  const r = await call(pairs, { query: { limit: 100 } });
+  assert.equal(r.status, 200);
+  const byId = id => r.json.data.find(row => row.id === id);
+  // imported corpus rows: submitted_by/reviewed_by null, no audio_url in DB
+  assert.equal(byId(1).audio, "audio/uzhz-000001.mp3");
+  assert.equal(byId(2).audio, "audio/uzhz-000002.mp3");
+  // explicit audio_url wins over synthesis
+  assert.equal(byId(3).audio, "audio/uzhz-000003.mp3");
+  // user-submitted rows have no mp3 file -> audio stays null (frontend uses TTS)
+  const my = await call(mine, { token: "user-token" });
+  assert.equal(my.status, 200);
+  assert.ok(my.json.contributions.length >= 1);
+  assert.ok(my.json.contributions.every(row => row.audio === null));
+  // public stats: playable = audio_url rows + synthesized imported rows (seed: 1 + 4)
+  const s = await call(stats);
+  assert.equal(s.json.stats.with_audio, 5);
+});
+
+test("search: toneless and toned pinyin match syllable-spaced production pinyin", async () => {
+  // Production rows store pinyin syllable-by-syllable ("xué xí"); both query forms must hit seed row 3.
+  for (const q of ["xuexi", "xuéxí", "xue xi", "hanyu"]) {
+    const r = await call(pairs, { query: { q } });
+    assert.equal(r.status, 200, q);
+    assert.ok(r.json.pagination.total >= 1, `${q} should find rows, got ${r.json.pagination.total}`);
+  }
+  const exact = await call(pairs, { query: { q: "xuexi" } });
+  assert.ok(exact.json.data.some(row => row.id === 3), "xuexi should return seed row 3");
+});
+
+test("search: multiple keywords are AND-ed across fields", async () => {
+  const both = await call(pairs, { query: { q: "我 学生" } });
+  assert.equal(both.status, 200);
+  assert.equal(both.json.pagination.total, 1);
+  assert.equal(both.json.data[0].id, 1);
+  const none = await call(pairs, { query: { q: "学生 老师" } });
+  assert.equal(none.json.pagination.total, 0);
+});
+
+test("search: whole-word applies to uzbek/pinyin, not only han", async () => {
+  const whole = await call(pairs, { query: { q: "talabaman", whole: "1" } });
+  assert.equal(whole.json.pagination.total, 1);
+  assert.equal(whole.json.data[0].id, 1);
+  const partial = await call(pairs, { query: { q: "talaba" } });
+  assert.ok(partial.json.pagination.total >= 1);
+  const wholePin = await call(pairs, { query: { q: "xuexi", whole: "1" } });
+  assert.ok(wholePin.json.data.some(row => row.id === 3), "whole pinyin xuexi should match syllable sequence xue xi");
+});
+
+test("search: overlong query is rejected, hostile punctuation cannot break or()", async () => {
+  const long = await call(pairs, { query: { q: "a".repeat(201) } });
+  assert.equal(long.status, 400);
+  const hostile = await call(pairs, { query: { q: "学生,(老师)%_*" } });
+  assert.equal(hostile.status, 200);
+  assert.equal(hostile.json.ok, true);
+  const { searchOr } = require("../lib/search");
+  const orStr = searchOr("a,(b)%_c*", false);
+  for (const cond of orStr.split(",")) {
+    const value = cond.slice(cond.indexOf(".", cond.indexOf(".") + 1) + 1);
+    assert.ok(!/[(),]/.test(value), `unsanitized or() value: ${cond}`);
+  }
+});
+
+test("stats: hsk/domain filters narrow the counts (cross-filtered breakdowns)", async () => {
+  const byDomain = await call(stats, { query: { domain: "talim" } });
+  assert.equal(byDomain.status, 200);
+  assert.equal(byDomain.json.stats.total_approved, 4); // seed rows 1,2,3,5
+  assert.equal(byDomain.json.stats.by_hsk["HSK 2"], 1);
+  const byBoth = await call(stats, { query: { domain: "talim", hsk: "1" } });
+  assert.equal(byBoth.json.stats.total_approved, 2); // seed rows 1,2
+  assert.equal(byBoth.json.stats.by_domain.talim, 2);
+  assert.equal(byBoth.json.stats.by_domain.tabiat_obhavo, 0);
+  const bad = await call(stats, { query: { hsk: "9" } });
+  assert.equal(bad.status, 400);
+  const badDomain = await call(stats, { query: { domain: "hack" } });
+  assert.equal(badDomain.status, 400);
+});
+
 test("auth: me, profile allow-list, password length", async () => {
   assert.equal((await call(me)).status, 401);
   const meR = await call(me, { token: "user-token" });

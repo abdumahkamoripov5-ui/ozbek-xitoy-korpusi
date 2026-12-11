@@ -4,11 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="O‘zbekcha va xitoycha parallel gaplar korpusi: so‘zni uch tilda qidiring, tarjimalarni taqqoslang, audio tinglang.">
+<meta name="theme-color" content="#bc3b2a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23bc3b2a'/%3E%3Ctext x='32' y='45' font-size='34' text-anchor='middle' fill='white' font-family='serif'%3E%E8%AF%AD%3C/text%3E%3C/svg%3E">
 <title>汉语 ↔ O‘zbekcha multikorpus — parallel korpus platformasi</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <a class="skip-link" href="#view-home">Asosiy mazmunga o‘tish</a>
+<div id="scrollProgress" aria-hidden="true"></div>
+<div class="ambient" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
 
 <header class="site-header">
   <div class="header-inner">
@@ -20,6 +24,11 @@
         <p id="stats" class="brand-stats" role="status" aria-live="polite">Korpus yuklanmoqda…</p>
       </div>
     </div>
+    <div class="head-actions">
+    <button type="button" class="theme-btn" id="themeToggle" aria-label="Qorong‘u rejimni yoqish" title="Mavzu: yorug‘ / qorong‘u">
+      <span class="icon-moon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></span>
+      <span class="icon-sun" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span>
+    </button>
     <div class="authbar" id="authGuest">
       <button type="button" data-goto="login">Kirish</button>
       <button type="button" class="primary" data-goto="register">Ro‘yxatdan o‘tish</button>
@@ -28,8 +37,10 @@
       <span class="auth-name" id="authUserName"></span>
       <button type="button" id="logoutBtn">Chiqish</button>
     </div>
+    </div>
   </div>
   <nav class="tabs" id="appTabs" aria-label="Asosiy bo‘limlar">
+    <span class="tab-indicator" aria-hidden="true"></span>
     <button type="button" data-view="home">Bosh sahifa</button>
     <button type="button" data-view="search">Qidiruv</button>
     <button type="button" data-view="stats">Statistika</button>
@@ -45,45 +56,58 @@
 <!-- ============ BOSH SAHIFA ============ -->
 <section id="view-home" class="view">
   <div class="hero">
+    <div class="glyph-field" aria-hidden="true"><span>语</span><span>文</span><span>汉</span><span>字</span><span>学</span></div>
+    <p class="hero-badge">10 000 gap juftligi · ochiq ilmiy resurs</p>
     <p class="eyebrow">Xitoycha gap — o‘zbekcha tarjima — pinyin — ovoz</p>
-    <h2>So‘zning gapdagi hayotini<br>ikki tilda ko‘ring</h2>
+    <h2>So‘zning gapdagi hayotini<br><span class="u-draw">ikki&nbsp;<span class="grad-text">tilda</span><svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M4 10 C 60 3, 140 3, 196 8"/></svg></span> ko‘ring</h2>
     <p class="hero-lead">Bu — o‘zbekcha va xitoycha parallel gaplar korpusi. Istalgan so‘zni uch tilda qidirasiz: u qanday gaplarda ishlatilishi, qanday tarjima qilinishi va qanday talaffuz qilinishini bitta sahifada ko‘rasiz.</p>
     <div class="hero-actions">
-      <button type="button" class="btn-primary" data-goto="search">Korpusdan qidirish</button>
+      <button type="button" class="btn-primary" data-goto="search">Korpusdan qidirish →</button>
       <button type="button" class="btn-ghost" data-goto="stats">Statistikani ko‘rish</button>
     </div>
+    <p class="hero-hint">Tezkor qidiruv: <kbd>Ctrl</kbd> + <kbd>K</kbd> · ro‘yxatdan o‘tmasdan ham qidiruv ochiq</p>
     <div id="homeStats" class="home-stats" aria-label="Korpusning asosiy ko‘rsatkichlari">
       <div class="home-stat"><span class="num skeleton-num">—</span><span class="lbl">yuklanmoqda…</span></div>
     </div>
   </div>
 
-  <article class="pair example-pair">
+  <article class="pair example-pair tilt" id="heroExample">
+    <span class="float-badge fb1" aria-hidden="true">HSK 1–3</span>
+    <span class="float-badge fb2" aria-hidden="true">pinyin + audio</span>
     <div class="cols">
       <div class="col zh-col">
         <span class="lang zh">Xitoycha (X)</span>
-        <p class="maintext zh-text">我是学生。</p>
-        <p class="pinyin">wǒ shì xuésheng.</p>
+        <p class="maintext zh-text" id="heroExZh">我是学生。</p>
+        <p class="pinyin" id="heroExPin">wǒ shì xuésheng.</p>
       </div>
       <div class="col uz-col">
         <span class="lang uz">O‘zbekcha (Y)</span>
-        <p class="maintext">Men talabaman.</p>
+        <p class="maintext" id="heroExUz">Men talabaman.</p>
       </div>
     </div>
     <div class="meta">
       <span>Bitta yozuv = bitta juftlik: xitoycha gap + uning o‘zbekcha tarjimasi</span>
-      <span class="tag">HSK 1</span>
+      <span class="tag" id="heroExTag">HSK 1</span>
       <span class="tag">talim</span>
+      <button class="play" type="button" id="heroPlay" aria-label="Misol gapni tinglash" data-audio="" data-zh="我是学生。">▶ Tinglash</button>
       <button type="button" class="linklike" id="exampleCard">Shunday juftliklarni qidirish →</button>
     </div>
   </article>
 
+  <div class="marquee reveal" aria-hidden="true">
+    <div class="marquee-track">
+      <span><b>学习</b><i>xuéxí · o‘rganish</i></span><span><b>学生</b><i>xuésheng · talaba</i></span><span><b>汉语</b><i>hànyǔ · xitoy tili</i></span><span><b>老师</b><i>lǎoshī · o‘qituvchi</i></span><span><b>朋友</b><i>péngyou · do‘st</i></span><span><b>谢谢</b><i>xièxie · rahmat</i></span><span><b>明天</b><i>míngtiān · ertaga</i></span><span><b>中国</b><i>Zhōngguó · Xitoy</i></span>
+      <span><b>学习</b><i>xuéxí · o‘rganish</i></span><span><b>学生</b><i>xuésheng · talaba</i></span><span><b>汉语</b><i>hànyǔ · xitoy tili</i></span><span><b>老师</b><i>lǎoshī · o‘qituvchi</i></span><span><b>朋友</b><i>péngyou · do‘st</i></span><span><b>谢谢</b><i>xièxie · rahmat</i></span><span><b>明天</b><i>míngtiān · ertaga</i></span><span><b>中国</b><i>Zhōngguó · Xitoy</i></span>
+    </div>
+  </div>
+
   <div class="prose-grid">
-    <section class="prose-card">
+    <section class="prose-card reveal">
       <h3>Korpus nima?</h3>
       <p>Korpus — matnlar to‘plami. <strong>Parallel korpusda</strong> har bir xitoycha gapning yoniga uning o‘zbekcha tarjimasi juftlab saqlanadi. Shunday qilib, so‘zning lug‘aviy ma’nosini emas, uning <strong>haqiqiy gapdagi qo‘llanishi va tarjima variantlarini</strong> ko‘rish mumkin.</p>
       <p>Korpus tarjimonlar, o‘qituvchilar, tilshunoslar va til o‘rganuvchilar uchun mo‘ljallangan: so‘z yozasiz — u qaysi gaplarda, qaysi HSK darajasida va qaysi sohalarda ishlatilishini ko‘rasiz.</p>
     </section>
-    <section class="prose-card">
+    <section class="prose-card reveal" style="--rd:90ms">
       <h3>Juftlik qanday tuzilgan?</h3>
       <ol class="steps">
         <li><strong>X — xitoycha gap</strong> (soddalashtirilgan iyerogliflar), so‘zlarga ajratilgan shakli bilan.</li>
@@ -92,23 +116,23 @@
         <li><strong>Meta-ma’lumot</strong> — HSK darajasi, soha, manba va litsenziya har bir yozuvda ko‘rsatiladi.</li>
       </ol>
     </section>
-    <section class="prose-card">
+    <section class="prose-card reveal">
       <h3>Daraja va sohalar</h3>
       <p>So‘zlar manbasi — Yangi HSK 3.0 (2021, GF 0025-2021) 1–3-bandlaridagi so‘zlar ro‘yxati (HSK University, CC BY 4.0). Har bir gap shu ro‘yxatdagi so‘zlar atrofida tuzilgan va eng yuqori so‘z darajasi bilan belgilanadi.</p>
       <p>Gaplar 12 sohaga bo‘lingan: kundalik, oila, ta’lim, ish, biznes, qurilish-texnika, sog‘liq, sayohat-transport, qishloq xo‘jaligi, madaniyat-jamiyat, ovqat-uy, tabiat-obhavo. Sohalar bo‘yicha sonlar <a href="#" data-goto="stats">statistika</a> sahifasida jonli ko‘rinadi.</p>
     </section>
-    <section class="prose-card">
+    <section class="prose-card reveal" style="--rd:90ms">
       <h3>Sifat holati — halol belgilash</h3>
       <p>Korpusning asosiy qismi AI yordamida tuzilgan sintetik gaplar bo‘lib, ular <strong>“tekshirilmagan”</strong> deb belgilanadi. Faqat admin tomonidan tasdiqlangan foydalanuvchi hissalarida <strong>“✓ tekshirilgan”</strong> belgisi chiqadi. Hech bir yozuv tekshirilmagan bo‘lsa ham tekshirilgan deb ko‘rsatilmaydi.</p>
     </section>
   </div>
 
-  <section class="prose-card wide">
+  <section class="prose-card wide reveal">
     <h3>Sohalar bo‘yicha taqsimot</h3>
     <div id="homeDomains" class="domain-chips"><span class="hint">Sohalar statistikasi yuklanmoqda…</span></div>
   </section>
 
-  <section class="prose-card wide">
+  <section class="prose-card wide reveal">
     <h3>Kimlar uchun va nima uchun?</h3>
     <div class="audience-grid">
       <div><strong>Talabalar</strong><span>So‘zning gap ichidagi qo‘llanishini va tarjimasini misollar bilan o‘rganish.</span></div>
@@ -190,7 +214,7 @@
   <div class="controls" role="search">
     <label class="searchbox">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="21" y2="21"/></svg>
-      <input id="q" type="search" aria-label="Korpusdan so‘z yoki ibora qidirish" placeholder="So‘z yoki ibora: xitoycha, o‘zbekcha yoki pinyin…">
+      <input id="q" type="search" maxlength="200" aria-label="Korpusdan so‘z yoki ibora qidirish" placeholder="So‘z yoki ibora: xitoycha, o‘zbekcha yoki pinyin…">
     </label>
     <select id="direction" aria-label="Tarjima yo‘nalishi" title="Tarjima yo‘nalishi">
       <option value="zh-uz">Xitoycha → O‘zbekcha</option>
@@ -206,6 +230,7 @@
     <label><input type="checkbox" id="whole"> Butun so‘z</label>
     <label><input type="checkbox" id="onlyChecked"> Faqat tekshirilgan</label>
     <label><input type="checkbox" id="showPinyin" checked> Pinyin</label>
+    <label title="Qidirilgan so‘z atrofidagi kontekst (konkordans)"><input type="checkbox" id="kwic"> KWIC</label>
     <button type="button" id="clearSearch" class="btn-ghost small">Filtrlarni tozalash</button>
   </div>
   <main id="list" aria-label="Qidiruv natijalari" aria-live="polite"></main>
@@ -222,14 +247,31 @@
     <h2>Korpus statistikasi</h2>
     <p id="statsMsg" class="form-msg" role="status" aria-live="polite"></p>
   </div>
+  <div class="admin-filters stats-filters">
+    <label>HSK darajasi
+      <select id="statFilterHsk" aria-label="Statistika uchun HSK darajasi">
+        <option value="">Barchasi</option>
+        <option value="1">HSK 1</option><option value="2">HSK 2</option><option value="3">HSK 3</option>
+      </select>
+    </label>
+    <label>Sohasi
+      <select id="statFilterDomain" aria-label="Statistika uchun soha">
+        <option value="">Barchasi</option>
+        <option>kundalik</option><option>oila_shaxsiy</option><option>talim</option>
+        <option>ish_kasb</option><option>biznes_savdo</option><option>qurilish_texnika</option>
+        <option>sogliq</option><option>sayohat_transport</option><option>qishloq_xojaligi</option>
+        <option>madaniyat_jamiyat</option><option>ovqat_uy</option><option>tabiat_obhavo</option>
+      </select>
+    </label>
+  </div>
   <div id="statCards" class="stat-cards"></div>
   <div class="stat-grid">
-    <div class="stat-block"><h3>Darajalar bo‘yicha</h3><div id="byLevel"></div></div>
-    <div class="stat-block"><h3>Sohalar bo‘yicha</h3><div id="byGenre"></div></div>
-    <div class="stat-block" id="topUzBlock" hidden><h3>Eng ko‘p uchraydigan o‘zbekcha so‘zlar</h3><div id="topUz"></div></div>
-    <div class="stat-block" id="topZhBlock" hidden><h3>Eng ko‘p uchraydigan xitoycha so‘zlar</h3><div id="topZh"></div></div>
-    <div class="stat-block" id="byMonthBlock" hidden><h3>So‘nggi oylar dinamikasi</h3><div id="byMonth"></div></div>
-    <div class="stat-block" id="topContributorsBlock" hidden><h3>Eng faol hissachilar</h3><div id="topContributors"></div></div>
+    <div class="stat-block reveal"><h3>Darajalar bo‘yicha</h3><div id="byLevel"></div></div>
+    <div class="stat-block reveal" style="--rd:90ms"><h3>Sohalar bo‘yicha</h3><div id="byGenre"></div></div>
+    <div class="stat-block reveal" id="topUzBlock" hidden><h3>Eng ko‘p uchraydigan o‘zbekcha so‘zlar</h3><div id="topUz"></div></div>
+    <div class="stat-block reveal" id="topZhBlock" hidden><h3>Eng ko‘p uchraydigan xitoycha so‘zlar</h3><div id="topZh"></div></div>
+    <div class="stat-block reveal" id="byMonthBlock" hidden><h3>So‘nggi oylar dinamikasi</h3><div id="byMonth"></div></div>
+    <div class="stat-block reveal" id="topContributorsBlock" hidden><h3>Eng faol hissachilar</h3><div id="topContributors"></div></div>
   </div>
 </section>
 
@@ -326,7 +368,7 @@
           </select>
         </label>
         <label>Qidiruv
-          <input id="adminQuery" type="search" placeholder="Xitoycha, o‘zbekcha yoki pinyin">
+          <input id="adminQuery" type="search" maxlength="200" placeholder="Xitoycha, o‘zbekcha yoki pinyin">
         </label>
       </div>
       <div id="adminPairsList" class="admin-list"></div>
@@ -467,6 +509,7 @@
 </main>
 
 <footer class="site-footer">
+  <div class="footer-glyph" aria-hidden="true">汉语</div>
   <div class="footer-grid">
     <div>
       <div class="footer-brand"><span class="seal small" aria-hidden="true">语</span> 汉语 ↔ O‘zbekcha multikorpus</div>
@@ -495,6 +538,9 @@
   <p class="copyright">© 2026 汉语 ↔ O‘zbekcha multikorpus · CC BY 4.0</p>
 </footer>
 
+<button type="button" id="toTop" aria-label="Sahifa boshiga qaytish" title="Yuqoriga">
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
 <div id="toasts" class="toasts" aria-live="polite" aria-label="Bildirishnomalar"></div>
 
 <script src="supabase.min.js"></script>
