@@ -1,16 +1,27 @@
 "use strict";
+/* O‘zbekcha ↔ Xitoycha multikorpus — frontend.
+ * Modes: production (Supabase Auth + /api/* serverless), local Python dev
+ * server, and browser demo (no config — clearly labelled, no privileges).
+ * Backend contract: docs/API.md. */
+
 const PAGE = 50;
 const LS_KEY = "corpus_local_additions";
+const LS_USERS = "corpus_demo_users", LS_SESSION = "corpus_demo_session";
 const PROTECTED_VIEWS = ["add", "mine", "admin", "profile"];
-let DATA = [], page = 0, currentAudio = null, currentAudioBtn = null, currentView = "search";
+
+/* ---------------- state ---------------- */
+let DATA = [], page = 0, currentView = "home";
 let currentUser = null, profile = null, dataLoaded = false, dataError = "";
+let currentAudio = null, currentAudioBtn = null;
 let wordSet = new Set(), maxWordLen = 1;
 let productionApi = false, localApi = false;
 let minePage = 1, adminPage = 1, pairsPage = 1, usersPage = 1, adminSection = "queue";
-let apiRows = null, apiSearchKey = "", apiSearchError = "", apiSearchController = null, apiSearchRequest = 0;
-let publicStats = null;
+let apiRows = null, apiSearchKey = "", apiSearchError = "";
+let apiSearchTotal = 0, apiSearchPages = 1;
+let apiSearchController = null, apiSearchRequest = 0;
+let publicStats = null, profileCountsLoadedFor = "";
 
-/* ---------- Supabase (optional; empty config = demo mode) ---------- */
+/* ---------------- Supabase client (public anon key only) ---------------- */
 let supabase = null;
 try {
   if (window.SUPABASE_URL && window.SUPABASE_ANON_KEY && window.supabase?.createClient) {
@@ -20,7 +31,18 @@ try {
 const SUPA_ON = Boolean(supabase);
 const AUTH_ON = () => SUPA_ON || localApi || productionApi;
 const gated = () => AUTH_ON() && !currentUser;
-const LS_USERS = "corpus_demo_users", LS_SESSION = "corpus_demo_session";
+
+/* ---------------- tiny helpers ---------------- */
+const $ = id => document.getElementById(id);
+const els = {};
+function grabEls() {
+  els.q = $("q"); els.level = $("level"); els.genre = $("genre"); els.direction = $("direction");
+  els.whole = $("whole"); els.onlyChecked = $("onlyChecked"); els.showPinyin = $("showPinyin");
+  els.list = $("list"); els.stats = $("stats"); els.pageInfo = $("pageInfo");
+  els.prev = $("prev"); els.next = $("next");
+}
+grabEls();
+
 async function sha256(s) {
   const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
   return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
@@ -31,15 +53,30 @@ function demoSessionUser() {
   const em = localStorage.getItem(LS_SESSION);
   return demoUsers().find(u => u.email === em) || null;
 }
+function esc(s) { const d = document.createElement("div"); d.textContent = s ?? ""; return d.innerHTML; }
+function escRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+function normUz(s) { return (s || "").toLowerCase().replace(/[ʻʼ‘’`´]/g, "'"); }
+function normPin(s, isQuery = false) {
+  let t = (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ü/g, "u");
+  if (isQuery) t = t.replace(/u:/g, "u").replace(/v/g, "u");
+  return t;
+}
+function uzTokens(s) { return normUz(s).split(/[\s,.;:!?()«»"“”]+/u).filter(Boolean); }
+function setMsg(id, text, cls) {
+  const m = $(id);
+  if (m) { m.textContent = text || ""; m.className = "form-msg " + (cls || ""); }
+}
+function toast(text, type = "ok") {
+  const wrap = $("toasts");
+  if (!wrap) return;
+  const el = document.createElement("div");
+  el.className = "toast " + type;
+  el.textContent = text;
+  wrap.appendChild(el);
+  setTimeout(() => el.remove(), 4500);
+}
 
-const $ = id => document.getElementById(id);
-const els = {
-  q: $("q"), level: $("level"), genre: $("genre"), direction: $("direction"), whole: $("whole"),
-  onlyChecked: $("onlyChecked"),
-  showPinyin: $("showPinyin"), list: $("list"), stats: $("stats"), pageInfo: $("pageInfo"),
-  prev: $("prev"), next: $("next"),
-};
-
+/* ---------------- API client (Bearer JWT forwarded to RLS) ---------------- */
 async function apiRequest(path, { method = "GET", body, signal, auth = true } = {}) {
   const headers = { Accept: "application/json" };
   if (body !== undefined) headers["Content-Type"] = "application/json";
@@ -62,32 +99,7 @@ async function apiRequest(path, { method = "GET", body, signal, auth = true } = 
   return data;
 }
 
-function apiSearchParams() {
-  const params = new URLSearchParams({ page: String(page + 1), limit: String(PAGE), sort: "id" });
-  const q = els.q.value.trim();
-  if (q) params.set("q", q);
-  if (els.whole.checked) params.set("whole", "1");
-  if (els.onlyChecked.checked) params.set("checked", "1");
-  if (els.level.value) params.set("hsk", els.level.value);
-  if (els.genre.value) params.set("domain", els.genre.value);
-  return params;
-}
-
-function currentSearchKey() {
-  return apiSearchParams().toString();
-}
-
-/* ---------- helpers ---------- */
-function esc(s) { const d = document.createElement("div"); d.textContent = s ?? ""; return d.innerHTML; }
-function escRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
-function normUz(s) { return (s || "").toLowerCase().replace(/[ʻʼ‘’`´]/g, "'"); }
-function normPin(s, isQuery = false) {
-  let t = (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ü/g, "u");
-  if (isQuery) t = t.replace(/u:/g, "u").replace(/v/g, "u");
-  return t;
-}
-function uzTokens(s) { return normUz(s).split(/[\s,.;:!?()«»"“”]+/u).filter(Boolean); }
-
+/* ---------------- text utils: segmentation + highlight ---------------- */
 function segmentZh(text) {
   if (!wordSet.size) return text;
   const out = []; let i = 0;
@@ -103,7 +115,6 @@ function segmentZh(text) {
   }
   return out.join(" ");
 }
-
 function hl(text, q, whole, kind) {
   const safe = esc(text);
   if (!q) return safe;
@@ -116,7 +127,6 @@ function hl(text, q, whole, kind) {
   } catch { return safe; }
   return safe.replace(re, m => `<mark>${m}</mark>`);
 }
-
 function matches(r, qRaw, whole) {
   if (!qRaw) return true;
   const q = qRaw.toLowerCase();
@@ -132,7 +142,6 @@ function matches(r, qRaw, whole) {
   if (normPin(r.pinyin).split(/\s+/).includes(normPin(qRaw, true))) return true;
   return uzTokens(r.uz).includes(normUz(qRaw));
 }
-
 function filtered() {
   const q = els.q.value.trim();
   return DATA.filter(r =>
@@ -142,7 +151,7 @@ function filtered() {
     matches(r, q, els.whole.checked));
 }
 
-/* ---------- views ---------- */
+/* ---------------- views ---------------- */
 function showView(name) {
   if (gated() && PROTECTED_VIEWS.includes(name)) {
     name = "login";
@@ -156,15 +165,15 @@ function showView(name) {
     if (active) b.setAttribute("aria-current", "page");
     else b.removeAttribute("aria-current");
   });
-  document.querySelectorAll(".view").forEach(v => v.hidden = v.id !== "view-" + name);
+  document.querySelectorAll(".view").forEach(v => { v.hidden = v.id !== "view-" + name; });
   if (name === "search") render();
+  if (name === "home" && productionApi && !publicStats) loadPublicStats();
   if (name === "stats") renderStats();
   if (name === "mine") renderMine();
   if (name === "admin") renderAdmin();
+  if (name === "profile") fillProfile();
   window.scrollTo({ top: 0 });
 }
-function setMsg(id, text, cls) { const m = $(id); if (m) { m.textContent = text || ""; m.className = "form-msg " + (cls || ""); } }
-
 function setSessionUI(initial = false) {
   const isAdmin = profile?.role === "admin" || currentUser?.role === "admin";
   $("authGuest").hidden = !!currentUser;
@@ -184,12 +193,31 @@ function setSessionUI(initial = false) {
   if (initial) showView(currentUser ? "search" : "home");
 }
 
-/* ---------- search view ---------- */
+/* ---------------- search ---------------- */
+function apiSearchParams() {
+  const params = new URLSearchParams({ page: String(page + 1), limit: String(PAGE), sort: "id" });
+  const q = els.q.value.trim();
+  if (q) params.set("q", q);
+  if (els.whole.checked) params.set("whole", "1");
+  if (els.onlyChecked.checked) params.set("checked", "1");
+  if (els.level.value) params.set("hsk", els.level.value);
+  if (els.genre.value) params.set("domain", els.genre.value);
+  return params;
+}
+function skeletonCards(n = 3) {
+  return Array.from({ length: n }, () =>
+    `<div class="skel-card" aria-hidden="true"><div class="skel-line tiny"></div><div class="skel-line"></div><div class="skel-line short"></div></div>`).join("");
+}
+function resetSearch() {
+  els.q.value = ""; els.level.value = ""; els.genre.value = "";
+  els.whole.checked = false; els.onlyChecked.checked = false;
+  page = 0;
+  if (productionApi) { apiRows = null; apiSearchKey = ""; }
+  render();
+  els.q.focus();
+}
 function render() {
-  if (productionApi) {
-    renderApiSearch();
-    return;
-  }
+  if (productionApi) { renderApiSearch(); return; }
   const rows = filtered();
   const pages = Math.max(1, Math.ceil(rows.length / PAGE));
   page = Math.min(page, pages - 1);
@@ -203,32 +231,26 @@ function render() {
   els.next.disabled = page >= pages - 1;
   paintResults(rows.slice(page * PAGE, page * PAGE + PAGE));
 }
-
 async function renderApiSearch() {
-  const key = currentSearchKey();
+  const key = apiSearchParams().toString();
   if (key === apiSearchKey && apiRows !== null) {
     els.stats.textContent = `Tasdiqlangan korpus · ${apiSearchTotal.toLocaleString()} ta natija`;
     els.pageInfo.textContent = `Sahifa ${page + 1} / ${apiSearchPages}`;
     els.prev.disabled = page <= 0;
     els.next.disabled = page >= apiSearchPages - 1;
     if (apiSearchError) {
-      els.list.innerHTML = `<div class="empty" role="alert">${esc(apiSearchError)}<br><button type="button" class="retry-search">Qayta urinish</button></div>`;
-      els.list.querySelector(".retry-search").addEventListener("click", () => {
-        apiRows = null;
-        apiSearchKey = "";
-        renderApiSearch();
+      els.list.innerHTML = `<div class="empty" role="alert">${esc(apiSearchError)}<br><button type="button" class="retry-search btn-ghost">Qayta urinish</button></div>`;
+      els.list.querySelector(".retry-search")?.addEventListener("click", () => {
+        apiRows = null; apiSearchKey = ""; renderApiSearch();
       });
-      return;
     }
-    paintResults(apiRows);
     return;
   }
-
   const requestId = ++apiSearchRequest;
   if (apiSearchController) apiSearchController.abort();
   apiSearchController = new AbortController();
   els.list.setAttribute("aria-busy", "true");
-  els.list.innerHTML = '<div class="empty" role="status">Qidiruv natijalari yuklanmoqda…</div>';
+  els.list.innerHTML = skeletonCards(3);
   els.stats.textContent = "Korpusdan qidirilmoqda…";
   els.pageInfo.textContent = "Yuklanmoqda…";
   els.prev.disabled = true;
@@ -259,7 +281,10 @@ async function renderApiSearch() {
     els.pageInfo.textContent = "—";
     els.prev.disabled = true;
     els.next.disabled = true;
-    els.list.innerHTML = `<div class="empty" role="alert">${esc(apiSearchError)}</div>`;
+    els.list.innerHTML = `<div class="empty" role="alert">${esc(apiSearchError)}<br><button type="button" class="retry-search btn-ghost">Qayta urinish</button></div>`;
+    els.list.querySelector(".retry-search")?.addEventListener("click", () => {
+      apiRows = null; apiSearchKey = ""; renderApiSearch();
+    });
   } finally {
     if (requestId === apiSearchRequest) {
       els.list.setAttribute("aria-busy", "false");
@@ -267,19 +292,20 @@ async function renderApiSearch() {
     }
   }
 }
-
 function paintResults(rows) {
   const q = els.q.value.trim();
   const whole = els.whole.checked;
   els.list.setAttribute("aria-busy", "false");
   if (!rows.length) {
-    els.list.innerHTML = `<div class="empty">${productionApi
-      ? "Hech narsa topilmadi. Qidiruv yoki filtrlarni o‘zgartiring."
+    const msg = productionApi
+      ? "Hech narsa topilmadi. So‘z yozuvini, filtrlarni yoki yo‘nalishni o‘zgartirib ko‘ring."
       : dataError
         ? "Korpusni yuklab bo‘lmadi. Sahifani yangilab qayta urinib ko‘ring."
         : els.onlyChecked.checked && DATA.length
           ? "Tekshirilgan yozuvlar hali yo‘q (import qilingan gaplar tekshirilmagan)."
-          : "Hech narsa topilmadi. Qidiruvni o‘zgartiring."}</div>`;
+          : "Hech narsa topilmadi. Qidiruvni o‘zgartiring.";
+    els.list.innerHTML = `<div class="empty">${esc(msg)}<br><button type="button" class="btn-ghost clear-empty">Filtrlarni tozalash</button></div>`;
+    els.list.querySelector(".clear-empty")?.addEventListener("click", resetSearch);
     return;
   }
   const zhLeft = els.direction.value === "zh-uz";
@@ -293,7 +319,7 @@ function paintResults(rows) {
     const col = c => `
       <div class="col ${c.kind === "zh" ? "zh-col" : "uz-col"}">
         <div class="lang ${c.kind}">${c.lang}</div>
-        <div class="maintext">${hl(c.text, q, whole, c.kind)}</div>
+        <div class="maintext${c.kind === "zh" ? " zh-text" : ""}">${hl(c.text, q, whole, c.kind)}</div>
         ${c.pinyin && els.showPinyin.checked ? `<div class="pinyin">${hl(c.pinyin, q, whole, "pinyin")}</div>` : ""}
       </div>`;
     return `
@@ -301,24 +327,19 @@ function paintResults(rows) {
       <div class="cols">${col(left)}${col(right)}</div>
       <div class="meta">
         <span>Manba: ${esc(r.source)}</span>
-        <span class="tag">${esc(r.domain)}</span>
+        <span class="tag">${esc(r.domain || "")}</span>
         ${r.hsk ? `<span class="tag">HSK ${r.hsk}</span>` : ""}
         ${r.target_word ? `<span class="tag">so‘z: ${esc(r.target_word)}</span>` : ""}
-        ${r.checked ? '<span class="tag">✓ tekshirilgan</span>' : ""}
+        ${r.checked ? '<span class="tag checked">✓ tekshirilgan</span>' : ""}
         ${r.local_pending ? '<span class="tag">Tekshiruvda (faqat bu brauzerda)</span>' : ""}
         ${r.audio || r.audio_url ? `<button class="play" type="button" aria-label="Xitoycha gapni tinglash" data-audio="${esc(r.audio || r.audio_url)}">▶ Tinglash</button>` : ""}
       </div>
     </article>`;
   }).join("");
-
   els.list.querySelectorAll(".play").forEach(btn => btn.addEventListener("click", () => playAudio(btn)));
 }
-
 function playAudio(btn) {
-  if (currentAudioBtn === btn && currentAudio && !currentAudio.paused) {
-    currentAudio.pause();
-    return;
-  }
+  if (currentAudioBtn === btn && currentAudio && !currentAudio.paused) { currentAudio.pause(); return; }
   if (currentAudio) currentAudio.pause();
   const path = btn.dataset.audio;
   const audio = new Audio();
@@ -331,19 +352,17 @@ function playAudio(btn) {
   const reset = () => {
     btn.disabled = false;
     btn.textContent = "▶ Tinglash";
+    btn.classList.remove("play-error");
     btn.setAttribute("aria-label", "Xitoycha gapni tinglash");
   };
   const failed = () => {
     btn.disabled = false;
     btn.textContent = "Ovoz mavjud emas";
-    btn.setAttribute("aria-label", "Bu gap uchun ovoz ijro etilmadi");
     btn.classList.add("play-error");
+    btn.setAttribute("aria-label", "Bu gap uchun ovoz topilmadi");
   };
   const fallback = () => {
-    if (triedRaw) {
-      failed();
-      return;
-    }
+    if (triedRaw) { failed(); return; }
     triedRaw = true;
     audio.src = path.startsWith("http")
       ? path
@@ -355,8 +374,7 @@ function playAudio(btn) {
     const attempt = ++sourceAttempt;
     audio.play().catch(() => {
       if (attempt !== sourceAttempt) return;
-      if (!triedRaw) fallback();
-      else failed();
+      if (!triedRaw) fallback(); else failed();
     });
   };
   audio.addEventListener("play", () => {
@@ -367,26 +385,25 @@ function playAudio(btn) {
   });
   audio.addEventListener("pause", reset);
   audio.addEventListener("ended", reset);
-  audio.addEventListener("error", () => {
-    if (!triedRaw) fallback();
-    else failed();
-  });
+  audio.addEventListener("error", () => { if (!triedRaw) fallback(); else failed(); });
   audio.src = path.startsWith("http") ? path : new URL(`../${path.replace(/^\/+/, "")}`, window.location.href).href;
   playCurrentSource();
   currentAudio = audio;
   currentAudioBtn = btn;
 }
 
-/* ---------- stats view ---------- */
+/* ---------------- statistics ---------------- */
 function bars(el, entries) {
+  if (!el) return;
   const max = entries.length ? Math.max(...entries.map(([, value]) => Number(value) || 0), 1) : 1;
   el.innerHTML = entries.map(([label, n]) => `
     <div class="bar-row"><span>${esc(label)}</span>
     <span class="bar"><i style="width:${Math.round(n / max * 100)}%"></i></span>
-    <span class="cnt">${n.toLocaleString()}</span></div>`).join("")
+    <span class="cnt">${Number(n).toLocaleString()}</span></div>`).join("")
     || '<p class="hint">Ma’lumot yo‘q</p>';
 }
 function counter(items) { const m = new Map(); for (const x of items) m.set(x, (m.get(x) || 0) + 1); return m; }
+const fmt = v => (v == null || Number.isNaN(Number(v))) ? "—" : Number(v).toLocaleString();
 
 function renderStats() {
   if (productionApi) {
@@ -401,16 +418,17 @@ function renderStats() {
     ? targetWords.size
     : new Set(DATA.flatMap(r => (r.zh_seg || "").split(/\s+/).filter(Boolean))).size;
   const avg = words ? (DATA.length / words).toFixed(1).replace(".", ",") : "0";
-  $("homePairCount").textContent = DATA.filter(r => !r.local_pending).length.toLocaleString();
+  const checkedCount = DATA.filter(r => r.checked).length;
   $("topUzBlock").hidden = false;
   $("topZhBlock").hidden = false;
   $("statCards").innerHTML = [
     [DATA.length, "gap juftliklari"],
     [words, "noyob so‘zlar"],
     [withAudio, "ovozli gaplar"],
+    [checkedCount, "tekshirilgan"],
+    [DATA.length - checkedCount, "tekshirilmagan"],
     [avg, "o‘rtacha gap / so‘z"],
-  ].map(([n, l]) => `<div class="stat-card"><div class="num">${n.toLocaleString()}</div><div class="lbl">${l}</div></div>`).join("");
-
+  ].map(([n, l]) => `<div class="stat-card"><span class="num">${esc(String(n))}</span><span class="lbl">${esc(l)}</span></div>`).join("");
   bars($("byLevel"), [...counter(DATA.map(r => r.hsk ? `HSK ${r.hsk}` : "Darajasiz"))].sort((a, b) => a[0].localeCompare(b[0])));
   bars($("byGenre"), [...counter(DATA.map(r => r.domain || "—"))].sort((a, b) => b[1] - a[1]));
   const uzCounts = counter(DATA.flatMap(r => (r.uz.match(/[\p{L}][\p{L}\p{M}'’\-]*/gu) || [])
@@ -418,14 +436,14 @@ function renderStats() {
   bars($("topUz"), [...uzCounts].sort((a, b) => b[1] - a[1]).slice(0, 15));
   const zhCounts = counter(DATA.flatMap(r => [...r.zh].filter(ch => /\p{Script=Han}/u.test(ch))));
   bars($("topZh"), [...zhCounts].sort((a, b) => b[1] - a[1]).slice(0, 15));
+  renderHomeStats({
+    total_approved: DATA.length, unique_words: words, with_audio: withAudio, checked: checkedCount,
+    by_domain: Object.fromEntries(counter(DATA.map(r => r.domain || "—"))),
+  });
 }
-
 async function loadPublicStats(force = false) {
   if (!productionApi) return;
-  if (publicStats && !force) {
-    renderPublicStats();
-    return;
-  }
+  if (publicStats && !force) { renderPublicStats(); return; }
   const msg = $("statsMsg");
   if (msg) { msg.textContent = "Statistika yuklanmoqda…"; msg.className = "form-msg"; }
   try {
@@ -436,30 +454,66 @@ async function loadPublicStats(force = false) {
   } catch (error) {
     if (msg) { msg.textContent = `Statistikani yuklab bo‘lmadi: ${error.message}`; msg.className = "form-msg err"; }
     $("statCards").innerHTML = "";
-    $("byLevel").innerHTML = "";
-    $("byGenre").innerHTML = "";
+    bars($("byLevel"), []); bars($("byGenre"), []);
+  }
+}
+function renderPublicStats() {
+  const s = publicStats || {};
+  const unchecked = s.total_unchecked != null ? s.total_unchecked
+    : (s.total_approved != null && s.checked != null ? s.total_approved - s.checked : null);
+  $("statCards").innerHTML = [
+    [s.total_approved, "tasdiqlangan juftliklar"],
+    [s.unique_words, "noyob so‘zlar"],
+    [s.checked, "tekshirilgan"],
+    [unchecked, "tekshirilmagan"],
+    [s.with_audio, "ovozli yozuvlar"],
+    [s.total_pending, "kutilayotgan hissalar"],
+  ].map(([n, label]) => `<div class="stat-card"><span class="num">${esc(fmt(n))}</span><span class="lbl">${esc(label)}</span></div>`).join("");
+  bars($("byLevel"), Object.entries(s.by_hsk || {}).sort((a, b) => a[0].localeCompare(b[0])));
+  bars($("byGenre"), Object.entries(s.by_domain || {}).sort((a, b) => b[1] - a[1]));
+  const wordEntries = arr => Array.isArray(arr) ? arr.map(x => [x.word, x.count]) : [];
+  const topUz = wordEntries(s.top_uz), topZh = wordEntries(s.top_zh);
+  $("topUzBlock").hidden = !topUz.length;
+  $("topZhBlock").hidden = !topZh.length;
+  if (topUz.length) bars($("topUz"), topUz);
+  if (topZh.length) bars($("topZh"), topZh);
+  const byMonth = Array.isArray(s.by_month) ? s.by_month.map(x => [x.month, x.count]) : [];
+  $("byMonthBlock").hidden = !byMonth.length;
+  if (byMonth.length) bars($("byMonth"), byMonth);
+  const contrib = Array.isArray(s.top_contributors) ? s.top_contributors.map(x => [x.name, x.count]) : [];
+  $("topContributorsBlock").hidden = !contrib.length;
+  if (contrib.length) bars($("topContributors"), contrib);
+  renderHomeStats(s);
+}
+function renderHomeStats(s) {
+  const el = $("homeStats");
+  if (el) {
+    el.innerHTML = [
+      [s.total_approved, "gap juftligi"],
+      [s.unique_words, "noyob so‘z"],
+      [s.with_audio, "ovozli yozuv"],
+      [s.checked, "tekshirilgan yozuv"],
+    ].map(([n, label]) => `<div class="home-stat"><span class="num">${esc(fmt(n))}</span><span class="lbl">${esc(label)}</span></div>`).join("");
+  }
+  const chips = $("homeDomains");
+  if (chips) {
+    const entries = Object.entries(s.by_domain || {}).sort((a, b) => b[1] - a[1]);
+    chips.innerHTML = entries.length
+      ? entries.map(([domain, n]) => `<button type="button" class="chip" data-domain="${esc(domain)}">${esc(domain)} · <b>${Number(n).toLocaleString()}</b></button>`).join("")
+      : '<span class="hint">Sohalar statistikasi hozircha mavjud emas.</span>';
+    chips.querySelectorAll("[data-domain]").forEach(btn => btn.addEventListener("click", () => {
+      els.genre.value = btn.dataset.domain;
+      page = 0;
+      showView("search");
+    }));
+  }
+  const statsLine = $("stats");
+  if (statsLine && s.total_approved != null) {
+    statsLine.textContent = `${Number(s.total_approved).toLocaleString()} tasdiqlangan juftlik · HSK 3.0 (2021) · pinyin va ovoz`;
   }
 }
 
-function renderPublicStats() {
-  const s = publicStats || {};
-  const count = value => value == null ? "—" : Number(value).toLocaleString();
-  $("statCards").innerHTML = [
-    [s.total_approved, "Tasdiqlangan juftliklar"],
-    [s.checked, "Tekshirilgan juftliklar"],
-    [s.with_audio, "Ovozli juftliklar"],
-    [s.total_pending, "Kutilayotgan hissalar"],
-  ].map(([n, label]) => `<div class="stat-card"><div class="num">${esc(count(n))}</div><div class="lbl">${esc(label)}</div></div>`).join("");
-  const levelEntries = Object.entries(s.by_hsk || {}).sort((a, b) => b[1] - a[1]);
-  const domainEntries = Object.entries(s.by_domain || {}).sort((a, b) => b[1] - a[1]);
-  bars($("byLevel"), levelEntries);
-  bars($("byGenre"), domainEntries);
-  $("topUzBlock").hidden = true;
-  $("topZhBlock").hidden = true;
-  $("homePairCount").textContent = count(s.total_approved);
-}
-
-/* ---------- data loading ---------- */
+/* ---------------- data loading (non-production modes) ---------------- */
 function mapSupaRow(r) {
   return {
     id: r.id, uid: "s-" + r.id, zh: r.zh || "", zh_seg: r.zh_seg || "",
@@ -472,7 +526,6 @@ function mapSupaRow(r) {
 function localAdditions() {
   try { return JSON.parse(localStorage.getItem(LS_KEY) || "[]"); } catch { return []; }
 }
-
 async function loadData(force = false) {
   if (dataLoaded && !force) return;
   if (productionApi) {
@@ -481,7 +534,7 @@ async function loadData(force = false) {
     dataLoaded = true;
     els.genre.innerHTML = '<option value="">Barcha sohalar</option>'
       + [...$("fGenre").options].map(option => `<option value="${esc(option.value)}">${esc(option.textContent)}</option>`).join("");
-    await loadPublicStats(force);
+    loadPublicStats(force);
     render();
     return;
   }
@@ -492,7 +545,7 @@ async function loadData(force = false) {
       const { data, error } = await supabase.from("pairs").select("*")
         .eq("status", "approved").order("id");
       if (!error && data) { DATA = data.map(mapSupaRow); loaded = true; }
-    } catch { /* fall back to demo data below */ }
+    } catch { /* fall back below */ }
   }
   if (!loaded) {
     try {
@@ -522,7 +575,7 @@ async function loadData(force = false) {
   render(); renderStats();
 }
 
-/* ---------- contributions ---------- */
+/* ---------------- contributions ---------------- */
 function statusBadge(st) {
   const label = st === "approved" ? "Tasdiqlandi" : st === "rejected" ? "Rad etildi" : "Kutilmoqda";
   return `<span class="tag st-${esc(st || "pending")}">${label}</span>`;
@@ -532,7 +585,7 @@ function pairCard(r, retryIndex = null) {
   <article class="pair pending-card">
     <div class="cols">
       <div class="col zh-col"><div class="lang zh">Xitoycha (X)</div>
-        <div class="maintext">${esc(r.zh)}</div>
+        <div class="maintext zh-text">${esc(r.zh)}</div>
         ${r.pinyin ? `<div class="pinyin">${esc(r.pinyin)}</div>` : ""}
       </div>
       <div class="col uz-col"><div class="lang uz">O‘zbekcha (Y)</div>
@@ -548,7 +601,6 @@ function pairCard(r, retryIndex = null) {
     ${retryIndex !== null && r.status === "rejected" ? `<button type="button" class="retry-pair" data-retry-index="${retryIndex}">Tahrirlab qayta yuborish</button>` : ""}
   </article>`;
 }
-
 function updatePager(previousId, nextId, infoId, pagination) {
   const pageNumber = Number(pagination?.page) || 1;
   const totalPages = Math.max(1, Number(pagination?.total_pages) || 1);
@@ -556,7 +608,6 @@ function updatePager(previousId, nextId, infoId, pagination) {
   $(nextId).disabled = pageNumber >= totalPages;
   $(infoId).textContent = `Sahifa ${pageNumber} / ${totalPages} · ${Number(pagination?.total || 0).toLocaleString()} ta`;
 }
-
 function renderContributionItems(list, items) {
   list.innerHTML = items.length
     ? items.map((record, index) => pairCard(record, index)).join("")
@@ -566,14 +617,14 @@ function renderContributionItems(list, items) {
     $("fZh").value = record.zh || "";
     $("fPin").value = record.pinyin || "";
     $("fUz").value = record.uz || "";
-    $("fHsk").value = record.hsk || "";
+    $("fHsk").value = record.hsk ? String(record.hsk) : "";
     $("fGenre").value = record.domain || "";
     $("fSource").value = record.source || "";
     showView("add");
+    updatePreview();
     setMsg("fMsg", "Rad etilgan juftlik tahrirlash uchun ko‘chirildi. O‘zgartirib qayta yuboring.", "");
   }));
 }
-
 async function renderMine() {
   const list = $("mineList");
   if (!list) return;
@@ -581,10 +632,9 @@ async function renderMine() {
     setMsg("mineMsg", "Hissalar yuklanmoqda…");
     try {
       const response = await apiRequest(`/api/my/contributions?page=${minePage}&limit=${PAGE}`);
-      const items = response.contributions || [];
       updatePager("minePrev", "mineNext", "minePageInfo", response.pagination);
       setMsg("mineMsg", "");
-      renderContributionItems(list, items);
+      renderContributionItems(list, response.contributions || []);
     } catch (error) {
       setMsg("mineMsg", `Hissalarni olib bo‘lmadi: ${error.message}`, "err");
       list.innerHTML = '<div class="empty">Qayta urinish uchun bo‘limga qayta kiring.</div>';
@@ -603,8 +653,7 @@ async function renderMine() {
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || "Xato");
       setMsg("mineMsg", "");
-      const items = d.contributions || [];
-      renderContributionItems(list, items);
+      renderContributionItems(list, d.contributions || []);
     } catch (e) { setMsg("mineMsg", "Xato: " + e.message, "err"); }
   } else {
     const items = localAdditions();
@@ -615,6 +664,7 @@ async function renderMine() {
   }
 }
 
+/* ---------------- admin ---------------- */
 async function renderAdmin() {
   if (productionApi) {
     if (profile?.role !== "admin") return;
@@ -656,10 +706,7 @@ async function renderAdmin() {
     .eq("status", "pending").order("created_at", { ascending: true });
   if (error) { setMsg("spAdminMsg", "Xato: " + error.message, "err"); return; }
   setMsg("spAdminMsg", "");
-  if (!data.length) {
-    list.innerHTML = '<div class="empty">Kutilayotgan hissalar yo‘q.</div>';
-    return;
-  }
+  if (!data.length) { list.innerHTML = '<div class="empty">Kutilayotgan hissalar yo‘q.</div>'; return; }
   list.innerHTML = data.map(r => `
     ${pairCard(r)}
     <div class="admin-act" data-id="${r.id}">
@@ -677,7 +724,6 @@ async function renderAdmin() {
     });
   });
 }
-
 async function renderProductionAdmin() {
   const listId = adminSection === "queue" ? "spAdminList"
     : adminSection === "pairs" ? "adminPairsList"
@@ -686,9 +732,8 @@ async function renderProductionAdmin() {
   try {
     if (adminSection === "queue") {
       const response = await apiRequest(`/api/admin/pending?page=${adminPage}&limit=${PAGE}`);
-      const items = response.pending || [];
       updatePager("adminPrev", "adminNext", "adminPageInfo", response.pagination);
-      renderAdminPairList($(listId), items, true);
+      renderAdminPairList($("spAdminList"), response.pending || [], true);
     } else if (adminSection === "pairs") {
       const params = new URLSearchParams({ page: String(pairsPage), limit: String(PAGE), sort: "-id" });
       if ($("adminStatus").value) params.set("status", $("adminStatus").value);
@@ -710,12 +755,8 @@ async function renderProductionAdmin() {
     if (listId) $(listId).innerHTML = '<div class="empty">Ma’lumotni qayta yuklash uchun bo‘limni qayta tanlang.</div>';
   }
 }
-
 function renderAdminPairList(list, items, actions) {
-  if (!items.length) {
-    list.innerHTML = '<div class="empty">Bu bo‘limda yozuv topilmadi.</div>';
-    return;
-  }
+  if (!items.length) { list.innerHTML = '<div class="empty">Bu bo‘limda yozuv topilmadi.</div>'; return; }
   list.innerHTML = items.map(record => `
     ${pairCard(record)}
     ${actions && record.status === "pending" ? `<div class="admin-act" data-id="${Number(record.id)}">
@@ -729,12 +770,11 @@ function renderAdminPairList(list, items, actions) {
     box.querySelector(".approve").addEventListener("click", () => actProductionAdmin(id, "approve"));
     box.querySelector(".reject").addEventListener("click", () => {
       const reason = box.querySelector(".reject-reason-in").value.trim();
-      if (!reason) { setMsg("spAdminMsg", "Rad etish uchun sabab yozing.", "err"); return; }
+      if (!reason) { setMsg("spAdminMsg", "Rad etish uchun sabab yozing.", "err"); toast("Rad etish uchun sabab yozing.", "err"); return; }
       actProductionAdmin(id, "reject", reason);
     });
   });
 }
-
 function renderAdminUsers(users) {
   $("adminUsersList").innerHTML = users.length ? users.map(user => `
     <article class="admin-user">
@@ -744,7 +784,6 @@ function renderAdminUsers(users) {
       <time>${esc(user.created_at ? String(user.created_at).slice(0, 10) : "")}</time>
     </article>`).join("") : '<div class="empty">Foydalanuvchilar topilmadi.</div>';
 }
-
 function renderAdminStats(stats) {
   $("adminStatsCards").innerHTML = [
     [stats.pending, "Kutilmoqda"],
@@ -753,9 +792,8 @@ function renderAdminStats(stats) {
     [stats.checked, "Tekshirilgan"],
     [stats.users, "Foydalanuvchilar"],
     [stats.admins, "Administratorlar"],
-  ].map(([value, label]) => `<div class="stat-card"><div class="num">${value == null ? "—" : Number(value).toLocaleString()}</div><div class="lbl">${esc(label)}</div></div>`).join("");
+  ].map(([value, label]) => `<div class="stat-card"><span class="num">${esc(fmt(value))}</span><span class="lbl">${esc(label)}</span></div>`).join("");
 }
-
 async function actProductionAdmin(id, action, reason = "") {
   const box = document.querySelector(`.admin-act[data-id="${id}"]`);
   box?.querySelectorAll("button").forEach(button => { button.disabled = true; });
@@ -764,22 +802,22 @@ async function actProductionAdmin(id, action, reason = "") {
       method: "POST",
       ...(action === "reject" ? { body: { reject_reason: reason } } : {}),
     });
-    setMsg("spAdminMsg", action === "approve" ? "Tasdiqlandi — juftlik qidiruvga qo‘shildi." : "Hissa rad etildi.", "ok");
+    const text = action === "approve" ? "Tasdiqlandi — juftlik qidiruvga qo‘shildi." : "Hissa rad etildi.";
+    setMsg("spAdminMsg", text, "ok");
+    toast(text, "ok");
     if (action === "approve") {
-      apiRows = null;
-      apiSearchKey = "";
+      apiRows = null; apiSearchKey = "";
       if (currentView === "search") render();
     }
     await loadPublicStats(true);
     await renderProductionAdmin();
-    if (action === "approve") setMsg("spAdminMsg", "Tasdiqlandi — juftlik qidiruvga qo‘shildi.", "ok");
-    else setMsg("spAdminMsg", "Hissa rad etildi.", "ok");
+    setMsg("spAdminMsg", text, "ok");
   } catch (error) {
     setMsg("spAdminMsg", `Amal bajarilmadi: ${error.message}`, "err");
+    toast(`Amal bajarilmadi: ${error.message}`, "err");
     box?.querySelectorAll("button").forEach(button => { button.disabled = false; });
   }
 }
-
 async function actLocalAdmin(id, action, reason) {
   const r = await fetch("/api/admin/" + action, {
     method: "POST", headers: { "Content-Type": "application/json" },
@@ -791,7 +829,6 @@ async function actLocalAdmin(id, action, reason) {
   await loadData(true);
   renderAdmin(); renderMine();
 }
-
 async function actAdmin(id, status, reason) {
   const { error } = await supabase.from("pairs").update({
     status, reject_reason: status === "rejected" ? reason : null,
@@ -803,6 +840,22 @@ async function actAdmin(id, status, reason) {
   renderAdmin(); renderMine();
 }
 
+/* ---------------- add pair (+ live preview) ---------------- */
+function updatePreview() {
+  const pane = $("pairPreview");
+  if (!pane) return;
+  const zh = $("fZh").value.trim();
+  if (!zh && !$("fUz").value.trim()) {
+    pane.innerHTML = '<p class="hint">Gap yozishni boshlasangiz, bu yerda juftlikning ko‘rinishi chiqadi.</p>';
+    return;
+  }
+  const hasHan = /[\u4e00-\u9fff]/.test(zh);
+  pane.innerHTML = pairCard({
+    zh: zh || "…", uz: $("fUz").value.trim() || "…",
+    pinyin: $("fPin").value.trim(), domain: $("fGenre").value,
+    source: $("fSource").value.trim() || "—", status: "pending",
+  }) + (zh && !hasHan ? '<p class="form-msg err">Xitoycha gapda iyeroglif topilmadi.</p>' : "");
+}
 async function submitPair(e) {
   e.preventDefault();
   const zh = $("fZh").value.trim(), uz = $("fUz").value.trim();
@@ -810,9 +863,13 @@ async function submitPair(e) {
   const genre = $("fGenre").value;
   const hskVal = $("fHsk").value ? +$("fHsk").value : null;
   if (!/[\u4e00-\u9fff]/.test(zh)) { setMsg("fMsg", "Xitoycha gapda iyeroglif topilmadi.", "err"); return; }
+  if (!uz) { setMsg("fMsg", "O‘zbekcha tarjima majburiy.", "err"); return; }
+  if (!src) { setMsg("fMsg", "Manba majburiy.", "err"); return; }
   const normKey = s => (s || "").replace(/[\s，。？！、；：,.?!;:]/g, "");
   if (!productionApi && DATA.some(r => normKey(r.zh) === normKey(zh))) {
-    setMsg("fMsg", "Bunday gap korpusda allaqachon bor.", "err"); return;
+    setMsg("fMsg", "Bunday gap korpusda allaqachon bor.", "err");
+    toast("Bunday gap korpusda allaqachon bor.", "err");
+    return;
   }
   const zh_seg = segmentZh(zh);
   const btn = $("fSubmit");
@@ -825,8 +882,11 @@ async function submitPair(e) {
         body: { zh, uz, pinyin: pin, hsk: hskVal, domain: genre, source: src, license: "CC BY 4.0" },
       });
       setMsg("fMsg", "Yuborildi. Hissa kutilayotganlar safiga qo‘shildi; holatini “Mening hissalarim”da kuzating.", "ok");
+      toast("Hissa yuborildi — admin tekshiruvida.", "ok");
       $("addForm").reset();
+      updatePreview();
       minePage = 1;
+      profileCountsLoadedFor = "";
       loadPublicStats(true);
       renderMine();
       return;
@@ -839,20 +899,20 @@ async function submitPair(e) {
       if (error) throw new Error(error.code === "23505"
         ? "Bunday gap navbatda yoki korpusda allaqachon bor." : error.message);
       setMsg("fMsg", "Yuborildi! Admin tekshiruvidan keyin korpusga qo‘shiladi. Holatni “Mening hissalarim”da ko‘ring.", "ok");
+      toast("Hissa yuborildi — admin tekshiruvida.", "ok");
       $("addForm").reset();
-      btn.disabled = false;
+      updatePreview();
       renderMine();
       return;
     }
     if (supabase && !currentUser) { showView("login"); return; }
-
     const resp = await fetch("/api/pairs", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ text_x: zh, text_y: uz, pinyin: pin, source: src, genre }),
     });
     const data = await resp.json().catch(() => ({}));
-    if (resp.status === 409) { setMsg("fMsg", data.error || "Bunday gap allaqachon bor.", "err"); btn.disabled = false; return; }
-    if (resp.status === 401) { setMsg("fMsg", data.error || "Avval tizimga kiring.", "err"); btn.disabled = false; showView("login"); return; }
+    if (resp.status === 409) { setMsg("fMsg", data.error || "Bunday gap allaqachon bor.", "err"); toast(data.error || "Bunday gap allaqachon bor.", "err"); return; }
+    if (resp.status === 401) { setMsg("fMsg", data.error || "Avval tizimga kiring.", "err"); showView("login"); return; }
     if (!resp.ok || !data.ok) throw new Error(data.error || "Server xatosi");
     if (data.status === "pending") {
       setMsg("fMsg", "Yuborildi! Yozuv admin tekshiruviga o‘tdi (pending). Admin tasdiqlagach korpusga qo‘shiladi.", "ok");
@@ -862,6 +922,7 @@ async function submitPair(e) {
       renderStats();
     }
     $("addForm").reset();
+    updatePreview();
     page = 0; render();
   } catch (err) {
     if (productionApi || supabase || localApi) {
@@ -869,6 +930,7 @@ async function submitPair(e) {
         ? "Sessiya tugagan. Qayta kiring va yuborishni takrorlang."
         : err.message || "Server xatosi. Qayta urinib ko‘ring.";
       setMsg("fMsg", message, "err");
+      toast(message, "err");
       if (err.status === 401) showView("login");
       return;
     }
@@ -883,13 +945,14 @@ async function submitPair(e) {
     setMsg("fMsg", "Server API topilmadi — yozuv faqat shu brauzerda qoldi va admin uni ko‘rmaydi. "
       + "Admin paneliga tushishi uchun lokal server (scripts/server.py) orqali yuboring.", "err");
     $("addForm").reset();
+    updatePreview();
     page = 0; render();
   } finally {
     btn.disabled = false;
   }
 }
 
-/* ---------- auth ---------- */
+/* ---------------- auth ---------------- */
 function uzError(msg) {
   const m = String(msg || "");
   if (/invalid login credentials/i.test(m)) return "Email yoki parol noto‘g‘ri.";
@@ -900,34 +963,65 @@ function uzError(msg) {
 }
 async function fetchProfile(user) {
   if (!supabase || !user) return null;
-  const { data } = await supabase.from("profiles").select("*").eq("id", user.id).single();
-  return data || null;
+  try {
+    const { data } = await supabase.from("profiles").select("*").eq("id", user.id).single();
+    return data || null;
+  } catch { return null; }
 }
 function fillProfile() {
+  const emailEl = $("pfEmail");
+  if (!emailEl) return;
   if (!currentUser) {
-    $("pfEmail").textContent = SUPA_ON || localApi || productionApi ? "Kirishdan keyin ko‘rinadi" : "Demo rejim (hisob yo‘q)";
+    emailEl.textContent = SUPA_ON || localApi || productionApi ? "Kirishdan keyin ko‘rinadi" : "Demo rejim (hisob yo‘q)";
+    $("pfContrib").textContent = "";
     return;
   }
-  $("pfEmail").textContent = currentUser.email || "—";
+  emailEl.textContent = currentUser.email || "—";
   $("pfName").value = profile?.name || currentUser.name || "";
   $("pfOcc").value = profile?.occupation || currentUser.occupation || "";
+  const meta = $("pfMeta");
+  if (meta) {
+    const parts = [];
+    if (profile?.role) parts.push(profile.role === "admin" ? "Administrator" : "Foydalanuvchi");
+    if (profile?.created_at) parts.push("ro‘yxat: " + String(profile.created_at).slice(0, 10));
+    meta.innerHTML = `Email: <strong id="pfEmail">${esc(currentUser.email || "—")}</strong>`
+      + (parts.length ? " · " + esc(parts.join(" · ")) : "");
+  }
+  if (supabase && currentUser.id && profileCountsLoadedFor !== currentUser.id) {
+    profileCountsLoadedFor = currentUser.id;
+    loadProfileCounts(currentUser.id);
+  }
+}
+async function loadProfileCounts(userId) {
+  const el = $("pfContrib");
+  if (!el || !supabase) return;
+  try {
+    const base = () => supabase.from("pairs").select("id", { count: "exact", head: true }).eq("submitted_by", userId);
+    const [all, approved, pending, rejected] = await Promise.all([
+      base(), base().eq("status", "approved"), base().eq("status", "pending"), base().eq("status", "rejected"),
+    ]);
+    const c = r => r && r.count != null ? r.count : 0;
+    el.textContent = `Hissalarim: jami ${c(all)} · tasdiqlangan ${c(approved)} · kutilmoqda ${c(pending)} · rad etilgan ${c(rejected)}`;
+  } catch { /* counts are supplementary */ }
 }
 async function logout() {
   if (supabase) await supabase.auth.signOut();
   else if (localApi) await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
   else localStorage.removeItem(LS_SESSION);
   currentUser = null; profile = null; dataLoaded = false; DATA = [];
+  profileCountsLoadedFor = "";
+  apiRows = null; apiSearchKey = ""; publicStats = null;
+  minePage = 1;
   setSessionUI();
   showView(AUTH_ON() ? "home" : "search");
   if (!AUTH_ON()) loadData(true);
 }
-
 $("loginForm").addEventListener("submit", async e => {
   e.preventDefault();
   const email = $("liEmail").value.trim().toLowerCase(), password = $("liPass").value;
   if (supabase) {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) setMsg("liMsg", uzError(error.message), "err");
+    if (error) { setMsg("liMsg", uzError(error.message), "err"); toast(uzError(error.message), "err"); }
     return;
   }
   if (productionApi) { setMsg("liMsg", "Kirish uchun Supabase konfiguratsiyasi kerak.", "err"); return; }
@@ -953,10 +1047,7 @@ $("loginForm").addEventListener("submit", async e => {
   setSessionUI(); fillProfile(); showView("search"); renderMine();
 });
 $("forgotBtn").addEventListener("click", async () => {
-  if (productionApi && !supabase) {
-    setMsg("liMsg", "Parol tiklash uchun Supabase konfiguratsiyasi kerak.", "err");
-    return;
-  }
+  if (productionApi && !supabase) { setMsg("liMsg", "Parol tiklash uchun Supabase konfiguratsiyasi kerak.", "err"); return; }
   if (localApi && !supabase) {
     setMsg("liMsg", "Lokal rejimda email yuborilmaydi — parolni sayt egasi (admin) tiklab beradi.", "err");
     return;
@@ -974,10 +1065,10 @@ $("regForm").addEventListener("submit", async e => {
   const name = $("rgName").value.trim(), email = $("rgEmail").value.trim().toLowerCase();
   const occupation = $("rgOcc").value || null;
   const p1 = $("rgPass").value, p2 = $("rgPass2").value;
+
   if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { setMsg("rgMsg", "Ism va to‘g‘ri email yozing.", "err"); return; }
   if (p1.length < 8) { setMsg("rgMsg", "Parol kamida 8 belgi bo‘lsin.", "err"); return; }
   if (p1 !== p2) { setMsg("rgMsg", "Parollar mos kelmadi.", "err"); return; }
-
   if (supabase) {
     const { data, error } = await supabase.auth.signUp({
       email, password: p1,
@@ -987,6 +1078,7 @@ $("regForm").addEventListener("submit", async e => {
     setMsg("rgMsg", data.session
       ? "Ro‘yxatdan o‘tdingiz va kirdingiz."
       : "Tasdiqlash xabari emailingizga yuborildi — havolani bosib kirishni yakunlang.", "ok");
+    toast(data.session ? "Ro‘yxatdan o‘tdingiz va kirdingiz." : "Tasdiqlash xabari emailingizga yuborildi.", "ok");
     return;
   }
   if (productionApi) { setMsg("rgMsg", "Ro‘yxatdan o‘tish uchun Supabase konfiguratsiyasi kerak.", "err"); return; }
@@ -1023,7 +1115,7 @@ $("resetForm").addEventListener("submit", async e => {
   if (p1 !== p2) { setMsg("rsMsg", "Parollar mos kelmadi.", "err"); return; }
   const { error } = await supabase.auth.updateUser({ password: p1 });
   setMsg("rsMsg", error ? uzError(error.message) : "Parol yangilandi.", error ? "err" : "ok");
-  if (!error) setTimeout(() => showView("search"), 600);
+  if (!error) { toast("Parol yangilandi.", "ok"); setTimeout(() => showView("search"), 600); }
 });
 $("profileForm").addEventListener("submit", async e => {
   e.preventDefault();
@@ -1031,9 +1123,7 @@ $("profileForm").addEventListener("submit", async e => {
   const name = $("pfName").value.trim(), occupation = $("pfOcc").value || null;
   if (productionApi) {
     try {
-      const response = await apiRequest("/api/auth/profile", {
-        method: "PATCH", body: { name, occupation },
-      });
+      const response = await apiRequest("/api/auth/profile", { method: "PATCH", body: { name, occupation } });
       profile = response.profile || { ...profile, name, occupation };
     } catch (error) {
       setMsg("pfMsg", `Profilni saqlab bo‘lmadi: ${error.message}`, "err");
@@ -1059,6 +1149,7 @@ $("profileForm").addEventListener("submit", async e => {
   }
   setSessionUI();
   setMsg("pfMsg", "Profil yangilandi.", "ok");
+  toast("Profil yangilandi.", "ok");
 });
 $("pfChangePass").addEventListener("click", async () => {
   if (!currentUser) { setMsg("pfMsg", "Avval tizimga kiring.", "err"); return; }
@@ -1068,6 +1159,7 @@ $("pfChangePass").addEventListener("click", async () => {
   if (supabase) {
     const { error } = await supabase.auth.updateUser({ password: p1 });
     setMsg("pfMsg", error ? uzError(error.message) : "Parol o‘zgartirildi.", error ? "err" : "ok");
+    if (!error) toast("Parol o‘zgartirildi.", "ok");
     return;
   }
   if (localApi) {
@@ -1087,7 +1179,7 @@ $("pfChangePass").addEventListener("click", async () => {
 $("logoutBtn").addEventListener("click", logout);
 $("pfLogout").addEventListener("click", logout);
 
-/* ---------- downloads (TSV / TMX) ---------- */
+/* ---------------- downloads ---------------- */
 function download(name, content, type) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([content], { type }));
@@ -1095,7 +1187,6 @@ function download(name, content, type) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 function tsvCell(s) { return String(s ?? "").replace(/[\t\r\n]+/g, " "); }
-
 async function exportRows() {
   if (!productionApi) return DATA;
   const first = await apiRequest("/api/pairs?page=1&limit=100");
@@ -1110,7 +1201,6 @@ async function exportRows() {
   }
   return all;
 }
-
 async function runExport(button, format) {
   button.disabled = true;
   setMsg("downloadMsg", "Yuklab olish uchun tasdiqlangan gaplar olinmoqda…");
@@ -1132,18 +1222,19 @@ async function runExport(button, format) {
         "text/xml;charset=utf-8");
     }
     setMsg("downloadMsg", `${rows.length.toLocaleString()} ta tasdiqlangan gap tayyor.`, "ok");
+    toast(`${rows.length.toLocaleString()} ta gap yuklab olishga tayyor.`, "ok");
   } catch (error) {
     setMsg("downloadMsg", `Yuklab olish bajarilmadi: ${error.message}`, "err");
+    toast(`Yuklab olish bajarilmadi: ${error.message}`, "err");
   } finally {
     button.disabled = false;
   }
 }
-
 $("dlJson").addEventListener("click", event => runExport(event.currentTarget, "json"));
 $("dlTsv").addEventListener("click", event => runExport(event.currentTarget, "tsv"));
 $("dlTmx").addEventListener("click", event => runExport(event.currentTarget, "tmx"));
 
-/* ---------- wiring ---------- */
+/* ---------------- wiring ---------------- */
 document.querySelectorAll(".tabs button").forEach(btn =>
   btn.addEventListener("click", () => showView(btn.dataset.view)));
 document.querySelectorAll("[data-goto]").forEach(el => el.addEventListener("click", () => {
@@ -1151,7 +1242,6 @@ document.querySelectorAll("[data-goto]").forEach(el => el.addEventListener("clic
   showView(el.dataset.goto);
   if (el.dataset.goto === "search") setTimeout(() => els.q.focus(), 50);
 }));
-
 let searchDebounce;
 els.q.addEventListener("input", () => {
   page = 0;
@@ -1167,6 +1257,7 @@ for (const el of [els.direction, els.whole, els.onlyChecked]) {
   el.addEventListener("change", () => { page = 0; render(); });
 }
 els.showPinyin.addEventListener("change", render);
+$("clearSearch")?.addEventListener("click", resetSearch);
 els.prev.addEventListener("click", () => { page--; render(); window.scrollTo({ top: 0 }); });
 els.next.addEventListener("click", () => { page++; render(); window.scrollTo({ top: 0 }); });
 $("minePrev").addEventListener("click", () => { minePage = Math.max(1, minePage - 1); renderMine(); });
@@ -1177,7 +1268,6 @@ $("pairsPrev").addEventListener("click", () => { pairsPage = Math.max(1, pairsPa
 $("pairsNext").addEventListener("click", () => { pairsPage++; renderAdmin(); });
 $("usersPrev").addEventListener("click", () => { usersPage = Math.max(1, usersPage - 1); renderAdmin(); });
 $("usersNext").addEventListener("click", () => { usersPage++; renderAdmin(); });
-
 document.querySelectorAll("[data-admin-view]").forEach(button => button.addEventListener("click", () => {
   adminSection = button.dataset.adminView;
   if (adminSection === "queue") adminPage = 1;
@@ -1194,24 +1284,30 @@ $("adminQuery").addEventListener("input", () => {
     if (adminSection === "pairs") renderAdmin();
   }, 250);
 });
-
 $("addForm").addEventListener("submit", submitPair);
-const exampleCard = $("exampleCard");
-if (exampleCard) exampleCard.addEventListener("click", () => {
+for (const id of ["fZh", "fPin", "fUz", "fHsk", "fGenre", "fSource"]) {
+  $(id)?.addEventListener("input", updatePreview);
+  $(id)?.addEventListener("change", updatePreview);
+}
+$("exampleCard")?.addEventListener("click", () => {
   els.q.value = "学生";
   els.whole.checked = true;
   els.onlyChecked.checked = false;
-  page = 0; showView("search"); render();
-  document.querySelector(".controls").scrollIntoView({ behavior: "smooth" });
+  page = 0;
+  showView("search");
+  render();
+  document.querySelector(".controls")?.scrollIntoView({ behavior: "smooth" });
 });
 
-/* ---------- init ---------- */
+/* ---------------- init ---------------- */
 fetch("hsk_words.json").then(r => r.json()).then(words => {
   wordSet = new Set(words);
   maxWordLen = Math.max(1, ...[...wordSet].map(w => w.length));
 }).catch(() => {});
 
 (async function init() {
+  // Render the landing view immediately; auth resolution upgrades it.
+  showView("home");
   try {
     const response = await fetch("/api/health");
     const health = response.ok ? await response.json().catch(() => null) : null;
