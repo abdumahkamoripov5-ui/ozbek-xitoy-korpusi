@@ -400,6 +400,10 @@ test("pretty admin link: /admin rewrites to the app (?view=admin), token page no
   const prep = fs.readFileSync(path.join(__dirname, "..", "scripts", "prepare_vercel.py"), "utf-8");
   assert.ok(prep.includes('"/admin"') && prep.includes("/index.html?view=admin"),
     "prepared vercel-deploy carries the /admin rewrite");
+  // A rewrite destination query never reaches client JS (location.search keeps
+  // the original URL), so the app must also detect the /admin pathname itself.
+  const app = fs.readFileSync(path.join(__dirname, "..", "site", "app.js"), "utf-8");
+  assert.ok(app.includes('=== "/admin"'), "app.js detects the /admin pathname (rewrite query is invisible to the browser)");
 });
 
 test("catch-all dispatcher routes by path (single-function deploy)", async () => {

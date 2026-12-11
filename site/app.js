@@ -61,8 +61,13 @@ const initialParams = new URLSearchParams(window.location.search);
 const initialQ = (initialParams.get("q") || "").slice(0, 200);
 /* Admin deep link: the pretty /admin URL rewrites to this page with
  * ?view=admin (vercel.json, scripts/prepare_vercel.py; local server.py
- * redirects /admin here). #admin works too. */
-const wantsAdminView = initialParams.get("view") === "admin" || window.location.hash === "#admin";
+ * redirects /admin here). #admin works too. The pathname check matters:
+ * a rewrite destination query is NOT visible in location.search in the
+ * browser (verified on vercel.app — /admin landed on home), while the
+ * browser URL path stays "/admin". */
+const wantsAdminView = initialParams.get("view") === "admin"
+  || window.location.hash === "#admin"
+  || window.location.pathname.replace(/\/+$/, "") === "/admin";
 if (wantsAdminView) pendingAdminView = true;
 
 async function sha256(s) {
