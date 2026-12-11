@@ -404,6 +404,14 @@ test("pretty admin link: /admin rewrites to the app (?view=admin), token page no
   // the original URL), so the app must also detect the /admin pathname itself.
   const app = fs.readFileSync(path.join(__dirname, "..", "site", "app.js"), "utf-8");
   assert.ok(app.includes('=== "/admin"'), "app.js detects the /admin pathname (rewrite query is invisible to the browser)");
+  // Multi-segment API paths: Vercel's filesystem matcher only routes ONE
+  // segment to api/[...route] in production (/api/foo/bar was a platform
+  // 404), so vercel.json rewrites them onto the single-segment function
+  // with ?route=<full rest> for the dispatcher (pathnameOf).
+  const apiRw = cfg.rewrites.find(r => r.source === "/api/:seg/:rest+");
+  assert.ok(apiRw, "multi-segment /api rewrite exists in root vercel.json");
+  assert.equal(apiRw.destination, "/api/:seg?route=:seg/:rest+");
+  assert.ok(prep.includes('"/api/:seg/:rest+"'), "prepared deploy carries the multi-segment API rewrite");
 });
 
 test("catch-all dispatcher routes by path (single-function deploy)", async () => {
@@ -428,4 +436,19 @@ test("catch-all dispatcher routes by path (single-function deploy)", async () =>
 
   const nf = await call(dispatch, { url: "/api/does-not-exist" });
   assert.equal(nf.status, 404);
+});
+
+test("dispatcher resolves rewritten multi-segment requests (?route=…)", async () => {
+  // How Vercel delivers /api/admin/stats after the vercel.json rewrite:
+  // the function sees the single-segment URL plus ?route=admin/stats.
+  const dispatch = require("../api/[...route]");
+  const stats = await call(dispatch, {
+    url: "/api/admin?route=admin/stats", query: { route: "admin/stats" }, token: "admin-token",
+  });
+  assert.equal(stats.status, 200);
+  assert.equal(stats.json.stats.users, 2);
+
+  const one = await call(dispatch, { url: "/api/pairs?route=pairs/1", query: { route: "pairs/1" } });
+  assert.equal(one.status, 200);
+  assert.equal(one.json.pair.id, 1);
 });

@@ -29,6 +29,18 @@ const routes = {
 };
 
 function pathnameOf(req) {
+  // Multi-segment paths (/api/admin/stats, /api/auth/me, /api/pairs/1, …) are
+  // rewritten by vercel.json to the single-segment catch-all function with
+  // ?route=<rest> — Vercel's filesystem matcher only matches ONE segment
+  // for this function in production (verified: /api/foo works, /api/foo/bar
+  // is a platform 404). The route query param therefore carries the real
+  // path and takes precedence over the rewritten URL pathname.
+  const routeParam = req.query && req.query.route;
+  if (routeParam) {
+    const segs = Array.isArray(routeParam) ? routeParam : [routeParam];
+    return ("/api/" + segs.join("/")).replace(/\/+$/, "") || "/";
+  }
+
   let pathname = "/";
   try { pathname = new URL(req.url || "/", "http://localhost").pathname; } catch { /* keep default */ }
   // Vercel catch-all may rewrite req.url; fall back to the route param.

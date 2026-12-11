@@ -12,6 +12,7 @@
     { "source": "/admin", "destination": "/site/index.html?view=admin" },
     { "source": "/supabase.min.js", "destination": "/site/supabase.min.js" },
     { "source": "/robots.txt", "destination": "/site/robots.txt" },
+    { "source": "/api/:seg/:rest+", "destination": "/api/:seg?route=:seg/:rest+" },
     { "source": "/sitemap.xml", "destination": "/api/sitemap" },
     { "source": "/soz/:word", "destination": "/api/word?word=:word" },
     { "source": "/google6a2723a0782190db.html", "destination": "/site/google6a2723a0782190db.html" }

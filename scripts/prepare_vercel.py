@@ -125,6 +125,7 @@ def main(argv=None):
     shutil.copy2(ROOT / "package.json", DEST / "package.json")
     (DEST / "vercel.json").write_text(json.dumps({
         "rewrites": [
+            {"source": "/api/:seg/:rest+", "destination": "/api/:seg?route=:seg/:rest+"},
             {"source": "/admin", "destination": "/index.html?view=admin"},
             {"source": "/soz/:word", "destination": "/api/word?word=:word"},
             {"source": "/sitemap.xml", "destination": "/api/sitemap"},
