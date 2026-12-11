@@ -49,7 +49,7 @@ const $ = id => document.getElementById(id);
 const els = {};
 function grabEls() {
   els.q = $("q"); els.level = $("level"); els.genre = $("genre"); els.direction = $("direction");
-  els.whole = $("whole"); els.onlyChecked = $("onlyChecked"); els.showPinyin = $("showPinyin"); els.kwic = $("kwic");
+  els.whole = $("whole"); els.onlyChecked = $("onlyChecked"); els.showPinyin = $("showPinyin"); els.kwic = $("kwic"); els.syntax = $("showSyntax");
   els.list = $("list"); els.stats = $("stats"); els.pageInfo = $("pageInfo");
   els.prev = $("prev"); els.next = $("next");
 }
@@ -188,6 +188,165 @@ function kwicText(text, q) {
   return (start > 0 ? "…" : "") + esc(raw.slice(start, idx))
     + "<mark>" + esc(raw.slice(idx, idx + q.length)) + "</mark>"
     + esc(raw.slice(idx + q.length, end)) + (end < raw.length ? "…" : "");
+}
+
+/* ---------------- syntactic scheme (rule-based heuristic) ----------------
+ * Shallow clause analysis of the Chinese side: S (subject) / P (predicate) /
+ * O (object) / X (adverbial/prepositional) / M (modifier) / F (function word).
+ * This is an AUTOMATIC GUESS from function-word classes + a common-verb
+ * lexicon + word order — NOT a verified linguistic annotation. The UI labels
+ * it "taxminiy" (estimated). Ambiguous noun/verb words (学习, 工作, …) are
+ * resolved by context heuristics. */
+const SYN_PRON = new Set(["我", "你", "他", "她", "我们", "你们", "他们", "她们", "这", "那", "这儿", "那儿", "这里", "那里", "自己", "大家", "别人"]);
+const SYN_QWORD = new Set(["什么", "谁", "哪", "哪些", "哪个", "哪儿", "怎么", "为什么", "多少", "几", "多大", "怎样"]);
+const SYN_PREP = new Set(["在", "从", "向", "跟", "对", "给", "为", "为了", "由", "于", "自", "自从", "到", "离", "往", "朝", "按照", "通过", "经过", "沿着"]);
+const SYN_CONJ = new Set(["因为", "所以", "但是", "可是", "不过", "然而", "如果", "虽然", "然后", "而且", "不但", "不仅", "要不然", "不然", "并且"]);
+const SYN_ADV = new Set(["不", "没", "没有", "别", "很", "太", "最", "真", "也", "都", "就", "才", "还", "又", "再", "已经", "正在", "刚", "刚刚", "马上", "立刻", "经常", "常常", "总是", "有时", "会", "能", "可以", "应该", "必须", "肯定", "一定", "好像", "似乎", "要"]);
+const SYN_PART = new Set(["了", "着", "过", "吧", "吗", "呢", "啊", "呀", "嘛", "啦"]);
+const SYN_PASSIVE = new Set(["被", "让", "使"]);
+const SYN_NUM = new Set(["一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "百", "千", "万", "亿", "零"]);
+const SYN_MEASURE = new Set(["个", "本", "位", "条", "张", "台", "次", "场", "家", "名", "件", "双", "只", "头", "辆", "间", "所", "座", "层", "份", "些", "种", "样", "点", "回", "岁", "元", "年", "月", "日", "天", "小时", "分钟", "秒"]);
+const SYN_ADJ = new Set(["好", "大", "小", "多", "少", "高", "低", "长", "短", "远", "近", "快", "慢", "早", "晚", "新", "旧", "难", "易", "贵", "忙", "累", "饿", "渴", "冷", "热", "暖", "凉", "舒服", "漂亮", "干净", "胖", "瘦", "强", "弱", "深", "浅", "宽", "窄", "高兴", "快乐"]);
+const SYN_INTENS = new Set(["很", "太", "最", "真", "不"]);
+const SYN_VERB = new Set(["是", "有", "在", "去", "来", "看", "见", "听", "说", "吃", "喝", "买", "卖", "给", "做", "住", "走", "跑", "想", "知道", "认识", "觉得", "希望", "需要", "喜欢", "爱", "恨", "怕", "帮", "帮助", "告诉", "问", "回答", "笑", "哭", "坐", "站", "睡", "起床", "穿", "戴", "拿", "放", "开", "关", "进", "出", "回", "到", "参观", "等", "找", "开始", "结束", "准备", "决定", "选择", "参加", "介绍", "欢迎", "谢谢", "用", "使用", "叫", "姓", "打电话", "发短信", "上网", "玩", "开车", "游泳", "唱歌", "跳舞", "画画", "旅行", "请", "送", "接", "带", "来", "离开", "到达", "通过", "经过", "访问", "听见", "看见", "忘", "记住", "明白", "懂", "会", "愿意", "打算", "继续", "停止", "完成", "成功", "失败", "病", "休息", "锻炼", "运动", "吃饭", "喝水", "上班", "下班", "上学", "放学"]);
+const SYN_AMBIG = new Set(["工作", "学习", "生活", "活动", "游戏", "练习", "复习", "预习", "讨论", "研究", "检查", "修理", "打扫", "购物", "比赛", "表演", "训练", "劳动"]);
+const SYN_LABELS = { S: "Egasi", P: "Kesim", O: "To‘ldiruvchi", X: "Hol", M: "Aniqlovchi", F: "Yordamchi so‘z", Q: "Aniqlanmagan" };
+
+function synType(t) {
+  if (t === "是") return "cop";
+  if (t === "的" || t === "地") return "de";
+  if (t === "得") return "de";
+  if (SYN_PRON.has(t)) return "pron";
+  if (SYN_QWORD.has(t)) return "qword";
+  if (SYN_CONJ.has(t)) return "conj";
+  if (t === "把") return "ba";
+  if (SYN_PREP.has(t)) return "prep";
+  if (SYN_PASSIVE.has(t)) return "func";
+  if (SYN_ADV.has(t)) return "adv";
+  if (SYN_PART.has(t)) return "part";
+  if (SYN_NUM.has(t) || /^\d+$/.test(t)) return "num";
+  if (SYN_MEASURE.has(t)) return "measure";
+  return "content";
+}
+function synIsVerbCand(tokens, types, i) {
+  const t = tokens[i];
+  if (types[i] === "cop") return true;
+  if (types[i] !== "content") return false;
+  if (SYN_ADJ.has(t) && i > 0 && (SYN_INTENS.has(tokens[i - 1]) || SYN_ADV.has(tokens[i - 1]))) return true;
+  if (SYN_VERB.has(t)) return true;
+  if (SYN_AMBIG.has(t)) {
+    const next = tokens[i + 1];
+    if (next && types[i + 1] === "content" && !SYN_AMBIG.has(next)) return true;
+    const prev = tokens[i - 1] || "";
+    if (SYN_ADV.has(prev) || types[i - 1] === "pron") return true;
+  }
+  return false;
+}
+function synSegment(tokens) {
+  const types = tokens.map(synType);
+  const roles = new Array(tokens.length).fill(null);
+  const handled = new Set();
+  // 把-construction: fronted object between 把 and the verb gets role O.
+  tokens.forEach((t, i) => {
+    if (t !== "把") return;
+    roles[i] = "F"; handled.add(i);
+    for (let j = i + 1; j < tokens.length; j++) {
+      if (synIsVerbCand(tokens, types, j) || types[j] === "prep" || types[j] === "conj" || types[j] === "part") break;
+      roles[j] = "O"; handled.add(j);
+    }
+  });
+  // Prepositional phrases: prep + its noun phrase (until the main verb).
+  tokens.forEach((t, i) => {
+    if (types[i] !== "prep" || roles[i]) return;
+    roles[i] = "X"; handled.add(i);
+    for (let j = i + 1; j < tokens.length; j++) {
+      if (roles[j] || synIsVerbCand(tokens, types, j) || types[j] === "prep" || types[j] === "conj") break;
+      roles[j] = "X"; handled.add(j);
+    }
+  });
+  let verbFound = false;
+  for (let i = 0; i < tokens.length; i++) {
+    if (roles[i]) continue;
+    const type = types[i], t = tokens[i];
+    if (!verbFound && t === "怎么") { roles[i] = "X"; continue; }
+    if (!verbFound && synIsVerbCand(tokens, types, i)) { roles[i] = "P"; verbFound = true; continue; }
+    if (!verbFound) {
+      if (type === "adv") roles[i] = "X";
+      else if (type === "num" || type === "measure" || type === "de") roles[i] = "M";
+      else if (type === "pron" || type === "qword" || type === "content") roles[i] = "S";
+      else roles[i] = "F";
+    } else {
+      if (synIsVerbCand(tokens, types, i)) roles[i] = "P";
+      else if (type === "num" || type === "measure" || type === "de") roles[i] = "M";
+      else if (type === "content" || type === "pron" || type === "qword") roles[i] = "O";
+      else if (type === "adv") roles[i] = "X";
+      else roles[i] = "F";
+    }
+  }
+  // Locative predicate: no verb found but a medial prep exists (我在家) —
+  // the prep becomes the predicate and its complement the object.
+  if (!roles.includes("P")) {
+    for (let i = 1; i < tokens.length; i++) {
+      if (types[i] === "prep" && roles[i] === "X") {
+        roles[i] = "P";
+        for (let j = i + 1; j < tokens.length && handled.has(j); j++) roles[j] = "O";
+        break;
+      }
+    }
+  }
+  // 的/地 modifier: token before it becomes M (aniqlovchi), marker becomes M.
+  tokens.forEach((t, i) => {
+    if (t === "的" || t === "地") {
+      roles[i] = "M";
+      if (i > 0 && (roles[i - 1] === "S" || roles[i - 1] === "O")) roles[i - 1] = "M";
+    }
+  });
+  return roles.map((r, i) => r || (types[i] === "content" ? "Q" : "F"));
+}
+function analyzeZhSyntax(tokensInput) {
+  const clean = (tokensInput || []).map(t => String(t).trim())
+    .filter(t => t && !/^[，。？！、；：,.?!;:]$/.test(t));
+  if (!clean.length) return { items: [], scheme: "", badges: [] };
+  const segments = [[]];
+  for (const t of clean) {
+    if (SYN_CONJ.has(t) && segments[segments.length - 1].length) segments.push([]);
+    segments[segments.length - 1].push(t);
+  }
+  const items = [];
+  const schemes = [];
+  for (const seg of segments) {
+    const roles = synSegment(seg);
+    seg.forEach((t, i) => items.push({ t, role: roles[i], label: SYN_LABELS[roles[i]] || SYN_LABELS.Q }));
+    const compressed = [];
+    for (const r of roles) if (compressed[compressed.length - 1] !== r) compressed.push(r);
+    schemes.push(compressed.join(" "));
+  }
+  const badges = [];
+  if (clean.includes("把")) badges.push("把-konstruksiya");
+  if (clean.includes("吗")) badges.push("so‘roq gap");
+  if (clean.includes("被")) badges.push("majhul nisbat");
+  if (clean.some((t, i) => (t === "不" || t === "没") && i + 1 < clean.length)) badges.push("inkor");
+  return { items, scheme: schemes.join(" | "), badges };
+}
+function syntaxChips(tokens) {
+  const a = analyzeZhSyntax(tokens);
+  return {
+    items: a.items, scheme: a.scheme, badges: a.badges,
+    html: a.items.map(it => `<span class="syn-chip syn-${it.role}" title="${esc(it.label)}">${esc(it.t)}</span>`).join(""),
+  };
+}
+function syntaxBlock(r) {
+  const text = r.zh || "";
+  if (!text) return "";
+  const tokens = (r.zh_seg && r.zh_seg.trim() ? r.zh_seg.split(/\s+/) : segmentZh(text).split(/\s+/)).filter(Boolean);
+  const s = syntaxChips(tokens);
+  if (!s.items.length) return "";
+  return `<div class="syntax-strip">${s.html}</div><div class="syntax-scheme">Sxema: ${esc(s.scheme)}${s.badges.length ? ` · ${esc(s.badges.join(", "))}` : ""} (taxminiy)</div>`;
+}
+function renderHeroSyntax() {
+  const el = $("heroSyntax"), zh = $("heroExZh");
+  if (!el || !zh) return;
+  el.innerHTML = syntaxChips(segmentZh(zh.textContent).split(/\s+/).filter(Boolean)).html;
 }
 function filtered() {
   const q = els.q.value.trim();
@@ -369,6 +528,7 @@ function paintResults(rows) {
         <div class="lang ${c.kind}">${c.lang}</div>
         <div class="maintext${c.kind === "zh" ? " zh-text" : ""}">${kwic ? kwicText(c.text, q) : hl(c.text, q, whole, c.kind)}</div>
         ${c.pinyin && els.showPinyin.checked ? `<div class="pinyin">${hl(c.pinyin, q, whole, "pinyin")}</div>` : ""}
+        ${c.kind === "zh" && els.syntax?.checked ? syntaxBlock(r) : ""}
       </div>`;
     return `
     <article class="pair" style="--d:${Math.min(rowIndex, 14) * 45}ms">
@@ -704,6 +864,7 @@ function pairCard(r, retryIndex = null) {
       <div class="col zh-col"><div class="lang zh">Xitoycha (X)</div>
         <div class="maintext zh-text">${esc(r.zh)}</div>
         ${r.pinyin ? `<div class="pinyin">${esc(r.pinyin)}</div>` : ""}
+        ${/[\u4e00-\u9fff]/.test(r.zh || "") ? syntaxBlock(r) : ""}
       </div>
       <div class="col uz-col"><div class="lang uz">O‘zbekcha (Y)</div>
         <div class="maintext">${esc(r.uz)}</div>
@@ -1395,6 +1556,7 @@ for (const el of [els.direction, els.whole, els.onlyChecked]) {
 }
 els.showPinyin.addEventListener("change", render);
 els.kwic?.addEventListener("change", render);
+els.syntax?.addEventListener("change", render);
 $("clearSearch")?.addEventListener("click", resetSearch);
 els.prev.addEventListener("click", () => { page--; render(); window.scrollTo({ top: 0 }); });
 els.next.addEventListener("click", () => { page++; render(); window.scrollTo({ top: 0 }); });
@@ -1451,6 +1613,7 @@ $("exampleCard")?.addEventListener("click", () => {
 fetch("hsk_words.json").then(r => r.json()).then(words => {
   wordSet = new Set(words);
   maxWordLen = Math.max(1, ...[...wordSet].map(w => w.length));
+  renderHeroSyntax();
 }).catch(() => {});
 
 (async function init() {
@@ -1688,6 +1851,7 @@ fetch("hsk_words.json").then(r => r.json()).then(words => {
         if (exTag) exTag.textContent = ex.tag;
         const heroPlay = $("heroPlay");
         if (heroPlay) heroPlay.dataset.zh = ex.zh;
+        renderHeroSyntax();
         tiltCard.classList.remove("swap-out");
       }, 340);
     }, 4600);

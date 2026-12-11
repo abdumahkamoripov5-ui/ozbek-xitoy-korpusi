@@ -30,6 +30,11 @@
   --err-soft: #f9ebe8;
   --mark: #f5d97e;
   --mark-ink: #3a2c07;
+  --syn-s-bg: #e3efe9; --syn-s-ink: #256b4a;
+  --syn-p-bg: #fae9e1; --syn-p-ink: #8f2a1d;
+  --syn-o-bg: #fdf3d7; --syn-o-ink: #7a5a17;
+  --syn-x-bg: #ece7f7; --syn-x-ink: #5b4a8a;
+  --syn-m-bg: #e6eef7; --syn-m-ink: #2f5d8a;
   --radius: 14px;
   --shadow-sm: 0 1px 2px rgb(27 23 18 / 6%), 0 4px 14px rgb(27 23 18 / 5%);
   --shadow: 0 1px 2px rgb(27 23 18 / 6%), 0 10px 30px rgb(27 23 18 / 7%);
@@ -73,6 +78,11 @@
   --err-soft: #3d2620;
   --mark: #d9a441;
   --mark-ink: #241a08;
+  --syn-s-bg: #1f3529; --syn-s-ink: #9fd8bb;
+  --syn-p-bg: #3d2620; --syn-p-ink: #f4a48f;
+  --syn-o-bg: #3a3017; --syn-o-ink: #e6c47d;
+  --syn-x-bg: #2c2740; --syn-x-ink: #c3b2e8;
+  --syn-m-bg: #1e2e42; --syn-m-ink: #a8c8ec;
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 35%), 0 4px 14px rgb(0 0 0 / 28%);
   --shadow: 0 1px 2px rgb(0 0 0 / 35%), 0 10px 30px rgb(0 0 0 / 32%);
   --shadow-lg: 0 2px 4px rgb(0 0 0 / 40%), 0 22px 48px -12px rgb(224 96 74 / 22%), 0 14px 34px rgb(0 0 0 / 35%);
@@ -418,6 +428,24 @@ main { flex: 1; width: 100%; position: relative; z-index: 1; }
 .maintext { margin: 0; overflow-wrap: anywhere; font-size: 18.5px; line-height: 1.65; }
 .zh-col .maintext { font-weight: 650; font-size: 19.5px; }
 .pinyin { margin: 3px 0 0; color: var(--teal); font-size: 14px; font-style: italic; }
+/* syntactic scheme chips (auto heuristic analysis, see app.js) */
+.syntax-strip { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 9px; }
+.syntax-strip:empty { display: none; }
+.syn-chip {
+  font-family: var(--font-zh); font-size: 13.5px; line-height: 1.45;
+  padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line-strong);
+  background: var(--surface-2); color: var(--muted);
+  transition: transform .15s var(--ease-out);
+}
+.syn-chip:hover { transform: translateY(-1.5px); }
+.syn-S { background: var(--syn-s-bg); color: var(--syn-s-ink); border-color: transparent; font-weight: 650; }
+.syn-P { background: var(--syn-p-bg); color: var(--syn-p-ink); border-color: transparent; font-weight: 700; }
+.syn-O { background: var(--syn-o-bg); color: var(--syn-o-ink); border-color: transparent; font-weight: 650; }
+.syn-X { background: var(--syn-x-bg); color: var(--syn-x-ink); border-color: transparent; }
+.syn-M { background: var(--syn-m-bg); color: var(--syn-m-ink); border-color: transparent; }
+.syn-F { opacity: .75; }
+.syn-Q { border-style: dashed; opacity: .8; }
+.syntax-scheme { margin-top: 5px; font-size: 11.5px; color: var(--muted); letter-spacing: .05em; }
 mark {
   padding: 0 3px; border-radius: 5px;
   background: linear-gradient(180deg, var(--mark), var(--mark));
