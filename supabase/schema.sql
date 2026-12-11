@@ -29,7 +29,8 @@ security definer
 set search_path = public
 as $$
 begin
-    if new.role is distinct from old.role and not public.is_admin() then
+    -- SQL Editor/service-role maintenance has no end-user auth.uid(); browser users cannot reach this path because RLS + column grants apply.
+    if new.role is distinct from old.role and auth.uid() is not null and not public.is_admin() then
         raise exception 'role faqat admin tomonidan o''zgartiriladi';
     end if;
     return new;
@@ -138,7 +139,9 @@ create policy "pairs: admin delete"
     to authenticated
     using (public.is_admin());
 
-grant select, update on public.profiles to authenticated;
+revoke update on public.profiles from authenticated;
+grant select on public.profiles to authenticated;
+grant update (name, occupation) on public.profiles to authenticated;
 grant select, insert, update, delete on public.pairs to authenticated;
 grant usage, select on all sequences in schema public to authenticated;
 
