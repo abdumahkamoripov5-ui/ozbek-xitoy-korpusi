@@ -17,7 +17,8 @@ Serves the project root (so /site/ and /audio/ work) and:
 Users: data/users.json (pbkdf2 hashes, gitignored). Sessions: data/sessions.json
 (hashed cookie tokens, gitignored). First registered local user becomes admin.
 Admin token: env CORPUS_ADMIN_TOKEN, else data/.admin_token (auto-generated).
-Admin UI: http://localhost:<port>/site/admin.html
+Admin UI: http://localhost:<port>/admin  (pretty link -> in-app panel; the
+token page at /site/admin.html remains as a local recovery tool)
 """
 import base64
 import hashlib
@@ -249,6 +250,13 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         path = self.path.split("?")[0]
+        if path == "/admin":
+            # Pretty admin link (same URL as production): the in-app panel.
+            self.send_response(302)
+            self.send_header("Location", "/site/?view=admin")
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            return
         if path == "/api/health":
             self._json(200, {"ok": True, "records": len(build_site.load_site_records())})
             return
@@ -519,6 +527,7 @@ def main(port=8000):
     handler = partial(Handler, directory=str(ROOT))
     server = ThreadingHTTPServer(("127.0.0.1", port), handler)
     print(f"Serving http://localhost:{port}/site/  (Ctrl+C to stop)", flush=True)
+    print(f"Admin panel: http://localhost:{port}/admin", flush=True)
     server.serve_forever()
 
 

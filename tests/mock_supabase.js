@@ -60,6 +60,7 @@ function ilike(value, pattern) {
 function matchCond(row, col, op, val) {
   const v = row[col];
   if (op === "eq") return String(v ?? "") === val;
+  if (op === "neq") return String(v ?? "") !== val;
   if (op === "ilike") return ilike(v, val.replace(/\*/g, "%"));
   if (op === "in") {
     const inner = val.startsWith("(") && val.endsWith(")") ? val.slice(1, -1) : val;

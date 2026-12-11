@@ -369,11 +369,16 @@
     <div class="page-head left"><h2>Admin paneli</h2></div>
     <p id="spAdminMsg" class="form-msg" role="status" aria-live="polite"></p>
     <nav class="admin-subnav" aria-label="Admin bo‘limlari">
-      <button type="button" class="active" data-admin-view="queue">Tekshiruv navbati</button>
+      <button type="button" class="active" data-admin-view="queue">Tekshiruv navbati <span class="admin-badge" id="adminPendingBadge" hidden></span></button>
       <button type="button" data-admin-view="pairs">Barcha juftliklar</button>
       <button type="button" data-admin-view="users">Foydalanuvchilar</button>
-      <button type="button" data-admin-view="stats">Admin statistikasi</button>
     </nav>
+    <div id="adminOverview" class="stat-cards admin-overview" aria-label="Admin ko‘rsatkichlari">
+      <div class="stat-card"><span class="num">—</span><span class="lbl">Kutilmoqda</span></div>
+      <div class="stat-card"><span class="num">—</span><span class="lbl">Tasdiqlangan</span></div>
+      <div class="stat-card"><span class="num">—</span><span class="lbl">Tekshirilgan</span></div>
+      <div class="stat-card"><span class="num">—</span><span class="lbl">Foydalanuvchilar</span></div>
+    </div>
     <section class="admin-panel" data-admin-panel="queue">
       <div id="spAdminList" class="admin-list"></div>
       <nav class="pager" aria-label="Tekshiruv navbati sahifalari">
@@ -395,6 +400,21 @@
         <label>Qidiruv
           <input id="adminQuery" type="search" maxlength="200" placeholder="Xitoycha, o‘zbekcha yoki pinyin">
         </label>
+        <label>HSK darajasi
+          <select id="adminHsk">
+            <option value="">Barchasi</option>
+            <option value="1">HSK 1</option><option value="2">HSK 2</option><option value="3">HSK 3</option>
+          </select>
+        </label>
+        <label>Sohasi
+          <select id="adminDomain">
+            <option value="">Barchasi</option>
+            <option>kundalik</option><option>oila_shaxsiy</option><option>talim</option>
+            <option>ish_kasb</option><option>biznes_savdo</option><option>qurilish_texnika</option>
+            <option>sogliq</option><option>sayohat_transport</option><option>qishloq_xojaligi</option>
+            <option>madaniyat_jamiyat</option><option>ovqat_uy</option><option>tabiat_obhavo</option>
+          </select>
+        </label>
       </div>
       <div id="adminPairsList" class="admin-list"></div>
       <nav class="pager" aria-label="Juftliklar sahifalari">
@@ -410,9 +430,6 @@
         <span id="usersPageInfo"></span>
         <button id="usersNext" type="button">Keyingi →</button>
       </nav>
-    </section>
-    <section class="admin-panel" data-admin-panel="stats" hidden>
-      <div id="adminStatsCards" class="stat-cards"></div>
     </section>
   </div>
 </section>

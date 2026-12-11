@@ -34,7 +34,9 @@ import build_site  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DEST = ROOT / "vercel-deploy"
-SITE_FILES = ("index.html", "admin.html", "style.css", "app.js", "admin.js",
+# admin.html/admin.js (token form) are LOCAL-server-only recovery tools and are
+# deliberately not shipped to production — the in-app admin view is the panel.
+SITE_FILES = ("index.html", "style.css", "app.js",
               "data.json", "config.js", "hsk_words.json", "supabase.min.js", "robots.txt",
               "google6a2723a0782190db.html")
 API_DIRS = ("api", "lib")
@@ -123,6 +125,7 @@ def main(argv=None):
     shutil.copy2(ROOT / "package.json", DEST / "package.json")
     (DEST / "vercel.json").write_text(json.dumps({
         "rewrites": [
+            {"source": "/admin", "destination": "/index.html?view=admin"},
             {"source": "/soz/:word", "destination": "/api/word?word=:word"},
             {"source": "/sitemap.xml", "destination": "/api/sitemap"},
         ],

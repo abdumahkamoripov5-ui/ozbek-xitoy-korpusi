@@ -80,16 +80,25 @@ Caller's rows, all statuses, newest first. Same row shape as pairs.
 ### Admin (all require a verified admin JWT server-side; 401 anon / 403 non-admin)
 
 Note: the standalone `site/admin.html` token form is **local-server only**
-(it uses the dev server's `X-Admin-Token`). In production, moderation
-happens in the in-app admin view with the admin's Supabase JWT — no admin
-token is ever shipped to the browser.
+(it uses the dev server's `X-Admin-Token`) and is not shipped in the Vercel
+build (`scripts/prepare_vercel.py`). In production, moderation happens in
+the in-app admin view with the admin's Supabase JWT — no admin token is
+ever shipped to the browser. The panel has an always-visible overview strip
+(pending/approved/checked/users + pending badge on the queue tab) fed by
+`GET /api/admin/stats`. Pretty admin link: **`/admin`** in production
+(Vercel rewrite → app with `?view=admin`; signed-out visitors are sent to
+login first and land on the panel after sign-in) and locally
+(`scripts/server.py` answers `/admin` with a redirect to `/site/?view=admin`).
+`#admin` hash works as an in-page alias.
 | Endpoint | Notes |
 |---|---|
 | `GET /api/admin/pending?page=&limit=` | queue, oldest first |
 | `GET /api/admin/pairs?status=&q=&hsk=&domain=&...` | all statuses |
-| `POST /api/admin/pairs/:id/approve` | sets `status=approved, reviewed_by, reviewed_at`; audit row via DB trigger; 409 if not pending |
-| `POST /api/admin/pairs/:id/reject` | body `{reject_reason}` **required** |
+| `POST /api/admin/pairs/:id/approve` | sets `status=approved, reviewed_by, reviewed_at`, clears `reject_reason`; audit row via DB trigger; from pending or rejected only (409 otherwise) |
+| `POST /api/admin/pairs/:id/reject` | body `{reject_reason}` **required**; from pending or approved (retracting an approved row removes it from public search); 409 if already rejected |
+| `PATCH /api/admin/pairs/:id` | edits content only (`zh, uz, pinyin, domain, hsk, source, license`; same validation as submission, `zh_seg` recomputed); status/submitted_by/reviewed_* in the body are ignored; zh_norm collision with another pending/approved row → 409 |
 | `GET /api/admin/users?page=&limit=` | profiles incl. email (admin only) |
+| `PATCH /api/admin/users/:id {role}` | `role` ∈ `user`\|`admin`; cannot demote yourself or the last admin (400); 404 unknown user |
 | `GET /api/admin/stats` | pending/approved/rejected/checked/users/admins |
 
 ### Auth wrapper (optional for the SPA)

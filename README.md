@@ -113,8 +113,9 @@ Loyihada uchta rejim mavjud:
 2. Email provider’ni yoqing, productionda email confirmation’ni qoldiring va **URL Configuration**ga sayt manzilini qo‘shing.
 3. Settings → API’dan URL va `anon` kalitni oling. Vercel production env’da `SUPABASE_URL`, `SUPABASE_ANON_KEY` va faqat server uchun `SUPABASE_SERVICE_ROLE_KEY`ni sozlang.
 4. Korpusni import qilish: `python scripts/import_to_supabase.py` (dry-run), so‘ng `--apply`. Import avval backup oladi va yozuvlarni `reviewed_by = null` bilan kiritadi; ular avtomatik tekshirilgan deb belgilanmaydi.
-5. Birinchi adminni saytda ro‘yxatdan o‘tkazing, keyin ishonchli Supabase SQL Editor’dan: `update public.profiles set role = 'admin' where email = 'sizning@email.uz';`
-6. Deploy bo‘yicha to‘liq yo‘riqnoma [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)da; API shartnomasi [docs/API.md](docs/API.md)da.
+5. Birinchi adminni saytda ro‘yxatdan o‘tkazing, keyin ishonchli Supabase SQL Editor’dan: `update public.profiles set role = 'admin' where email = 'sizning@email.uz';` Keyingi adminlar saytdagi **Admin → Foydalanuvchilar** bo‘limidan rol tugmalari bilan tayinlanadi (o‘zingizni adminlikdan tushirib bo‘lmaydi, oxirgi admin ham himoyalangan).
+6. Admin paneli: yuqori statistika tasmasi (kutilmoqda/tasdiqlangan/tekshirilgan/foydalanuvchilar, navbatda badge), tasdiqlash/rad etish/korpusdan olish/qayta tasdiqlash, juftlikni joyida tahrirlash (`PATCH /api/admin/pairs/:id`), foydalanuvchi rollarini boshqarish. Alohida havola: productionda **`/admin`** (masalan, `https://ozbek-xitoy-korpusi.vercel.app/admin` — avval kirish so‘raladi, keyin panel ochiladi), lokalda `http://localhost:<port>/admin`. Alohida `site/admin.html` token sahifasi faqat lokal server uchun tiklash vositasi (production buildga kirmaydi).
+7. Deploy bo‘yicha to‘liq yo‘riqnoma [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)da; API shartnomasi [docs/API.md](docs/API.md)da.
 
 Testlar: `npm test` (API, mock Supabase bilan) va `python -m unittest tests.test_import -v`.
 

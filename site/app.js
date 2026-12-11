@@ -27,6 +27,7 @@ let currentAudio = null, currentAudioBtn = null, currentTtsBtn = null;
 let wordSet = new Set(), maxWordLen = 1;
 let productionApi = false, localApi = false;
 let minePage = 1, adminPage = 1, pairsPage = 1, usersPage = 1, adminSection = "queue";
+let pendingAdminView = false; // set by the /admin deep link (?view=admin / #admin)
 let apiRows = null, apiSearchKey = "", apiSearchError = "";
 let apiSearchTotal = 0, apiSearchPages = 1;
 let apiSearchController = null, apiSearchRequest = 0;
@@ -58,6 +59,11 @@ grabEls();
  * (used by the crawlable /soz/<word> pages' "batafsil qidirish" links). */
 const initialParams = new URLSearchParams(window.location.search);
 const initialQ = (initialParams.get("q") || "").slice(0, 200);
+/* Admin deep link: the pretty /admin URL rewrites to this page with
+ * ?view=admin (vercel.json, scripts/prepare_vercel.py; local server.py
+ * redirects /admin here). #admin works too. */
+const wantsAdminView = initialParams.get("view") === "admin" || window.location.hash === "#admin";
+if (wantsAdminView) pendingAdminView = true;
 
 async function sha256(s) {
   const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
@@ -72,11 +78,12 @@ function demoSessionUser() {
 function esc(s) { const d = document.createElement("div"); d.textContent = s ?? ""; return d.innerHTML; }
 function escAttr(s) { return esc(s).replace(/"/g, "&quot;"); }
 /* Synthesized mp3 path for imported corpus rows (same rule as lib/supabase.js
- * mapPair): rows 1–10000 with no submitter/reviewer have files in audio/. */
+ * mapPair): rows 1–10000 with no submitter have files in audio/ (reviewed_by
+ * does not matter — an admin may retract and re-approve an imported row). */
 function rowAudioPath(r) {
   if (r.audio || r.audio_url) return r.audio || r.audio_url;
   const id = Number(r.id);
-  if (r.submitted_by == null && !r.reviewed_by && Number.isInteger(id) && id >= 1 && id <= 10000) {
+  if (r.submitted_by == null && Number.isInteger(id) && id >= 1 && id <= 10000) {
     return `audio/uzhz-${String(id).padStart(6, "0")}.mp3`;
   }
   return "";
@@ -422,6 +429,24 @@ function showView(name) {
   if (name === "learn") renderLearn();
   window.scrollTo({ top: 0 });
 }
+function isAdminUser() { return profile?.role === "admin" || currentUser?.role === "admin"; }
+/* After a successful login/register: honour a pending /admin deep link. */
+function postAuthView() {
+  if (pendingAdminView) {
+    pendingAdminView = false;
+    if (isAdminUser()) { showView("admin"); return; }
+    showView("search");
+    if (currentUser) toast("Bu hisob admin emas — admin panel ochilmadi.", "err");
+    return;
+  }
+  showView("search");
+}
+window.addEventListener("hashchange", () => {
+  if (window.location.hash !== "#admin") return;
+  if (isAdminUser()) { pendingAdminView = false; showView("admin"); }
+  else if (gated()) { pendingAdminView = true; showView("login"); }
+  else { pendingAdminView = false; showView("admin"); }
+});
 function setSessionUI(initial = false) {
   const isAdmin = profile?.role === "admin" || currentUser?.role === "admin";
   $("authGuest").hidden = !!currentUser;
@@ -987,15 +1012,33 @@ async function renderMine() {
 
 /* ---------------- admin ---------------- */
 async function renderAdmin() {
+  // Panel/subnav state is mode-independent; only the data source differs.
+  const overview = $("adminOverview");
+  if (overview) overview.hidden = !productionApi;
+  document.querySelectorAll("[data-admin-panel]").forEach(panel => {
+    panel.hidden = panel.dataset.adminPanel !== adminSection;
+  });
+  document.querySelectorAll("[data-admin-view]").forEach(button => {
+    button.classList.toggle("active", button.dataset.adminView === adminSection);
+  });
   if (productionApi) {
     if (profile?.role !== "admin") return;
+    return renderProductionAdmin();
+  }
+  if (adminSection !== "queue") {
+    // Local/demo modes only implement the moderation queue (scripts/server.py
+    // has no admin pairs/users/stats endpoints) — stay on the queue panel.
+    adminSection = "queue";
     document.querySelectorAll("[data-admin-panel]").forEach(panel => {
-      panel.hidden = panel.dataset.adminPanel !== adminSection;
+      panel.hidden = panel.dataset.adminPanel !== "queue";
     });
     document.querySelectorAll("[data-admin-view]").forEach(button => {
-      button.classList.toggle("active", button.dataset.adminView === adminSection);
+      button.classList.toggle("active", button.dataset.adminView === "queue");
     });
-    return renderProductionAdmin();
+    const list0 = $("spAdminList");
+    if (list0) list0.innerHTML = '<div class="empty">Bu bo‘lim faqat production (Supabase) rejimida ishlaydi. Lokal rejimda faqat tekshiruv navbati ochiq.</div>';
+    setMsg("spAdminMsg", "");
+    return;
   }
   const list = $("spAdminList");
   if (!list) return;
@@ -1048,9 +1091,12 @@ async function renderAdmin() {
 async function renderProductionAdmin() {
   const listId = adminSection === "queue" ? "spAdminList"
     : adminSection === "pairs" ? "adminPairsList"
-      : adminSection === "users" ? "adminUsersList" : "";
+      : "adminUsersList";
   setMsg("spAdminMsg", "Ma’lumotlar yuklanmoqda…");
   try {
+    // Overview strip (always visible) + pending badge on the queue tab.
+    const statsResp = await apiRequest("/api/admin/stats").catch(() => null);
+    if (statsResp) renderAdminOverview(statsResp.stats || {});
     if (adminSection === "queue") {
       const response = await apiRequest(`/api/admin/pending?page=${adminPage}&limit=${PAGE}`);
       updatePager("adminPrev", "adminNext", "adminPageInfo", response.pagination);
@@ -1059,16 +1105,15 @@ async function renderProductionAdmin() {
       const params = new URLSearchParams({ page: String(pairsPage), limit: String(PAGE), sort: "-id" });
       if ($("adminStatus").value) params.set("status", $("adminStatus").value);
       if ($("adminQuery").value.trim()) params.set("q", $("adminQuery").value.trim());
+      if ($("adminHsk")?.value) params.set("hsk", $("adminHsk").value);
+      if ($("adminDomain")?.value) params.set("domain", $("adminDomain").value);
       const response = await apiRequest(`/api/admin/pairs?${params}`);
       updatePager("pairsPrev", "pairsNext", "pairsPageInfo", response.pagination);
       renderAdminPairList($("adminPairsList"), response.pairs || [], true);
-    } else if (adminSection === "users") {
+    } else {
       const response = await apiRequest(`/api/admin/users?page=${usersPage}&limit=${PAGE}`);
       updatePager("usersPrev", "usersNext", "usersPageInfo", response.pagination);
       renderAdminUsers(response.users || []);
-    } else {
-      const response = await apiRequest("/api/admin/stats");
-      renderAdminStats(response.stats || {});
     }
     setMsg("spAdminMsg", "");
   } catch (error) {
@@ -1076,44 +1121,153 @@ async function renderProductionAdmin() {
     if (listId) $(listId).innerHTML = '<div class="empty">Ma’lumotni qayta yuklash uchun bo‘limni qayta tanlang.</div>';
   }
 }
+const ADMIN_DOMAINS = ["kundalik", "oila_shaxsiy", "talim", "ish_kasb", "biznes_savdo",
+  "qurilish_texnika", "sogliq", "sayohat_transport", "qishloq_xojaligi",
+  "madaniyat_jamiyat", "ovqat_uy", "tabiat_obhavo"];
+function adminEditForm(record) {
+  const id = Number(record.id);
+  const opts = values => values.map(v =>
+    `<option value="${escAttr(v)}"${String(record.domain || "") === v ? " selected" : ""}>${esc(v)}</option>`).join("");
+  const hskOpts = ["", "1", "2", "3"].map(v =>
+    `<option value="${v}"${String(record.hsk ?? "") === v ? " selected" : ""}>${v ? "HSK " + v : "Aniq emas"}</option>`).join("");
+  return `
+    <form class="admin-edit" data-edit-id="${id}" hidden>
+      <label>Xitoycha gap (X)
+        <textarea class="ae-zh" rows="2" required>${esc(record.zh || "")}</textarea>
+      </label>
+      <label>O‘zbekcha tarjima (Y)
+        <textarea class="ae-uz" rows="2" required>${esc(record.uz || "")}</textarea>
+      </label>
+      <label>Pinyin (bo‘sh qoldirilsa avtomatik)
+        <input class="ae-pin" value="${escAttr(record.pinyin || "")}">
+      </label>
+      <div class="form-row">
+        <label>HSK darajasi <select class="ae-hsk">${hskOpts}</select></label>
+        <label>Sohasi <select class="ae-domain">${opts(ADMIN_DOMAINS)}</select></label>
+      </div>
+      <label>Manba
+        <input class="ae-source" value="${escAttr(record.source || "")}" required>
+      </label>
+      <div class="admin-act">
+        <button type="submit" class="approve">Saqlash</button>
+        <button type="button" class="ae-cancel">Bekor qilish</button>
+      </div>
+    </form>`;
+}
 function renderAdminPairList(list, items, actions) {
   if (!items.length) { list.innerHTML = '<div class="empty">Bu bo‘limda yozuv topilmadi.</div>'; return; }
-  list.innerHTML = items.map(record => `
+  list.innerHTML = items.map(record => {
+    const id = Number(record.id);
+    if (!actions) return pairCard(record);
+    const st = record.status || "pending";
+    const reasonInput = st === "rejected" ? "" : `
+      <label class="sr-only" for="reject-${id}">Rad etish sababi</label>
+      <input id="reject-${id}" class="reject-reason-in" placeholder="${st === "approved" ? "Korpusdan olish sababi (majburiy)" : "Rad etish sababi (majburiy)"}">`;
+    const approveBtn = st === "approved" ? "" :
+      `<button type="button" class="approve">${st === "rejected" ? "Qayta tasdiqlash" : "✓ Tasdiqlash"}</button>`;
+    const rejectBtn = st === "rejected" ? "" :
+      `<button type="button" class="reject">${st === "approved" ? "Korpusdan olish" : "Rad etish"}</button>`;
+    return `
     ${pairCard(record)}
-    ${actions && record.status === "pending" ? `<div class="admin-act" data-id="${Number(record.id)}">
-      <label class="sr-only" for="reject-${Number(record.id)}">Rad etish sababi</label>
-      <input id="reject-${Number(record.id)}" class="reject-reason-in" placeholder="Rad etish sababi (majburiy)">
-      <button type="button" class="approve">✓ Tasdiqlash</button>
-      <button type="button" class="reject">Rad etish</button>
-    </div>` : ""}`).join("");
-  list.querySelectorAll(".admin-act").forEach(box => {
+    <div class="admin-act" data-id="${id}">
+      ${reasonInput}
+      ${approveBtn}${rejectBtn}
+      <button type="button" class="btn-ghost small ae-toggle">✎ Tahrirlash</button>
+    </div>
+    ${adminEditForm(record)}`;
+  }).join("");
+  list.querySelectorAll(".admin-act[data-id]").forEach(box => {
     const id = Number(box.dataset.id);
-    box.querySelector(".approve").addEventListener("click", () => actProductionAdmin(id, "approve"));
-    box.querySelector(".reject").addEventListener("click", () => {
-      const reason = box.querySelector(".reject-reason-in").value.trim();
+    box.querySelector(".approve")?.addEventListener("click", () => actProductionAdmin(id, "approve"));
+    box.querySelector(".reject")?.addEventListener("click", () => {
+      const reason = box.querySelector(".reject-reason-in")?.value.trim() || "";
       if (!reason) { setMsg("spAdminMsg", "Rad etish uchun sabab yozing.", "err"); toast("Rad etish uchun sabab yozing.", "err"); return; }
       actProductionAdmin(id, "reject", reason);
+    });
+    box.querySelector(".ae-toggle")?.addEventListener("click", () => {
+      const form = list.querySelector(`.admin-edit[data-edit-id="${id}"]`);
+      if (!form) return;
+      form.hidden = !form.hidden;
+      if (!form.hidden) form.querySelector(".ae-zh")?.focus();
+    });
+  });
+  list.querySelectorAll(".admin-edit").forEach(form => {
+    const id = Number(form.dataset.editId);
+    form.querySelector(".ae-cancel")?.addEventListener("click", () => { form.hidden = true; });
+    form.addEventListener("submit", async e => {
+      e.preventDefault();
+      const buttons = form.querySelectorAll("button");
+      buttons.forEach(b => { b.disabled = true; });
+      try {
+        await apiRequest(`/api/admin/pairs/${id}`, {
+          method: "PATCH",
+          body: {
+            zh: form.querySelector(".ae-zh").value.trim(),
+            uz: form.querySelector(".ae-uz").value.trim(),
+            pinyin: form.querySelector(".ae-pin").value.trim(),
+            hsk: form.querySelector(".ae-hsk").value === "" ? null : Number(form.querySelector(".ae-hsk").value),
+            domain: form.querySelector(".ae-domain").value,
+            source: form.querySelector(".ae-source").value.trim(),
+          },
+        });
+        toast("Juftlik saqlandi.", "ok");
+        setMsg("spAdminMsg", "Juftlik yangilandi.", "ok");
+        await renderProductionAdmin();
+        setMsg("spAdminMsg", "Juftlik yangilandi.", "ok");
+      } catch (error) {
+        toast(`Saqlab bo‘lmadi: ${error.message}`, "err");
+        setMsg("spAdminMsg", `Saqlab bo‘lmadi: ${error.message}`, "err");
+        buttons.forEach(b => { b.disabled = false; });
+      }
     });
   });
 }
 function renderAdminUsers(users) {
+  const myId = String(profile?.id || currentUser?.id || "");
   $("adminUsersList").innerHTML = users.length ? users.map(user => `
     <article class="admin-user">
       <div><strong>${esc(user.name || "Ism ko‘rsatilmagan")}</strong><span>${esc(user.email || "")}</span></div>
       <span>${esc(user.occupation || "Kasbi ko‘rsatilmagan")}</span>
       <span class="tag">${esc(user.role || "user")}</span>
       <time>${esc(user.created_at ? String(user.created_at).slice(0, 10) : "")}</time>
+      ${String(user.id) === myId
+        ? '<span class="hint">Siz</span>'
+        : `<button type="button" class="btn-ghost small role-btn" data-user="${escAttr(user.id)}" data-role="${user.role === "admin" ? "user" : "admin"}">${user.role === "admin" ? "Foydalanuvchiga tushirish" : "Admin qilish"}</button>`}
     </article>`).join("") : '<div class="empty">Foydalanuvchilar topilmadi.</div>';
+  $("adminUsersList").querySelectorAll(".role-btn").forEach(button => {
+    button.addEventListener("click", async () => {
+      const role = button.dataset.role;
+      const verb = role === "admin" ? "admin qilishni" : "foydalanuvchiga tushirishni";
+      if (!window.confirm(`Ushbu foydalanuvchini ${verb} tasdiqlaysizmi?`)) return;
+      button.disabled = true;
+      try {
+        await apiRequest(`/api/admin/users/${button.dataset.user}`, { method: "PATCH", body: { role } });
+        toast(role === "admin" ? "Foydalanuvchi admin bo‘ldi." : "Foydalanuvchi roli tushirildi.", "ok");
+        await renderProductionAdmin();
+      } catch (error) {
+        toast(`Rolni o‘zgartirib bo‘lmadi: ${error.message}`, "err");
+        button.disabled = false;
+      }
+    });
+  });
 }
-function renderAdminStats(stats) {
-  $("adminStatsCards").innerHTML = [
-    [stats.pending, "Kutilmoqda"],
-    [stats.approved, "Tasdiqlangan"],
-    [stats.rejected, "Rad etilgan"],
-    [stats.checked, "Tekshirilgan"],
-    [stats.users, "Foydalanuvchilar"],
-    [stats.admins, "Administratorlar"],
-  ].map(([value, label]) => `<div class="stat-card"><span class="num">${esc(fmt(value))}</span><span class="lbl">${esc(label)}</span></div>`).join("");
+function renderAdminOverview(stats) {
+  const host = $("adminOverview");
+  if (host) {
+    host.innerHTML = [
+      [stats.pending, "Kutilmoqda", Number(stats.pending) > 0],
+      [stats.approved, "Tasdiqlangan", false],
+      [stats.checked, "Tekshirilgan", false],
+      [stats.users, "Foydalanuvchilar", false],
+    ].map(([value, label, alert]) =>
+      `<div class="stat-card${alert ? " is-alert" : ""}"><span class="num">${esc(fmt(value))}</span><span class="lbl">${esc(label)}</span></div>`).join("");
+  }
+  const badge = $("adminPendingBadge");
+  if (badge) {
+    const n = Number(stats.pending) || 0;
+    badge.hidden = n <= 0;
+    badge.textContent = n > 0 ? String(n) : "";
+  }
 }
 async function actProductionAdmin(id, action, reason = "") {
   const box = document.querySelector(`.admin-act[data-id="${id}"]`);
@@ -1123,7 +1277,7 @@ async function actProductionAdmin(id, action, reason = "") {
       method: "POST",
       ...(action === "reject" ? { body: { reject_reason: reason } } : {}),
     });
-    const text = action === "approve" ? "Tasdiqlandi — juftlik qidiruvga qo‘shildi." : "Hissa rad etildi.";
+    const text = action === "approve" ? "Tasdiqlandi — juftlik qidiruvga qo‘shildi." : "Juftlik rad etildi yoki korpusdan olindi.";
     setMsg("spAdminMsg", text, "ok");
     toast(text, "ok");
     if (action === "approve") {
@@ -1356,7 +1510,7 @@ $("loginForm").addEventListener("submit", async e => {
     if (!r?.ok) { setMsg("liMsg", d.error || "Serverga ulanib bo‘lmadi", "err"); return; }
     currentUser = d.user; profile = null;
     setSessionUI(); fillProfile();
-    await loadData(); showView("search"); renderMine();
+    await loadData(); postAuthView(); renderMine();
     return;
   }
   const user = demoUsers().find(u => u.email === email);
@@ -1366,7 +1520,7 @@ $("loginForm").addEventListener("submit", async e => {
   }
   localStorage.setItem(LS_SESSION, email);
   currentUser = { email: user.email, name: user.name, occupation: user.occupation, role: user.role || "user" };
-  setSessionUI(); fillProfile(); showView("search"); renderMine();
+  setSessionUI(); fillProfile(); postAuthView(); renderMine();
 });
 $("forgotBtn").addEventListener("click", async () => {
   if (productionApi && !supabaseClient) { setMsg("liMsg", "Parol tiklash uchun Supabase konfiguratsiyasi kerak.", "err"); return; }
@@ -1417,7 +1571,7 @@ $("regForm").addEventListener("submit", async e => {
     currentUser = d.user; profile = null;
     setMsg("rgMsg", "Ro‘yxatdan o‘tdingiz va kirdingiz.", "ok");
     setSessionUI(); fillProfile();
-    await loadData(); showView("search"); renderMine();
+    await loadData(); postAuthView(); renderMine();
     return;
   }
   const users = demoUsers();
@@ -1431,7 +1585,7 @@ $("regForm").addEventListener("submit", async e => {
   localStorage.setItem(LS_SESSION, email);
   currentUser = { email, name, occupation, role: "user" };
   setMsg("rgMsg", "Ro‘yxatdan o‘tdingiz (demo rejim: hisob faqat shu brauzerda).", "ok");
-  setSessionUI(); fillProfile(); showView("search"); renderMine();
+  setSessionUI(); fillProfile(); postAuthView(); renderMine();
 });
 $("resetForm").addEventListener("submit", async e => {
   e.preventDefault();
@@ -1618,6 +1772,8 @@ document.querySelectorAll("[data-admin-view]").forEach(button => button.addEvent
   renderAdmin();
 }));
 $("adminStatus").addEventListener("change", () => { pairsPage = 1; renderAdmin(); });
+$("adminHsk")?.addEventListener("change", () => { pairsPage = 1; renderAdmin(); });
+$("adminDomain")?.addEventListener("change", () => { pairsPage = 1; renderAdmin(); });
 $("statFilterHsk")?.addEventListener("change", e => {
   statsFilter.hsk = e.target.value;
   publicStats = null;
@@ -2007,6 +2163,7 @@ fetch("hsk_words.json").then(r => r.json()).then(words => {
       }
       if (currentUser) {
         if (event === "PASSWORD_RECOVERY") showView("reset");
+        else if (pendingAdminView) postAuthView();
         else if (["home", "login", "register"].includes(currentView)) showView("search");
         renderMine();
         if (profile?.role === "admin") renderAdmin();
@@ -2044,7 +2201,15 @@ fetch("hsk_words.json").then(r => r.json()).then(words => {
     fillProfile();
     await loadData();
   }
-  if (initialQ) {
+  if (pendingAdminView) {
+    // /admin deep link: admins land on the panel, signed-out visitors get the
+    // login form (postAuthView completes the trip after sign-in).
+    if (isAdminUser()) { pendingAdminView = false; showView("admin"); }
+    else if (gated()) {
+      showView("login");
+      setTimeout(() => setMsg("liMsg", "Admin panel uchun avval tizimga kiring.", "err"), 0);
+    } else { pendingAdminView = false; showView("admin"); } // guard bounces non-admins to "mine"
+  } else if (initialQ) {
     els.q.value = initialQ;
     if (initialParams.get("whole") === "1") els.whole.checked = true;
     page = 0;
@@ -2168,7 +2333,7 @@ fetch("hsk_words.json").then(r => r.json()).then(words => {
     };
     watchCounters();
     const counterMO = new MutationObserver(watchCounters);
-    for (const id of ["homeStats", "statCards", "adminStatsCards"]) {
+    for (const id of ["homeStats", "statCards", "adminOverview"]) {
       const host = $(id);
       if (host) counterMO.observe(host, { childList: true, subtree: true });
     }

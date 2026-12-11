@@ -49,6 +49,8 @@ const adminStats = require("../lib/handlers/adminStats");
 const adminUsers = require("../lib/handlers/adminUsers");
 const approve = require("../lib/handlers/adminApprove");
 const reject = require("../lib/handlers/adminReject");
+const adminEditPair = require("../lib/handlers/adminEditPair");
+const adminUserRole = require("../lib/handlers/adminUserRole");
 const me = require("../lib/handlers/authMe");
 const profile = require("../lib/handlers/authProfile");
 const password = require("../lib/handlers/authPassword");
@@ -165,6 +167,57 @@ test("admin reject requires a reason", async () => {
   assert.equal(r.status, 200);
   assert.equal(r.json.pair.status, "rejected");
   assert.equal(r.json.pair.reject_reason, "Tarjima noto‘g‘ri");
+});
+
+test("admin edit pair: content only, status/submitter spoof ignored, duplicate 409", async () => {
+  const body = {
+    zh: "我的朋友来了。", uz: "Do‘stim keldi (tahrir).", domain: "talim", source: "test-edit",
+    status: "approved", submitted_by: "admin-1", reviewed_by: "admin-1",
+  };
+  assert.equal((await call(adminEditPair, { method: "PATCH", query: { id: 6 }, body, token: "user-token" })).status, 403);
+  const r = await call(adminEditPair, { method: "PATCH", query: { id: 6 }, body, token: "admin-token" });
+  assert.equal(r.status, 200);
+  assert.equal(r.json.pair.uz, "Do‘stim keldi (tahrir).");
+  assert.equal(r.json.pair.domain, "talim");
+  assert.equal(r.json.pair.status, "pending"); // edit must not approve
+  assert.equal(r.json.pair.submitted_by, "user-1"); // spoof ignored
+  const dup = await call(adminEditPair, {
+    method: "PATCH", query: { id: 6 }, token: "admin-token",
+    body: { ...body, zh: "我是学生。" },
+  });
+  assert.equal(dup.status, 409); // collides with approved id 1
+  const missing = await call(adminEditPair, { method: "PATCH", query: { id: 9999 }, body, token: "admin-token" });
+  assert.equal(missing.status, 404);
+});
+
+test("admin retract approved pair and re-approve it", async () => {
+  assert.equal((await call(reject, { method: "POST", query: { id: 1 }, body: {}, token: "admin-token" })).status, 400);
+  const retracted = await call(reject, {
+    method: "POST", query: { id: 1 }, body: { reject_reason: "Tarjima xatosi topildi" }, token: "admin-token",
+  });
+  assert.equal(retracted.status, 200);
+  assert.equal(retracted.json.pair.status, "rejected");
+  const restored = await call(approve, { method: "POST", query: { id: 1 }, body: {}, token: "admin-token" });
+  assert.equal(restored.status, 200);
+  assert.equal(restored.json.pair.status, "approved");
+  assert.equal(restored.json.pair.reviewed_by, "admin-1");
+  assert.equal(restored.json.pair.reject_reason, null);
+  // imported row keeps its synthesized mp3 even after becoming reviewed
+  assert.equal(restored.json.pair.audio, "audio/uzhz-000001.mp3");
+  assert.equal((await call(approve, { method: "POST", query: { id: 1 }, body: {}, token: "admin-token" })).status, 409);
+});
+
+test("admin user role: promote/demote with self+last-admin guards", async () => {
+  assert.equal((await call(adminUserRole, { method: "PATCH", query: { id: "user-1" }, body: { role: "admin" }, token: "user-token" })).status, 403);
+  assert.equal((await call(adminUserRole, { method: "PATCH", query: { id: "user-1" }, body: { role: "superadmin" }, token: "admin-token" })).status, 400);
+  assert.equal((await call(adminUserRole, { method: "PATCH", query: { id: "no-such-user" }, body: { role: "admin" }, token: "admin-token" })).status, 404);
+  assert.equal((await call(adminUserRole, { method: "PATCH", query: { id: "admin-1" }, body: { role: "user" }, token: "admin-token" })).status, 400);
+  const promoted = await call(adminUserRole, { method: "PATCH", query: { id: "user-1" }, body: { role: "admin" }, token: "admin-token" });
+  assert.equal(promoted.status, 200);
+  assert.equal(promoted.json.role, "admin");
+  const demoted = await call(adminUserRole, { method: "PATCH", query: { id: "user-1" }, body: { role: "user" }, token: "admin-token" });
+  assert.equal(demoted.status, 200);
+  assert.equal(demoted.json.role, "user"); // restored for later tests
 });
 
 test("admin users + stats are server-checked", async () => {
@@ -333,6 +386,20 @@ test("auth: register / login / logout contract", async () => {
   assert.equal(goodLogin.json.profile.id, "user-1");
 
   assert.equal((await call(logout, { method: "POST", token: "user-token" })).status, 200);
+});
+
+test("pretty admin link: /admin rewrites to the app (?view=admin), token page not routed", async () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const cfg = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "vercel.json"), "utf-8"));
+  const rw = cfg.rewrites.find(r => r.source === "/admin");
+  assert.ok(rw, "/admin rewrite exists in root vercel.json");
+  assert.equal(rw.destination, "/site/index.html?view=admin");
+  assert.ok(!cfg.rewrites.some(r => String(r.destination).includes("admin.html")),
+    "local-only token page must not be routed in production");
+  const prep = fs.readFileSync(path.join(__dirname, "..", "scripts", "prepare_vercel.py"), "utf-8");
+  assert.ok(prep.includes('"/admin"') && prep.includes("/index.html?view=admin"),
+    "prepared vercel-deploy carries the /admin rewrite");
 });
 
 test("catch-all dispatcher routes by path (single-function deploy)", async () => {

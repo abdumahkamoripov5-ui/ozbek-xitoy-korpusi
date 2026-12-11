@@ -54,7 +54,19 @@ async function dispatch(req, res) {
   const path = pathnameOf(req);
   req.query = req.query || {};
 
-  let m = /^\/api\/pairs\/(\d+)$/.exec(path);
+  let m = /^\/api\/admin\/pairs\/(\d+)$/.exec(path);
+  if (m && req.method === "PATCH") {
+    req.query.id = m[1];
+    return require("../lib/handlers/adminEditPair")(req, res);
+  }
+
+  m = /^\/api\/admin\/users\/([^/]+)$/.exec(path);
+  if (m && req.method === "PATCH") {
+    req.query.id = m[1];
+    return require("../lib/handlers/adminUserRole")(req, res);
+  }
+
+  m = /^\/api\/pairs\/(\d+)$/.exec(path);
   if (m) { req.query.id = m[1]; return require("../lib/handlers/pairById")(req, res); }
 
   m = /^\/api\/admin\/pairs\/(\d+)\/(approve|reject)$/.exec(path);
