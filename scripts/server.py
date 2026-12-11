@@ -40,6 +40,9 @@ ADDITIONS = DATA / "additions.jsonl"
 USERS = DATA / "users.json"
 SESSIONS = DATA / "sessions.json"
 TOKEN_FILE = DATA / ".admin_token"
+PRIVATE_DATA_FILES = {"users.json", "sessions.json", ".admin_token", "pending.jsonl", "rejected.jsonl", "additions.jsonl"}
+MAX_REQUEST_BYTES = 64 * 1024
+AUTH_ATTEMPTS = {}
 DOMAINS = {
     "kundalik", "oila_shaxsiy", "talim", "ish_kasb", "biznes_savdo",
     "qurilish_texnika", "sogliq", "sayohat_transport", "qishloq_xojaligi",
@@ -141,13 +144,54 @@ class Handler(SimpleHTTPRequestHandler):
         if cookie:
             self.send_header("Set-Cookie", cookie)
         self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "same-origin")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
 
+    def translate_path(self, path):
+        # Never expose account/session/admin state through the static file handler.
+        resolved = Path(super().translate_path(path)).resolve()
+        try:
+            relative = resolved.relative_to(DATA.resolve())
+        except ValueError:
+            return str(resolved)
+        if not relative.parts or relative.parts[0] in PRIVATE_DATA_FILES:
+            return str(DATA / "__private_file_not_found__")
+        return str(resolved)
+
+    def _same_origin(self):
+        origin = self.headers.get("Origin")
+        if not origin:
+            return True  # CLI/local scripts may not send Origin.
+        from urllib.parse import urlsplit
+        parsed = urlsplit(origin)
+        return bool(parsed.netloc and parsed.netloc.lower() == self.headers.get("Host", "").lower()
+                    and parsed.scheme in ("http", "https"))
+
     def _body(self):
         length = int(self.headers.get("Content-Length", 0))
-        return json.loads(self.rfile.read(length).decode("utf-8") or "{}")
+        if length < 0 or length > MAX_REQUEST_BYTES:
+            raise ValueError("So‘rov hajmi juda katta")
+        if self.headers.get("Content-Type", "").split(";")[0].strip().lower() != "application/json":
+            raise ValueError("Content-Type application/json bo‘lishi kerak")
+        raw = self.rfile.read(length).decode("utf-8") if length else "{}"
+        value = json.loads(raw)
+        if not isinstance(value, dict):
+            raise ValueError("JSON obyekt bo‘lishi kerak")
+        return value
+
+    def _rate_limited(self, key, limit=10, window=900):
+        now = time.time()
+        attempts = [t for t in AUTH_ATTEMPTS.get(key, []) if now - t < window]
+        if len(attempts) >= limit:
+            AUTH_ATTEMPTS[key] = attempts
+            return True
+        attempts.append(now)
+        AUTH_ATTEMPTS[key] = attempts
+        return False
 
     def _session_token(self):
         cookie = self.headers.get("Cookie", "")
@@ -252,6 +296,14 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_POST(self):
         path = self.path.split("?")[0]
+        if not self._same_origin():
+            self._json(403, {"ok": False, "error": "Cross-origin so‘rov rad etildi"})
+            return
+        if path in ("/api/auth/login", "/api/auth/register"):
+            key = f"{self.client_address[0]}:{path}"
+            if self._rate_limited(key):
+                self._json(429, {"ok": False, "error": "Juda ko‘p urinish. Birozdan keyin qayta urinib ko‘ring."})
+                return
         try:
             data = self._body()
         except Exception:
@@ -331,7 +383,11 @@ class Handler(SimpleHTTPRequestHandler):
                 if rec.get("id") == u["id"]:
                     rec["password_hash"] = hash_password(pw)
             write_json(USERS, users)
-            self._json(200, {"ok": True})
+            # Revoke every active session for this account after a credential change.
+            sessions = read_json(SESSIONS, {})
+            sessions = {k: v for k, v in sessions.items() if v.get("user_id") != u["id"]}
+            write_json(SESSIONS, sessions)
+            self._json(200, {"ok": True}, cookie=self._clear_cookie())
             return
 
         if path == "/api/auth/reset-request":
@@ -435,8 +491,8 @@ class Handler(SimpleHTTPRequestHandler):
 
 
 def main(port=8000):
-    token = admin_token()
-    print(f"Admin token (data/.admin_token): {token}", flush=True)
+    admin_token()  # Create the private token file if it does not exist; never print the secret.
+    print("Admin token created/read from data/.admin_token (do not share it).", flush=True)
     handler = partial(Handler, directory=str(ROOT))
     server = ThreadingHTTPServer(("127.0.0.1", port), handler)
     print(f"Serving http://localhost:{port}/site/  (Ctrl+C to stop)", flush=True)

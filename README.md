@@ -84,29 +84,40 @@ vercel deploy --prod --yes --project ozbek-xitoy-korpusi --create-if-missing
 - «Gap qo‘shish» shakli Vercelda server API siz ishlaydi — yozuv faqat brauzer `localStorage`ga “tekshiruvda (faqat bu brauzerda)” deb saqlanadi, admin uni ko‘rmaydi. Admin moderatsiyasi lokal `scripts/server.py` + `site/admin.html` orqali ishlaydi.
 - `vercel-deploy/` generatsiya qilingan papka — gitga kirmaydi.
 
-## Supabase (auth va baza)
+## Autentifikatsiya va xavfsizlik
 
-Sayt Supabase bilan ishlashga tayyor: `site/config.js`dagi `SUPABASE_URL` / `SUPABASE_ANON_KEY` to‘ldirilsa, mehmon faqat tanishtiruvni ko‘radi, qidiruv/hissa/profil faqat kirgandan keyin ochiladi.
+Loyihada uchta alohida rejim mavjud:
 
-Kalitsiz ikki rejim bor: **lokal server** (`scripts/server.py`, http://localhost:8000) — haqiqiy hisoblar shu kompyuterda (`data/users.json`, parollar pbkdf2 hash bilan; birinchi ro‘yxatdan o‘tgan foydalanuvchi admin bo‘ladi, boshqalarni admin token bilan `POST /api/admin/promote` orqali admin qilish mumkin), mehmon faqat tanishtiruvni ko‘radi; **statik Vercel** — demo hisoblar faqat brauzerda (`localStorage`, boshqa qurilmada ishlamaydi), qidiruv ochiq.
+1. **Supabase (production uchun tavsiya):** `site/config.js` ichida loyiha URL va faqat `anon`/publishable kalit bo‘ladi. Parol Supabase Auth orqali tekshiriladi; Supabase SDK access JWT va refresh tokenni boshqaradi. Postgres RLS `auth.uid()` asosida ruxsatni tekshiradi. `service_role`/secret kalit hech qachon brauzerga yoki GitHub’ga joylanmaydi.
+2. **Lokal server:** `python scripts/server.py 8000` orqali. Parollar `data/users.json` ichida individual salt bilan PBKDF2-HMAC-SHA256 (600 000 iteratsiya) hash ko‘rinishida saqlanadi. Login vaqtida server tasodifiy session token yaratadi; faqat SHA-256 xeshi `data/sessions.json` ichida saqlanadi. Brauzerga `HttpOnly; SameSite=Lax` cookie beriladi (30 kun). Har API so‘rovida cookie xeshi tekshiriladi. Lokal server faqat `127.0.0.1` ga bind qilinadi va production hosting o‘rnini bosmaydi.
+3. **Statik demo:** Supabase config va lokal API bo‘lmasa, demo hisoblar faqat brauzer `localStorage`ida saqlanadi. Bu haqiqiy autentifikatsiya emas; boshqa qurilmada ishlamaydi va maxfiy ma’lumotlar uchun yaroqsiz.
 
-1. [supabase.com](https://supabase.com)da hisob yarating va **New project** oching (nom, mintaqa, DB parol).
-2. **SQL Editor**da `supabase/schema.sql` mazmunini Run qiling (profiles, pairs, RLS, triggerlar).
-3. **Table Editor → pairs → Import data**: `supabase/seed_pairs.csv`ni yuklang (10 000 approved gap, `zh_seg` va HSK hisoblangan).
-4. **Authentication → Providers → Email**: yoqilgan bo‘lsin. MVP sinovi uchun **Confirm email**ni o‘chiring (aks holda ro‘yxatdan o‘tishda email tasdig‘i talab qilinadi).
-5. Birinchi admin: saytda o‘z emailingiz bilan ro‘yxatdan o‘ting, keyin SQL Editor’da:
-   `update public.profiles set role = 'admin' where email = 'abdumahkamoripov5@gmail.com';`
-   Boshqa adminlar ham shu buyruq bilan (email almashtirib) qo‘shiladi.
-6. Loyiha **Settings → API** dan URL va `anon` kalitni oling. Lokal tayyorlash uchun env sozlang, keyin deploy qiling:
+### Request flow
+- **Register:** browser → `POST /api/auth/register` (lokal) yoki `supabase.auth.signUp` → account/profil yaratiladi → cookie/JWT olinadi.
+- **Login:** browser → `POST /api/auth/login` yoki `signInWithPassword` → parol tekshiriladi → session cookie/JWT.
+- **Me:** `GET /api/auth/me` cookie sessiyasini tekshiradi; Supabase rejimida SDK `getSession()` va `onAuthStateChange` ishlatiladi.
+- **Protected API:** cookie yoki Supabase JWT bilan foydalanuvchi aniqlanadi; Supabase ma’lumotlarida RLS, lokal API’da server-side user/role tekshiruvi ishlaydi.
+- **Contributions:** `POST /api/pairs` faqat login bo‘lgan foydalanuvchiga; yozuv `pending` navbatiga tushadi. Admin tasdiqlaydi yoki rad etadi.
+- **Password reset:** Supabase rejimida email tiklash havolasi; lokal rejimda SMTP yo‘q; demo rejimda tiklash mavjud emas.
 
-```powershell
-$env:SUPABASE_URL="https://<loyiha-ref>.supabase.co"
-$env:SUPABASE_ANON_KEY="<anon public key>"
-python scripts/prepare_vercel.py
-cd vercel-deploy; vercel deploy --prod --yes --project ozbek-xitoy-korpusi
-```
+### Credential va token qoidalari
+- `SUPABASE_ANON_KEY` — public client kalit; xavfsizlik RLS policy’lariga tayanadi. `service_role` kaliti RLS’ni chetlab o‘tadi va maxfiy qolishi shart.
+- Lokal parollar ochiq matnda yozilmaydi. Session tokenning o‘zi serverda saqlanmaydi, faqat xeshi saqlanadi.
+- Admin token `data/.admin_token` faylida yoki `CORPUS_ADMIN_TOKEN` muhit o‘zgaruvchisida. Tokenni terminal logiga, brauzer kodiga yoki repoga qo‘ymang. Admin panel tokenni `sessionStorage`da saqlaydi; foydalanib bo‘lgach tabni yoping.
+- `data/users.json`, `data/sessions.json`, `data/.admin_token`, `data/pending.jsonl`, `data/rejected.jsonl` va `data/additions.jsonl` ommaviy statik fayl sifatida berilmasligi kerak. Ular `.gitignore`da ham turishi kerak.
+- Lokal server internetga ochiq host uchun mo‘ljallanmagan. Public production uchun HTTPS, Supabase Auth, RLS, email tasdig‘i va kuchli admin nazorati kerak.
 
-Eslatma: `anon` kalit ochiq (brauzerda ko‘rinadi) — ma’lumot RLS bilan himoyalangan. `service_role` kalitni saytga yoki gitga **hech qachon** qo‘ymang.
+### Supabase sozlash
+1. Supabase’da loyiha yarating va SQL Editor’da `supabase/schema.sql` faylini ishga tushiring.
+2. **Authentication → Providers → Email** bo‘limida Email provider’ni yoqing. Production’da email confirmation’ni yoqilgan qoldiring.
+3. `profiles` va `pairs` jadvallaridagi RLS policy’larni o‘chirmang. Foydalanuvchi faqat o‘z profilining ruxsat etilgan maydonlarini yangilashi va o‘z hissasini `pending` holatida kiritishi mumkin.
+4. Birinchi adminni faqat ishonchli Supabase SQL Editor’dan belgilang: `update public.profiles set role = 'admin' where email = 'sizning@email.uz';`
+5. Settings → API’dan project URL va public `anon`/publishable key oling. `.gitignore`dagi `site/config.js` faylini lokal yarating:
+   ```js
+   window.SUPABASE_URL = 'https://<project-ref>.supabase.co';
+   window.SUPABASE_ANON_KEY = '<public-anon-key>';
+   ```
+6. Vercel env’da faqat public client qiymatlarini kiriting va deploy qiling. `service_role` yoki database password’ni `site/` ichiga qo‘ymang.
 
 ## Holat
 
