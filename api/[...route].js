@@ -37,7 +37,17 @@ function pathnameOf(req) {
     const segs = Array.isArray(r) ? r : (r ? [r] : []);
     if (segs.length) pathname = "/api/" + segs.join("/");
   }
-  return pathname.replace(/\/+$/, "") || "/";
+  pathname = pathname.replace(/\/+$/, "") || "/";
+  // Public pretty URLs rewritten to /api/* arrive in this function with the
+  // original path (or a catch-all segment like "sitemap.xml"); normalize them.
+  if (pathname === "/sitemap.xml" || pathname === "/api/sitemap.xml") return "/api/sitemap";
+  const sozMatch = /^\/(?:api\/)?soz\/(.+)$/.exec(pathname);
+  if (sozMatch) {
+    req.query = req.query || {};
+    if (!req.query.word) req.query.word = sozMatch[1];
+    return "/api/word";
+  }
+  return pathname;
 }
 
 async function dispatch(req, res) {

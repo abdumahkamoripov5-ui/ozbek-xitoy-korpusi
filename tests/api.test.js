@@ -271,6 +271,10 @@ test("word page: crawlable HTML with examples, audio and JSON-LD", async () => {
   assert.ok(r.raw.includes("audio/uzhz-000001.mp3"), "synthesized audio link present");
   assert.ok(r.raw.includes("Men talabaman."), "uzbek example translation present");
   assert.ok(r.raw.includes('rel="canonical"'), "canonical link present");
+  // Vercel rewrite passes the percent-encoded segment through literally
+  const encoded = await call(wordPage, { query: { word: "%E5%AD%A6%E7%94%9F" } });
+  assert.equal(encoded.status, 200);
+  assert.ok(encoded.raw.includes("uzhz-000001"));
   const missing = await call(wordPage, { query: { word: "不存在词xyz" } });
   assert.equal(missing.status, 404);
   const bad = await call(wordPage, { query: { word: "<script>" } });
@@ -284,6 +288,16 @@ test("sitemap: XML with home + every HSK word URL", async () => {
   assert.ok(r.raw.startsWith('<?xml version="1.0" encoding="UTF-8"?>'));
   assert.ok(r.raw.includes("https://ozbek-xitoy-korpusi.vercel.app/soz/%E5%AD%A6%E7%94%9F"), "encoded 学生 URL");
   assert.ok((r.raw.match(/<loc>/g) || []).length > 2000, "2k+ word URLs");
+});
+
+test("dispatcher: pretty URLs /sitemap.xml and /soz/:word reach their handlers", async () => {
+  const dispatch = require("../api/[...route]");
+  const sm = await call(dispatch, { url: "/sitemap.xml" });
+  assert.equal(sm.status, 200);
+  assert.ok(sm.raw.startsWith('<?xml version="1.0" encoding="UTF-8"?>'));
+  const wp = await call(dispatch, { url: "/soz/%E5%AD%A6%E7%94%9F" });
+  assert.equal(wp.status, 200);
+  assert.ok(wp.raw.includes("uzhz-000001"));
 });
 
 test("auth: me, profile allow-list, password length", async () => {
