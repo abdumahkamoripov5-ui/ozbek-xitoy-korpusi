@@ -69,10 +69,14 @@ Pinyin avtomatik yasaladi: ko‘p ma’noli belgilar (多音字) kamdan-kam noto
 - **Korpus haqida:** model tushuntirishi, manba/litsenziya, yuklab olish — JSON (`data.json`), TSV, TMX.
 - **Ma’lumot modeli** (`site/data.json`): `id` (son), `uid`, `text_x` (xitoycha), `text_y` (o‘zbekcha), `pinyin`, `audio`, `hsk_level`, `target_word`, `genre` (soha), `source` (manba), `year` (hozircha `null`), `license`, `checked` (faqat `verified` yozuvlarda `true`).
 
-## Vercelga joylash
+## Vercelga joylash (production backend bilan)
+
+Production arxitekturasi: statik sayt + Vercel serverless funksiyalari (`api/`) + Supabase (PostgreSQL/Auth + RLS). Lokal `scripts/server.py` faqat development uchun — Vercel uni ishga tushirmaydi. To‘liq yo‘riqnoma: `docs/DEPLOYMENT.md`, API shartnomasi: `docs/API.md`, audit: `docs/BACKEND_AUDIT.md`.
 
 ```powershell
-python scripts/prepare_vercel.py        # vercel-deploy/ ga yassi nusxa yasaydi (ovozsiz, ~5 MB)
+$env:SUPABASE_URL="https://<loyiha-ref>.supabase.co"
+$env:SUPABASE_ANON_KEY="<anon public kalit>"
+python scripts/prepare_vercel.py --strict   # vercel-deploy/: sayt + api/ + lib/ (ovozsiz)
 cd vercel-deploy
 vercel deploy --prod --yes --project ozbek-xitoy-korpusi --create-if-missing
 # (--create-if-missing faqat birinchi marta kerak; keyingi deploylarda tashlab ketish mumkin)
@@ -80,44 +84,39 @@ vercel deploy --prod --yes --project ozbek-xitoy-korpusi --create-if-missing
 
 **Production:** https://ozbek-xitoy-korpusi.vercel.app
 
+- `--strict`: Supabase env yo‘q bo‘lsa build **to‘xtaydi** (jim demo rejimga tushish yo‘q). `SUPABASE_SERVICE_ROLE_KEY` ham Vercel project enviga qo‘ying (faqat server funksiyalari uchun; frontga/gitga hech qachon chiqmaydi).
+- API: `GET/POST /api/pairs`, `GET /api/pairs/:id`, `GET /api/my/contributions`, `GET /api/stats`, `GET /api/health`, admin (`/api/admin/pending|pairs|users|stats`, `POST /api/admin/pairs/:id/approve|reject`) va `/api/auth/*` wrapperlar. Admin huquqi har bir so‘rovda serverda tekshiriladi, harakatlar `audit_logs`ga yoziladi.
 - Ovozlar (155 MB) Vercel paketiga kirmaydi (statik limitlardan katta): saytdagi pleer lokal fayl bo‘lmasa, GitHub’dagi ochiq repo raw fayllariga (`raw.githubusercontent.com/.../main/audio/...`) o‘tadi.
-- «Gap qo‘shish» shakli Vercelda server API siz ishlaydi — yozuv faqat brauzer `localStorage`ga “tekshiruvda (faqat bu brauzerda)” deb saqlanadi, admin uni ko‘rmaydi. Admin moderatsiyasi lokal `scripts/server.py` + `site/admin.html` orqali ishlaydi.
-- `vercel-deploy/` generatsiya qilingan papka — gitga kirmaydi.
+- `vercel-deploy/` generatsiya qilingan papka — gitga kirmaydi. Muqobil: repo ildizidan GitHub-ulanishli deploy (ildiz `vercel.json` + `scripts/write_config.mjs --strict`).
 
 ## Autentifikatsiya va xavfsizlik
 
-Loyihada uchta alohida rejim mavjud:
+Production **Supabase Auth + Vercel serverless API + PostgreSQL RLS** rejimida ishlaydi. Frontend auth uchun Supabase JS klientidan, ma’lumotlar esa `/api/*` endpointlaridan foydalanuvchining JWTsi bilan foydalanadi. RLS va serverdagi rol tekshiruvlari ruxsatlarni enforce qiladi. `service_role` kaliti faqat server funksiyalari va import skriptida ishlatiladi; u brauzerga yoki repoga kiritilmaydi. `.env` fayllari gitignored; `.env.example`da faqat joy tutgichlar bor.
 
-1. **Supabase (production uchun tavsiya):** `site/config.js` ichida loyiha URL va faqat `anon`/publishable kalit bo‘ladi. Parol Supabase Auth orqali tekshiriladi; Supabase SDK access JWT va refresh tokenni boshqaradi. Postgres RLS `auth.uid()` asosida ruxsatni tekshiradi. `service_role`/secret kalit hech qachon brauzerga yoki GitHub’ga joylanmaydi.
-2. **Lokal server:** `python scripts/server.py 8000` orqali. Parollar `data/users.json` ichida individual salt bilan PBKDF2-HMAC-SHA256 (600 000 iteratsiya) hash ko‘rinishida saqlanadi. Login vaqtida server tasodifiy session token yaratadi; faqat SHA-256 xeshi `data/sessions.json` ichida saqlanadi. Brauzerga `HttpOnly; SameSite=Lax` cookie beriladi (30 kun). Har API so‘rovida cookie xeshi tekshiriladi. Lokal server faqat `127.0.0.1` ga bind qilinadi va production hosting o‘rnini bosmaydi.
-3. **Statik demo:** Supabase config va lokal API bo‘lmasa, demo hisoblar faqat brauzer `localStorage`ida saqlanadi. Bu haqiqiy autentifikatsiya emas; boshqa qurilmada ishlamaydi va maxfiy ma’lumotlar uchun yaroqsiz.
+Loyihada uchta rejim mavjud:
 
-### Request flow
-- **Register:** browser → `POST /api/auth/register` (lokal) yoki `supabase.auth.signUp` → account/profil yaratiladi → cookie/JWT olinadi.
-- **Login:** browser → `POST /api/auth/login` yoki `signInWithPassword` → parol tekshiriladi → session cookie/JWT.
-- **Me:** `GET /api/auth/me` cookie sessiyasini tekshiradi; Supabase rejimida SDK `getSession()` va `onAuthStateChange` ishlatiladi.
-- **Protected API:** cookie yoki Supabase JWT bilan foydalanuvchi aniqlanadi; Supabase ma’lumotlarida RLS, lokal API’da server-side user/role tekshiruvi ishlaydi.
-- **Contributions:** `POST /api/pairs` faqat login bo‘lgan foydalanuvchiga; yozuv `pending` navbatiga tushadi. Admin tasdiqlaydi yoki rad etadi.
-- **Password reset:** Supabase rejimida email tiklash havolasi; lokal rejimda SMTP yo‘q; demo rejimda tiklash mavjud emas.
+1. **Production:** Vercel functions + Supabase. Brauzer demo rejimi `--strict` build bilan bloklanadi.
+2. **Lokal server:** `python scripts/server.py 8000` faqat development uchun. Parollar `data/users.json` ichida individual salt bilan PBKDF2-HMAC-SHA256 (600 000 iteratsiya) hash ko‘rinishida saqlanadi. Session token SHA-256 xeshi `data/sessions.json`da saqlanadi, brauzerga `HttpOnly; SameSite=Lax` cookie beriladi. Server `127.0.0.1`ga bind qilinadi va production hosting o‘rnini bosmaydi.
+3. **Statik demo:** Supabase config va lokal API bo‘lmasa, demo hisoblar faqat shu brauzerning `localStorage`ida saqlanadi; bu haqiqiy autentifikatsiya emas.
 
-### Credential va token qoidalari
-- `SUPABASE_ANON_KEY` — public client kalit; xavfsizlik RLS policy’lariga tayanadi. `service_role` kaliti RLS’ni chetlab o‘tadi va maxfiy qolishi shart.
-- Lokal parollar ochiq matnda yozilmaydi. Session tokenning o‘zi serverda saqlanmaydi, faqat xeshi saqlanadi.
-- Admin token `data/.admin_token` faylida yoki `CORPUS_ADMIN_TOKEN` muhit o‘zgaruvchisida. Tokenni terminal logiga, brauzer kodiga yoki repoga qo‘ymang. Admin panel tokenni `sessionStorage`da saqlaydi; foydalanib bo‘lgach tabni yoping.
-- `data/users.json`, `data/sessions.json`, `data/.admin_token`, `data/pending.jsonl`, `data/rejected.jsonl` va `data/additions.jsonl` ommaviy statik fayl sifatida berilmasligi kerak. Ular `.gitignore`da ham turishi kerak.
-- Lokal server internetga ochiq host uchun mo‘ljallanmagan. Public production uchun HTTPS, Supabase Auth, RLS, email tasdig‘i va kuchli admin nazorati kerak.
+### So‘rov oqimi va himoya
+- Ro‘yxatdan o‘tish/kirish Supabase Auth orqali, lokal server rejimida esa `/api/auth/*` endpointlari orqali bajariladi.
+- Protected API foydalanuvchini JWT yoki lokal sessiya orqali aniqlaydi. Supabase’dagi ruxsatlar RLS bilan, lokal API’dagi admin/user huquqlari serverda tekshiriladi.
+- Foydalanuvchi faqat profilining ruxsat etilgan maydonlarini o‘zgartiradi; hissalar `pending` holatida yuboriladi va admin tasdiqlaydi yoki rad etadi.
+- Parol tiklash Supabase email havolasi orqali ishlaydi; lokal rejimda SMTP yo‘q, demo rejimda tiklash mavjud emas.
+- `SUPABASE_ANON_KEY` public client kalitidir; xavfsizlik RLS policy’larga tayanadi. `service_role` RLS’ni chetlab o‘tadi va maxfiy qolishi shart.
+- Lokal parollar ochiq matnda saqlanmaydi. Admin token `data/.admin_token`da yoki `CORPUS_ADMIN_TOKEN` muhit o‘zgaruvchisida bo‘lishi kerak; uni log, brauzer kodi yoki repoga qo‘ymang.
+- `data/users.json`, `data/sessions.json`, `data/.admin_token`, `data/pending.jsonl`, `data/rejected.jsonl` va `data/additions.jsonl` ommaviy berilmaydi va gitga kiritilmaydi.
 
-### Supabase sozlash
-1. Supabase’da loyiha yarating va SQL Editor’da `supabase/schema.sql` faylini ishga tushiring.
-2. **Authentication → Providers → Email** bo‘limida Email provider’ni yoqing. Production’da email confirmation’ni yoqilgan qoldiring.
-3. `profiles` va `pairs` jadvallaridagi RLS policy’larni o‘chirmang. Foydalanuvchi faqat o‘z profilining ruxsat etilgan maydonlarini yangilashi va o‘z hissasini `pending` holatida kiritishi mumkin.
-4. Birinchi adminni faqat ishonchli Supabase SQL Editor’dan belgilang: `update public.profiles set role = 'admin' where email = 'sizning@email.uz';`
-5. Settings → API’dan project URL va public `anon`/publishable key oling. `.gitignore`dagi `site/config.js` faylini lokal yarating:
-   ```js
-   window.SUPABASE_URL = 'https://<project-ref>.supabase.co';
-   window.SUPABASE_ANON_KEY = '<public-anon-key>';
-   ```
-6. Vercel env’da faqat public client qiymatlarini kiriting va deploy qiling. `service_role` yoki database password’ni `site/` ichiga qo‘ymang.
+### Supabase va production sozlash
+1. Supabase’da yangi loyiha yarating. Yangi bazada SQL Editor orqali `supabase/schema.sql`ni ishga tushiring; mavjud v1 loyihada backup olib `supabase/migrations/20261211_production.sql`ni bajaring.
+2. Email provider’ni yoqing, productionda email confirmation’ni qoldiring va **URL Configuration**ga sayt manzilini qo‘shing.
+3. Settings → API’dan URL va `anon` kalitni oling. Vercel production env’da `SUPABASE_URL`, `SUPABASE_ANON_KEY` va faqat server uchun `SUPABASE_SERVICE_ROLE_KEY`ni sozlang.
+4. Korpusni import qilish: `python scripts/import_to_supabase.py` (dry-run), so‘ng `--apply`. Import avval backup oladi va yozuvlarni `reviewed_by = null` bilan kiritadi; ular avtomatik tekshirilgan deb belgilanmaydi.
+5. Birinchi adminni saytda ro‘yxatdan o‘tkazing, keyin ishonchli Supabase SQL Editor’dan: `update public.profiles set role = 'admin' where email = 'sizning@email.uz';`
+6. Deploy bo‘yicha to‘liq yo‘riqnoma [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)da; API shartnomasi [docs/API.md](docs/API.md)da.
+
+Testlar: `npm test` (API, mock Supabase bilan) va `python -m unittest tests.test_import -v`.
 
 ## Holat
 

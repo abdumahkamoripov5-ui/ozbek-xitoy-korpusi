@@ -1,0 +1,60 @@
+"use strict";
+/** Single catch-all serverless function for ALL /api/* routes.
+ *
+ *  Why one function: Vercel's Hobby plan allows at most 12 serverless
+ *  functions per deployment; this project has 18 endpoints. They are
+ *  therefore consolidated here and dispatched by path to the handler
+ *  modules in lib/handlers/ (which are not counted as functions).
+ *  Public URLs are unchanged — see docs/API.md. */
+const { handler, sendJson } = require("../lib/http");
+
+const routes = {
+  "/api/health": () => require("../lib/handlers/health"),
+  "/api/stats": () => require("../lib/handlers/stats"),
+  "/api/pairs": () => require("../lib/handlers/pairs"),
+  "/api/my/contributions": () => require("../lib/handlers/contributions"),
+  "/api/admin/pending": () => require("../lib/handlers/adminPending"),
+  "/api/admin/pairs": () => require("../lib/handlers/adminPairs"),
+  "/api/admin/users": () => require("../lib/handlers/adminUsers"),
+  "/api/admin/stats": () => require("../lib/handlers/adminStats"),
+  "/api/auth/me": () => require("../lib/handlers/authMe"),
+  "/api/auth/profile": () => require("../lib/handlers/authProfile"),
+  "/api/auth/password": () => require("../lib/handlers/authPassword"),
+  "/api/auth/register": () => require("../lib/handlers/authRegister"),
+  "/api/auth/login": () => require("../lib/handlers/authLogin"),
+  "/api/auth/logout": () => require("../lib/handlers/authLogout"),
+  "/api/auth/reset-request": () => require("../lib/handlers/authResetRequest"),
+};
+
+function pathnameOf(req) {
+  let pathname = "/";
+  try { pathname = new URL(req.url || "/", "http://localhost").pathname; } catch { /* keep default */ }
+  // Vercel catch-all may rewrite req.url; fall back to the route param.
+  if (pathname.startsWith("/api/[") || pathname === "/") {
+    const r = req.query && req.query.route;
+    const segs = Array.isArray(r) ? r : (r ? [r] : []);
+    if (segs.length) pathname = "/api/" + segs.join("/");
+  }
+  return pathname.replace(/\/+$/, "") || "/";
+}
+
+async function dispatch(req, res) {
+  const path = pathnameOf(req);
+  req.query = req.query || {};
+
+  let m = /^\/api\/pairs\/(\d+)$/.exec(path);
+  if (m) { req.query.id = m[1]; return require("../lib/handlers/pairById")(req, res); }
+
+  m = /^\/api\/admin\/pairs\/(\d+)\/(approve|reject)$/.exec(path);
+  if (m) {
+    req.query.id = m[1];
+    return require(m[2] === "approve" ? "../lib/handlers/adminApprove" : "../lib/handlers/adminReject")(req, res);
+  }
+
+  const load = routes[path];
+  if (load) return load()(req, res);
+
+  sendJson(res, 404, { ok: false, error: "not found" });
+}
+
+module.exports = handler(["GET", "POST", "PATCH"], dispatch);

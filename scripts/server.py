@@ -1,4 +1,10 @@
-"""Static site server + local auth + contribution moderation.
+"""LOCAL DEVELOPMENT ONLY — static server + local auth + moderation.
+
+Production uses the Vercel serverless API in api/ + Supabase (docs/API.md,
+docs/DEPLOYMENT.md). This script persists to local JSON files, which do not
+work on Vercel/serverless; never deploy it as the production backend.
+
+Static site server + local auth + contribution moderation.
 
 Run from the project root:  python scripts/server.py [port]
 Serves the project root (so /site/ and /audio/ work) and:
@@ -148,6 +154,10 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "same-origin")
         self.send_header("Content-Length", str(len(body)))
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Cache-Control", "no-store")
         self.end_headers()
         self.wfile.write(body)
 
@@ -299,13 +309,26 @@ class Handler(SimpleHTTPRequestHandler):
         if not self._same_origin():
             self._json(403, {"ok": False, "error": "Cross-origin so‘rov rad etildi"})
             return
-        if path in ("/api/auth/login", "/api/auth/register"):
-            key = f"{self.client_address[0]}:{path}"
+        ip = self.client_address[0] if self.client_address else "?"
+        if path in ("/api/auth/login", "/api/auth/register", "/api/auth/password"):
+            key = f"{ip}:{path}"
             if self._rate_limited(key):
                 self._json(429, {"ok": False, "error": "Juda ko‘p urinish. Birozdan keyin qayta urinib ko‘ring."})
                 return
+        elif path.startswith("/api/auth/"):
+            if self._rate_limited(f"{ip}:auth-other:{path}", limit=30, window=60):
+                self._json(429, {"ok": False, "error": "Juda ko‘p so‘rov. Birozdan keyin urinib ko‘ring."})
+                return
+        elif path == "/api/pairs":
+            if self._rate_limited(f"{ip}:pairs", limit=30, window=60):
+                self._json(429, {"ok": False, "error": "Juda ko‘p so‘rov. Birozdan keyin urinib ko‘ring."})
+                return
+                return
         try:
             data = self._body()
+        except ValueError:
+            self._json(413, {"ok": False, "error": "So‘rov hajmi juda katta"})
+            return
         except Exception:
             self._json(400, {"ok": False, "error": "JSON o‘qib bo‘lmadi"})
             return

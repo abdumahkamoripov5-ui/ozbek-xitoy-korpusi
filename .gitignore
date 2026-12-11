@@ -9,3 +9,11 @@ Thumbs.db
 /data/sessions.json
 /data/pending.jsonl
 /data/rejected.jsonl
+.env
+.env.local
+.env.*.local
+!.env.example
+.vercel/
+node_modules/
+backups/
+*.log

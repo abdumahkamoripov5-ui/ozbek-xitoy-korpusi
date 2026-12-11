@@ -1,14 +1,27 @@
-"""Prepare a flat, deployable copy of the site in vercel-deploy/ for Vercel.
+"""Prepare a deployable copy of the site + production API for Vercel.
 
-- Regenerates site/data.json (build_site) and site/hsk_words.json (word list
-  used by the browser-side segmenter).
-- Writes site/config.js from SUPABASE_URL / SUPABASE_ANON_KEY env vars
-  (empty = demo mode: corpus search open, auth not connected).
-- Copies site files to vercel-deploy/. Audio (155 MB) is NOT copied:
-  on Vercel the player falls back to the public GitHub repo raw files.
-Then deploy with:
-  vercel deploy --prod --yes --project ozbek-xitoy-korpusi --create-if-missing
-(--create-if-missing is only needed the first time; omit it afterwards.)
+Modes:
+  (default)        Flat layout in vercel-deploy/: site files at the root,
+                   plus api/ (serverless functions), lib/, package.json and
+                   a generated vercel.json (security headers, cache rules).
+                   Deploy:
+                     cd vercel-deploy
+                     vercel deploy --prod --yes --project ozbek-xitoy-korpusi
+  --root-mode      Repo-root deployment (vercel.json at the root rewrites
+                   / -> /site/index.html): only regenerates site/data.json
+                   and site/config.js for the Vercel build.
+
+Supabase config comes from SUPABASE_URL / SUPABASE_ANON_KEY env vars and is
+written to site/config.js. The ANON key is public by design (RLS protects
+the data); the service_role key is NEVER written by this script.
+
+Use --strict for production builds: if the Supabase env vars are missing or
+invalid the script exits with code 2 instead of silently shipping a
+demo-mode site where login only works in one browser. Non-strict mode
+prints a loud warning (local/demo deploys only).
+
+Audio (155 MB) is not copied; the player falls back to the public GitHub
+raw files (see site/app.js).
 """
 import json
 import os
@@ -21,40 +34,111 @@ import build_site  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DEST = ROOT / "vercel-deploy"
-FILES = ("index.html", "style.css", "app.js", "data.json", "config.js", "hsk_words.json")
+SITE_FILES = ("index.html", "admin.html", "style.css", "app.js", "admin.js",
+              "data.json", "config.js", "hsk_words.json")
+API_DIRS = ("api", "lib")
 
-build_site.write_data()
+SECURITY_HEADERS = [
+    {"key": "X-Content-Type-Options", "value": "nosniff"},
+    {"key": "X-Frame-Options", "value": "DENY"},
+    {"key": "Referrer-Policy", "value": "no-referrer"},
+    {"key": "Permissions-Policy", "value": "geolocation=(), microphone=(), camera=()"},
+    {"key": "Content-Security-Policy", "value": (
+        "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; "
+        "style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+        "media-src 'self' https://raw.githubusercontent.com blob:; "
+        "connect-src 'self' https://*.supabase.co wss://*.supabase.co; "
+        "font-src 'self' data:")},
+]
 
-# HSK word list for browser-side segmentation (whole-word search)
-words, seen = [], set()
-for line in (ROOT / "data" / "hsk30-words-1-3.jsonl").read_text(encoding="utf-8").splitlines():
-    w = json.loads(line)["word"]
-    if w not in seen:
-        seen.add(w)
-        words.append(w)
-(ROOT / "site" / "hsk_words.json").write_text(
-    json.dumps(words, ensure_ascii=False), encoding="utf-8")
 
-# Supabase config (public anon key; RLS protects the data)
-url = os.environ.get("SUPABASE_URL", "").strip()
-key = os.environ.get("SUPABASE_ANON_KEY", "").strip()
-(ROOT / "site" / "config.js").write_text(
-    f"window.SUPABASE_URL = {json.dumps(url)};\n"
-    f"window.SUPABASE_ANON_KEY = {json.dumps(key)};\n",
-    encoding="utf-8")
+def supabase_env(strict):
+    url = os.environ.get("SUPABASE_URL", "").strip().rstrip("/")
+    key = os.environ.get("SUPABASE_ANON_KEY", "").strip()
+    ok = url.startswith("https://") and len(key) >= 20
+    if not ok:
+        msg = ("SUPABASE_URL / SUPABASE_ANON_KEY yo‘q yoki noto‘g‘ri — "
+               "production build demo rejimda chiqib ketmasligi uchun to‘xtatildi. "
+               ".env.example va docs/DEPLOYMENT.md ga qarang.")
+        if strict:
+            print(f"ERROR: {msg}", file=sys.stderr)
+            raise SystemExit(2)
+        print(f"WARNING: {msg} (lokal demo uchun davom etilmoqda)", file=sys.stderr)
+        return "", ""
+    return url, key
 
-DEST.mkdir(exist_ok=True)
-for name in FILES:
-    shutil.copy2(ROOT / "site" / name, DEST / name)
 
-(DEST / "vercel.json").write_text(json.dumps({
-    "headers": [{
-        "source": "/data.json",
-        "headers": [{"key": "Cache-Control",
-                     "value": "public, max-age=300, stale-while-revalidate=60"}],
-    }],
-}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+def write_config(url, key):
+    (ROOT / "site" / "config.js").write_text(
+        f"window.SUPABASE_URL = {json.dumps(url)};\n"
+        f"window.SUPABASE_ANON_KEY = {json.dumps(key)};\n",
+        encoding="utf-8")
 
-total = sum((DEST / n).stat().st_size for n in FILES)
-mode = "SUPABASE ulangan" if (url and key) else "demo rejim (Supabase env yo'q)"
-print(f"vercel-deploy/ ready: {total / 1024 / 1024:.1f} MB, mode={mode} (audio excluded)")
+
+def write_hsk_words():
+    words, seen = {}, set()
+    for line in (ROOT / "data" / "hsk30-words-1-3.jsonl").read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        r = json.loads(line)
+        if r["word"] not in seen:
+            seen.add(r["word"])
+            words[r["word"]] = r["hsk_level"]
+    (ROOT / "site" / "hsk_words.json").write_text(
+        json.dumps(list(words), ensure_ascii=False), encoding="utf-8")
+    # Server-side copy used by lib/segment.js (word -> level map).
+    (ROOT / "lib" / "hsk_words.json").write_text(
+        json.dumps(words, ensure_ascii=False), encoding="utf-8")
+
+
+def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    strict = "--strict" in argv
+    root_mode = "--root-mode" in argv
+
+    url, key = supabase_env(strict)  # checked FIRST: strict failures write nothing
+
+    build_site.write_data()
+    write_hsk_words()
+    write_config(url, key)
+
+    if root_mode:
+        print("root-mode: site/config.js + site/data.json tayyor "
+              f"({'Supabase ulangan' if url else 'DEMO rejim'})")
+        return 0
+
+    if DEST.exists():
+        shutil.rmtree(DEST)
+    DEST.mkdir()
+    missing = []
+    for name in SITE_FILES:
+        src = ROOT / "site" / name
+        if src.exists():
+            shutil.copy2(src, DEST / name)
+        else:
+            missing.append(name)
+    for d in API_DIRS:
+        shutil.copytree(ROOT / d, DEST / d, ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copy2(ROOT / "package.json", DEST / "package.json")
+    (DEST / "vercel.json").write_text(json.dumps({
+        "headers": [
+            {"source": "/(.*)", "headers": SECURITY_HEADERS},
+            {"source": "/data.json", "headers": [
+                {"key": "Cache-Control",
+                 "value": "public, max-age=300, stale-while-revalidate=60"}]},
+        ],
+        "functions": {"api/**/*.js": {"maxDuration": 10}},
+    }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    total = sum(p.stat().st_size for p in DEST.rglob("*") if p.is_file())
+    mode = "SUPABASE ulangan" if url else "DEMO REJIM (Supabase env yo‘q!)"
+    if missing:
+        print(f"WARNING: topilmagan site fayllari (deploydan oldin tekshiring): {missing}",
+              file=sys.stderr)
+    print(f"vercel-deploy/ ready: {total / 1024 / 1024:.1f} MB, mode={mode}, "
+          f"api functions included (audio excluded)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>汉语 ↔ O‘zbekcha multikorpus</title>
+<meta name="description" content="O‘zbekcha va xitoycha parallel gaplar korpusi: xitoycha, o‘zbekcha va pinyin bo‘yicha qidiring.">
+<title>O‘zbekcha ↔ Xitoycha parallel korpus</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
+<header class="site-header">
   <div class="watermark" aria-hidden="true">语料库</div>
   <div class="authbar" id="authGuest">
     <button type="button" data-goto="login">Kirish</button>
@@ -17,9 +18,10 @@
     <span class="auth-name" id="authUserName"></span>
     <button type="button" id="logoutBtn">Chiqish</button>
   </div>
-  <h1>汉语 ↔ O‘zbekcha multikorpus</h1>
-  <p id="stats">Yuklanmoqda…</p>
-  <nav class="tabs" id="appTabs">
+  <h1>O‘zbekcha ↔ Xitoycha parallel korpus</h1>
+  <p id="stats" role="status" aria-live="polite">Korpus yuklanmoqda…</p>
+  <nav class="tabs" id="appTabs" aria-label="Asosiy bo‘limlar">
+    <button data-view="home">Bosh sahifa</button>
     <button data-view="search" class="active">Qidiruv</button>
     <button data-view="stats">Statistika</button>
     <button data-view="add">Gap qo‘shish</button>
@@ -31,7 +33,7 @@
 </header>
 
 <!-- TANISHTIRUV (mehmon) -->
-<section id="view-intro" class="view" hidden>
+<section id="view-home" class="view" hidden>
   <div class="hero">
     <h2>Xitoycha va o‘zbekcha gaplar bir joyda</h2>
     <p>Bu korpus xitoycha gaplarni o‘zbekcha tarjimasi bilan juftlab saqlaydi. So‘z yozasiz, u qanday gaplarda ishlatilishini va qanday tarjima qilinganini ko‘rasiz.</p>
@@ -59,8 +61,8 @@
     <h2>Kimlar uchun?</h2>
     <p>Xitoy tilini o‘rganuvchilar, tarjimonlar, o‘qituvchilar va tadqiqotchilar uchun.</p>
     <div class="cta">
-      <p><strong>Funksiyalardan foydalanish uchun tizimga kiring.</strong></p>
-      <p>Ro‘yxatdan o‘tish bepul va bir daqiqa oladi.</p>
+      <p><strong>Qidiruv va statistikadan ochiq foydalaning.</strong></p>
+      <p>Hissa yuborish, holatini kuzatish va profilni boshqarish uchun tizimga kiring.</p>
       <div class="hero-actions">
         <button type="button" class="primary" data-goto="register">Ro‘yxatdan o‘tish</button>
         <button type="button" data-goto="login">Kirish</button>
@@ -81,7 +83,7 @@
       <input type="password" id="liPass" required autocomplete="current-password" placeholder="Parolingiz">
     </label>
     <button type="submit">Kirish</button>
-    <p class="form-msg" id="liMsg"></p>
+    <p class="form-msg" id="liMsg" role="status" aria-live="polite"></p>
     <p class="hint">Hisobingiz yo‘qmi? <button type="button" class="linklike" data-goto="register">Ro‘yxatdan o‘tish</button>
       · <button type="button" class="linklike" id="forgotBtn">Parolni unutdim</button></p>
   </form>
@@ -110,7 +112,7 @@
       <input type="password" id="rgPass2" required minlength="8" autocomplete="new-password">
     </label>
     <button type="submit">Ro‘yxatdan o‘tish</button>
-    <p class="form-msg" id="rgMsg"></p>
+    <p class="form-msg" id="rgMsg" role="status" aria-live="polite"></p>
     <p class="hint">Hisobingiz bormi? <button type="button" class="linklike" data-goto="login">Kirish</button></p>
   </form>
 </section>
@@ -126,20 +128,20 @@
       <input type="password" id="rsPass2" required minlength="8" autocomplete="new-password">
     </label>
     <button type="submit">Parolni saqlash</button>
-    <p class="form-msg" id="rsMsg"></p>
+    <p class="form-msg" id="rsMsg" role="status" aria-live="polite"></p>
   </form>
 </section>
 
 <!-- QIDIRUV -->
 <section id="view-search" class="view" hidden>
   <div class="hero">
-    <h2>Xitoycha va o‘zbekcha gaplar bir joyda</h2>
-    <p>So‘z yozasiz — u qanday gaplarda ishlatilishini va qanday tarjima qilinganini ko‘rasiz. Har bir yozuv: bitta xitoycha gap + uning o‘zbekcha tarjimasi + pinyin + ovoz.</p>
+    <h2>Parallel gaplar ichidan qidiring</h2>
+    <p>Xitoycha, o‘zbekcha yoki pinyin bilan izlang. Natijalarni yo‘nalish, HSK darajasi va soha bo‘yicha toraytiring.</p>
     <div class="hero-detail">
       <p><strong>Korpus haqida:</strong> har bir yozuv — xitoycha (X) gap va uning o‘zbekcha (Y) tarjimasi juftligi. So‘zning gapdagi qo‘llanishi va tarjimasi qidiruvda birga ko‘rinadi.</p>
       <ul class="hero-facts">
-        <li>10 000 gap juftligi · HSK 3.0 (2021) 1–3 daraja · 2 194 so‘z</li>
-        <li>Pinyin va ovoz har bir gapda</li>
+        <li><strong id="homePairCount">—</strong> tasdiqlangan gap juftligi</li>
+        <li>Pinyin va mavjud yozuvlarda ovoz</li>
         <li>Qidiruv: iyeroglif / pinyin / o‘zbekcha, HSK va soha filtri</li>
         <li>Yangi hissalar admin tasdig‘idan keyin korpusga qo‘shiladi</li>
         <li>O‘rganuvchilar, tarjimonlar, o‘qituvchilar va tadqiqotchilar uchun</li>
@@ -153,7 +155,7 @@
   <div class="controls">
     <label class="searchbox">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="21" y2="21"/></svg>
-      <input id="q" type="search" placeholder="So‘z yozing: xitoycha, o‘zbekcha yoki pinyin…">
+      <input id="q" type="search" aria-label="Korpusdan so‘z yoki ibora qidirish" placeholder="So‘z yoki ibora: xitoycha, o‘zbekcha yoki pinyin…">
     </label>
     <select id="direction" aria-label="Tarjima yo‘nalishi" title="Tarjima yo‘nalishi">
       <option value="zh-uz">Xitoycha → O‘zbekcha</option>
@@ -170,7 +172,7 @@
     <select id="genre" aria-label="Soha"><option value="">Barcha sohalar</option></select>
     <label><input type="checkbox" id="showPinyin" checked> Pinyin</label>
   </div>
-  <main id="list"></main>
+  <main id="list" aria-label="Qidiruv natijalari" aria-live="polite"></main>
   <nav class="pager">
     <button id="prev">← Oldingi</button>
     <span id="pageInfo"></span>
@@ -180,12 +182,14 @@
 
 <!-- STATISTIKA -->
 <section id="view-stats" class="view" hidden>
+  <h2 class="section-title">Korpus statistikasi</h2>
+  <p id="statsMsg" class="form-msg" role="status" aria-live="polite"></p>
   <div id="statCards" class="stat-cards"></div>
   <div class="stat-grid">
     <div class="stat-block"><h2>Darajalar bo‘yicha</h2><div id="byLevel"></div></div>
     <div class="stat-block"><h2>Sohalar (janr) bo‘yicha</h2><div id="byGenre"></div></div>
-    <div class="stat-block"><h2>Eng ko‘p uchraydigan o‘zbekcha so‘zlar</h2><div id="topUz"></div></div>
-    <div class="stat-block"><h2>Eng ko‘p uchraydigan xitoycha belgilar</h2><div id="topZh"></div></div>
+    <div class="stat-block" id="topUzBlock"><h2>Eng ko‘p uchraydigan o‘zbekcha so‘zlar</h2><div id="topUz"></div></div>
+    <div class="stat-block" id="topZhBlock"><h2>Eng ko‘p uchraydigan xitoycha belgilar</h2><div id="topZh"></div></div>
   </div>
 </section>
 
@@ -222,7 +226,7 @@
       <span>Bu matnni yuborishga haqqim bor va uni <strong>CC BY 4.0</strong> litsenziyasi bilan korpusda ulashishga roziman.</span>
     </label>
     <button type="submit" id="fSubmit">Tekshiruvga yuborish</button>
-    <p id="fMsg" class="form-msg"></p>
+    <p id="fMsg" class="form-msg" role="status" aria-live="polite"></p>
     <p class="hint">Yuborgan juftligingiz admin tekshiruviga o‘tadi (pending). Admin tasdiqlagach korpusga qo‘shiladi.</p>
   </form>
 </section>
@@ -231,8 +235,13 @@
 <section id="view-mine" class="view" hidden>
   <div class="mine-wrap">
     <h2>Mening hissalarim</h2>
-    <p id="mineMsg" class="form-msg"></p>
+    <p id="mineMsg" class="form-msg" role="status" aria-live="polite"></p>
     <div id="mineList" class="admin-list"></div>
+    <nav class="pager" aria-label="Hissalar sahifalari">
+      <button id="minePrev" type="button">← Oldingi</button>
+      <span id="minePageInfo"></span>
+      <button id="mineNext" type="button">Keyingi →</button>
+    </nav>
   </div>
 </section>
 
@@ -240,8 +249,53 @@
 <section id="view-admin" class="view" hidden>
   <div class="mine-wrap">
     <h2>Tekshiruv navbati (admin)</h2>
-    <p id="spAdminMsg" class="form-msg"></p>
-    <div id="spAdminList" class="admin-list"></div>
+    <p id="spAdminMsg" class="form-msg" role="status" aria-live="polite"></p>
+    <nav class="admin-subnav" aria-label="Admin bo‘limlari">
+      <button type="button" class="active" data-admin-view="queue">Tekshiruv navbati</button>
+      <button type="button" data-admin-view="pairs">Barcha juftliklar</button>
+      <button type="button" data-admin-view="users">Foydalanuvchilar</button>
+      <button type="button" data-admin-view="stats">Admin statistikasi</button>
+    </nav>
+    <section class="admin-panel" data-admin-panel="queue">
+      <div id="spAdminList" class="admin-list"></div>
+      <nav class="pager" aria-label="Tekshiruv navbati sahifalari">
+        <button id="adminPrev" type="button">← Oldingi</button>
+        <span id="adminPageInfo"></span>
+        <button id="adminNext" type="button">Keyingi →</button>
+      </nav>
+    </section>
+    <section class="admin-panel" data-admin-panel="pairs" hidden>
+      <div class="admin-filters">
+        <label>Holat
+          <select id="adminStatus">
+            <option value="">Barcha holatlar</option>
+            <option value="pending">Kutilmoqda</option>
+            <option value="approved">Tasdiqlangan</option>
+            <option value="rejected">Rad etilgan</option>
+          </select>
+        </label>
+        <label>Qidiruv
+          <input id="adminQuery" type="search" placeholder="Xitoycha, o‘zbekcha yoki pinyin">
+        </label>
+      </div>
+      <div id="adminPairsList" class="admin-list"></div>
+      <nav class="pager" aria-label="Juftliklar sahifalari">
+        <button id="pairsPrev" type="button">← Oldingi</button>
+        <span id="pairsPageInfo"></span>
+        <button id="pairsNext" type="button">Keyingi →</button>
+      </nav>
+    </section>
+    <section class="admin-panel" data-admin-panel="users" hidden>
+      <div id="adminUsersList" class="admin-list"></div>
+      <nav class="pager" aria-label="Foydalanuvchilar sahifalari">
+        <button id="usersPrev" type="button">← Oldingi</button>
+        <span id="usersPageInfo"></span>
+        <button id="usersNext" type="button">Keyingi →</button>
+      </nav>
+    </section>
+    <section class="admin-panel" data-admin-panel="stats" hidden>
+      <div id="adminStatsCards" class="stat-cards"></div>
+    </section>
   </div>
 </section>
 
@@ -269,7 +323,7 @@
       <input type="password" id="pfPass2" minlength="8" autocomplete="new-password">
     </label>
     <button type="button" id="pfChangePass">Parolni o‘zgartirish</button>
-    <p class="form-msg" id="pfMsg"></p>
+    <p class="form-msg" id="pfMsg" role="status" aria-live="polite"></p>
     <button type="button" id="pfLogout" class="logout-btn">Chiqish</button>
   </form>
 </section>
@@ -297,10 +351,11 @@
 
     <h2>Yuklab olish</h2>
     <p>
-      <a class="dl" href="data.json" download>JSON</a>
+      <button class="dl" id="dlJson" type="button">JSON</button>
       <button class="dl" id="dlTsv" type="button">TSV</button>
       <button class="dl" id="dlTmx" type="button">TMX</button>
     </p>
+    <p id="downloadMsg" class="form-msg" role="status" aria-live="polite"></p>
     <p class="hint">«Butun so‘z» rejimi xitoycha gapning segmentlangan shakli (<code>zh_seg</code>) bo‘yicha ishlaydi: «学生» qidirilsa, «大学生» ichidagi qism topilmaydi. Pinyin tonli ham, tonsiz ham yozilsa topiladi.</p>
   </div>
 </section>
@@ -326,7 +381,7 @@
 <section id="view-terms" class="view" hidden>
   <div class="about">
     <h2>Foydalanish tartibi</h2>
-    <p>1. Korpus xitoycha–o‘zbekcha parallel gaplardan iborat ochiq (MVP) ta’lim resursidir. Qidiruv va statistika ro‘yxatdan o‘tgan foydalanuvchilar uchun.</p>
+    <p>1. Korpus xitoycha–o‘zbekcha parallel gaplardan iborat ochiq ta’lim resursidir. Qidiruv va umumiy statistika hammaga ochiq; hissa va profil amallari hisob talab qiladi.</p>
     <p>2. Yuborilgan har bir gap juftligi admin tekshiruvidan o‘tadi. Tasdiqlanmagan yozuv korpusda ko‘rinmaydi; rad etilgan yozuv sababi bilan “Mening hissalarim”da ko‘rinadi.</p>
     <p>3. Hissa yuborish orqali siz matnga huquqingiz borligini va uni <strong>CC BY 4.0</strong> bilan ulashishga roziligingizni bildirasiz.</p>
     <p>4. Shaxsiy ma’lumotlar (ism, email, faoliyat turi) faqat hisob uchun saqlanadi; parol ochiq holda saqlanmaydi (hash). Ma’lumotlar uchinchi shaxslarga berilmaydi.</p>
@@ -347,7 +402,7 @@
 <footer class="site-footer">
   <div class="footer-grid">
     <div>
-      <div class="footer-brand">汉语 ↔ O‘zbekcha multikorpus</div>
+      <div class="footer-brand">O‘zbekcha ↔ Xitoycha parallel korpus</div>
       <p>Xitoycha va o‘zbekcha parallel gaplar korpusi. Hozircha MVP (sinov) versiyasi.</p>
     </div>
     <nav aria-label="Menyu">
@@ -370,7 +425,7 @@
       <p><a href="mailto:abdumahkamoripov5@gmail.com">abdumahkamoripov5@gmail.com</a></p>
     </div>
   </div>
-  <p class="copyright">© 2026 汉语 ↔ O‘zbekcha multikorpus</p>
+  <p class="copyright">© 2026 O‘zbekcha ↔ Xitoycha parallel korpus</p>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>

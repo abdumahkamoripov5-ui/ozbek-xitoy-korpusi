@@ -1,0 +1,12 @@
+{
+  "name": "ozbek-xitoy-korpusi",
+  "version": "1.0.0",
+  "private": true,
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node --test tests/api.test.js"
+  },
+  "dependencies": {
+    "pinyin-pro": "^3.26.0"
+  }
+}
