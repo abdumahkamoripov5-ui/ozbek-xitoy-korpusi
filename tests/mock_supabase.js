@@ -33,14 +33,14 @@ function seed() {
       ...p,
     });
   };
-  add({ zh: "我是学生。", uz: "Men talabaman.", pinyin: "wǒ shì xuésheng.", hsk: 1, domain: "talim" });
-  add({ zh: "她是老师。", uz: "U o‘qituvchi.", pinyin: "tā shì lǎoshī.", hsk: 1, domain: "talim" });
+  add({ zh: "我是学生。", zh_seg: "我 是 学生", uz: "Men talabaman.", pinyin: "wǒ shì xuésheng.", hsk: 1, domain: "talim" });
+  add({ zh: "她是老师。", zh_seg: "她 是 老师", uz: "U o‘qituvchi.", pinyin: "tā shì lǎoshī.", hsk: 1, domain: "talim" });
   // pinyin is syllable-spaced exactly like production rows ("xué xí"), not word-joined
-  add({ zh: "我喜欢学习汉语。", uz: "Menga xitoy tilini o‘rganish yoqadi.", pinyin: "wǒ xǐ huan xué xí hàn yǔ.", hsk: 2, domain: "talim", audio_url: "audio/uzhz-000003.mp3" });
-  add({ zh: "今天天气很好。", uz: "Bugun havo juda yaxshi.", pinyin: "jīntiān tiānqì hěn hǎo.", hsk: 2, domain: "tabiat_obhavo" });
-  add({ zh: "他每天去学校。", uz: "U har kuni maktabga boradi.", pinyin: "tā měitiān qù xuéxiào.", hsk: 3, domain: "talim" });
-  add({ zh: "我的朋友来了。", uz: "Do‘stim keldi.", pinyin: "wǒ de péngyou lái le.", hsk: 2, domain: "oila_shaxsiy", status: "pending", submitted_by: "user-1" });
-  add({ zh: "这本书很有意思。", uz: "Bu kitob juda qiziqarli.", pinyin: "zhè běn shū hěn yǒu yìsi.", hsk: 3, domain: "talim", status: "pending", submitted_by: "user-1" });
+  add({ zh: "我喜欢学习汉语。", zh_seg: "我 喜欢 学习 汉语", uz: "Menga xitoy tilini o‘rganish yoqadi.", pinyin: "wǒ xǐ huan xué xí hàn yǔ.", hsk: 2, domain: "talim", audio_url: "audio/uzhz-000003.mp3" });
+  add({ zh: "今天天气很好。", zh_seg: "今天 天气 很 好", uz: "Bugun havo juda yaxshi.", pinyin: "jīntiān tiānqì hěn hǎo.", hsk: 2, domain: "tabiat_obhavo" });
+  add({ zh: "他每天去学校。", zh_seg: "他 每天 去 学校", uz: "U har kuni maktabga boradi.", pinyin: "tā měitiān qù xuéxiào.", hsk: 3, domain: "talim" });
+  add({ zh: "我的朋友来了。", zh_seg: "我 的 朋友 来 了", uz: "Do‘stim keldi.", pinyin: "wǒ de péngyou lái le.", hsk: 2, domain: "oila_shaxsiy", status: "pending", submitted_by: "user-1" });
+  add({ zh: "这本书很有意思。", zh_seg: "这 本 书 很 有 意思", uz: "Bu kitob juda qiziqarli.", pinyin: "zhè běn shū hěn yǒu yìsi.", hsk: 3, domain: "talim", status: "pending", submitted_by: "user-1" });
   for (const p of pairs) {
     p.zh_norm = normalizeZh(p.zh);
     p.uz_norm = normalizeUz(p.uz);

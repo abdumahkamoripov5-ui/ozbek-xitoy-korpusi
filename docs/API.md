@@ -111,6 +111,18 @@ submitted_by, reviewed_by, reviewed_at, reject_reason?, created_at, updated_at`
 (plus `zh_norm/uz_norm/pinyin_norm` when present in the select — treat them
 as internal; clients must not depend on them.)
 
+### `GET /soz/:word` — crawlable word page (HTML, no auth)
+Server-rendered page per word (rewrite to `/api/word?word=:word`): HSK level,
+pinyin, up to 20 approved example sentences (zh + pinyin + uz + audio), canonical
+URL and JSON-LD `DefinedTerm` for search engines. Unknown words → `404` +
+`noindex`. The SPA search also accepts shareable links: `/?q=<word>&whole=1`.
+
+### `GET /sitemap.xml` — search-engine sitemap (XML, no auth)
+Home page + one `/soz/<word>` URL per HSK 1–3 word (2 194 URLs), generated from
+`lib/hsk_words.json`. Cached `public, max-age=86400`. Referenced from
+`robots.txt` (`Sitemap:` line). Submit it once in Google Search Console and
+Yandex Webmaster after adding the site property there.
+
 ## Rate limits (per instance, best-effort)
 
 auth-sensitive 10/min/IP, pairs write 30/min/IP, profile write 30/min/IP,

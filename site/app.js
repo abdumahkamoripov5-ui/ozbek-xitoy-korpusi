@@ -54,6 +54,10 @@ function grabEls() {
   els.prev = $("prev"); els.next = $("next");
 }
 grabEls();
+/* Shareable search links: /?q=<so'z>&whole=1 opens search pre-filled
+ * (used by the crawlable /soz/<word> pages' "batafsil qidirish" links). */
+const initialParams = new URLSearchParams(window.location.search);
+const initialQ = (initialParams.get("q") || "").slice(0, 200);
 
 async function sha256(s) {
   const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
@@ -378,6 +382,7 @@ function showView(name) {
   if (name === "mine") renderMine();
   if (name === "admin") renderAdmin();
   if (name === "profile") fillProfile();
+  if (name === "learn") renderLearn();
   window.scrollTo({ top: 0 });
 }
 function setSessionUI(initial = false) {
@@ -1609,6 +1614,327 @@ $("exampleCard")?.addEventListener("click", () => {
   document.querySelector(".controls")?.scrollIntoView({ behavior: "smooth" });
 });
 
+/* ---------------- learn: HSK o'rganish (SRS + diktant + test) ----------------
+ * Vocabulary decks are built from corpus rows (target_word, else zh_seg
+ * tokens). Repetition uses a simplified SM-2 stored per-word in localStorage
+ * (works for guests and logged-in users alike on this device; server sync is
+ * a future step). Production decks are fetched once per level from the
+ * public /api/pairs endpoint and cached in localStorage. */
+const SRS_KEY = "corpus_srs_v1", DECK_CACHE_KEY = "corpus_deck_v2", LEARN_DAYS_KEY = "corpus_learn_days";
+let learnLevel = 1, learnMode = "flash";
+let learnDeck = null, learnQueue = [], learnQueueLevel = 0, learnIdx = 0, learnSessionDone = 0;
+let learnFlipped = false, learnTest = null, learnDict = null, learnBuilding = false;
+const learnDeckCache = {};
+
+function srsLoad() { try { return JSON.parse(localStorage.getItem(SRS_KEY) || "{}"); } catch { return {}; } }
+function srsSave(s) { try { localStorage.setItem(SRS_KEY, JSON.stringify(s)); } catch { /* storage full/blocked */ } }
+function learnDaysTouch() {
+  try {
+    const d = new Date().toISOString().slice(0, 10);
+    const arr = JSON.parse(localStorage.getItem(LEARN_DAYS_KEY) || "[]");
+    if (!arr.includes(d)) {
+      arr.push(d); arr.sort();
+      localStorage.setItem(LEARN_DAYS_KEY, JSON.stringify(arr.slice(-365)));
+    }
+  } catch { /* ignore */ }
+}
+function learnStreak() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(LEARN_DAYS_KEY) || "[]");
+    const fmt = x => x.toISOString().slice(0, 10);
+    const d = new Date();
+    if (!arr.includes(fmt(d))) { d.setDate(d.getDate() - 1); if (!arr.includes(fmt(d))) return 0; }
+    let streak = 0;
+    while (arr.includes(fmt(d))) { streak++; d.setDate(d.getDate() - 1); }
+    return streak;
+  } catch { return 0; }
+}
+/* Simplified SM-2. grade: 1 = again, 3 = hard, 4 = good, 5 = easy. */
+function srsGrade(word, grade) {
+  const s = srsLoad();
+  const rec = s[word] && typeof s[word] === "object" ? s[word] : { ease: 2.5, interval: 0, reps: 0, due: Date.now() };
+  if (grade < 3) {
+    rec.reps = 0;
+    rec.interval = 0;
+    rec.ease = Math.max(1.3, rec.ease - 0.2);
+    rec.due = Date.now() + 10 * 60 * 1000;
+  } else {
+    rec.reps += 1;
+    rec.interval = rec.reps === 1 ? 1 : rec.reps === 2 ? 6 : Math.max(1, Math.round(rec.interval * rec.ease));
+    if (grade === 3) rec.interval = Math.max(1, Math.round(rec.interval * 0.6));
+    rec.ease = Math.min(2.8, Math.max(1.3, rec.ease + (0.1 - (5 - grade) * (0.08 + (5 - grade) * 0.02))));
+    rec.due = Date.now() + rec.interval * 86400000;
+  }
+  rec.last = Date.now();
+  s[word] = rec;
+  srsSave(s);
+  learnDaysTouch();
+  return rec;
+}
+async function buildLearnDeck(level) {
+  if (learnDeckCache[level]) { learnDeck = learnDeckCache[level]; return learnDeck; }
+  try {
+    const cached = JSON.parse(localStorage.getItem(DECK_CACHE_KEY) || "{}");
+    if (cached[level]?.words?.length) {
+      learnDeck = { level, words: cached[level].words };
+      learnDeckCache[level] = learnDeck;
+      return learnDeck;
+    }
+  } catch { /* build below */ }
+  let rows = [];
+  if (!productionApi && DATA.length) {
+    rows = DATA.filter(r => r.hsk === level);
+  } else {
+    let pageN = 1, totalPages = 1;
+    const body = $("learnBody");
+    while (pageN <= totalPages) {
+      const res = await apiRequest(`/api/pairs?hsk=${level}&page=${pageN}&limit=100`, { auth: false });
+      rows.push(...(res.data || []));
+      totalPages = Math.max(1, Number(res.pagination?.total_pages) || 1);
+      if (body && pageN % 10 === 0) body.innerHTML = `<div class="empty">HSK ${level} so‘zlari yuklanmoqda… ${rows.length} gap</div>`;
+      pageN++;
+    }
+  }
+  const map = new Map();
+  for (const r of rows) {
+    const toks = r.target_word
+      ? [r.target_word]
+      : [...new Set((r.zh_seg || "").split(/\s+/).filter(t => t.length >= 2 || wordSet.has(t)))];
+    for (const rawW of toks) {
+      const w = rawW.replace(/^[^\p{L}\p{N}]+/u, "").replace(/[^\p{L}\p{N}]+$/u, "");
+      if (!w) continue;
+      if (!map.has(w)) map.set(w, []);
+      const arr = map.get(w);
+      if (arr.length < 3) arr.push({
+        id: r.id, zh: r.zh || "", zh_seg: r.zh_seg || "", pinyin: r.pinyin || "",
+        uz: r.uz || "", audio: rowAudioPath(r), domain: r.domain || "", source: r.source || "",
+      });
+    }
+  }
+  const words = [...map.entries()].map(([word, examples]) => ({ word, examples }))
+    .sort((a, b) => a.word.localeCompare(b.word, "zh"));
+  learnDeck = { level, words };
+  learnDeckCache[level] = learnDeck;
+  try {
+    const all = JSON.parse(localStorage.getItem(DECK_CACHE_KEY) || "{}");
+    all[level] = { words };
+    localStorage.setItem(DECK_CACHE_KEY, JSON.stringify(all));
+  } catch { /* cache is best-effort */ }
+  return learnDeck;
+}
+function buildLearnQueue() {
+  const srs = srsLoad();
+  const now = Date.now();
+  const words = learnDeck.words.map(w => w.word);
+  const due = words.filter(w => srs[w] && srs[w].due <= now).sort((a, b) => srs[a].due - srs[b].due);
+  const fresh = words.filter(w => !srs[w]);
+  learnQueue = [
+    ...due.map(word => ({ word, kind: "Takrorlash" })),
+    ...fresh.slice(0, 20).map(word => ({ word, kind: "Yangi" })),
+  ];
+  learnQueueLevel = learnLevel;
+  learnIdx = 0; learnSessionDone = 0; learnFlipped = false; learnTest = null; learnDict = null;
+}
+function renderLearnStats() {
+  const el = $("learnStats");
+  if (!el || !learnDeck) return;
+  const srs = srsLoad();
+  const now = Date.now();
+  let due = 0, learned = 0, fresh = 0;
+  for (const { word } of learnDeck.words) {
+    const r = srs[word];
+    if (!r) fresh++;
+    else { learned++; if (r.due <= now) due++; }
+  }
+  el.textContent = `HSK ${learnLevel}: jami ${learnDeck.words.length} so‘z · takrorlash kerak: ${due} · yangi: ${fresh} (kuniga 20) · o‘rganilgan: ${learned} · seriya: ${learnStreak()} kun`;
+}
+function currentLearnEntry() {
+  const q = learnQueue[learnIdx];
+  if (!q || !learnDeck) return null;
+  return learnDeck.words.find(w => w.word === q.word) || null;
+}
+function learnProgressHtml() {
+  const pct = learnQueue.length ? Math.round(learnIdx / learnQueue.length * 100) : 100;
+  return `<div class="learn-progress" aria-hidden="true"><i style="width:${pct}%"></i></div>
+    <p class="hint" style="margin:0 0 8px">${Math.min(learnIdx + 1, learnQueue.length)} / ${learnQueue.length} · ${learnSessionDone} bajarildi</p>`;
+}
+function learnFinishHtml() {
+  return `<div class="learn-card"><h3 style="margin:0 0 6px">Mashq yakunlandi</h3>
+    <p class="hint">Bugungi sessiyada ${learnSessionDone} ta so‘z ishladingiz. Keyingi takrorlash vaqti har bir so‘z uchun alohida belgilandi.</p>
+    <div class="learn-actions">
+      <button type="button" class="btn-primary" data-learn-action="restart">Yangi mashq</button>
+      <button type="button" class="btn-ghost" data-learn-action="goto-search">Korpusdan qidirish</button>
+    </div></div>`;
+}
+function learnExampleHtml(ex) {
+  return `<p class="learn-sentence zh-text">${esc(ex.zh)}</p>
+    ${ex.pinyin ? `<p class="pinyin" style="font-size:16px">${esc(ex.pinyin)}</p>` : ""}
+    <p style="font-size:17px;margin:8px 0 0">${esc(ex.uz)}</p>
+    <div class="learn-actions" style="margin-top:12px">
+      <button class="play" type="button" style="margin-left:0" aria-label="Gapni tinglash" data-audio="${escAttr(ex.audio || "")}" data-zh="${escAttr(ex.zh)}">▶ Tinglash</button>
+      <button class="btn-ghost small" type="button" data-learn-action="slow">Sekin tinglash (0.75×)</button>
+    </div>`;
+}
+function renderLearnCard() {
+  const body = $("learnBody");
+  if (!body || !learnDeck) return;
+  if (learnQueueLevel !== learnLevel) buildLearnQueue();
+  if (learnIdx >= learnQueue.length) { body.innerHTML = learnFinishHtml(); return; }
+  const q = learnQueue[learnIdx];
+  const entry = currentLearnEntry();
+  if (!entry) { learnIdx++; renderLearnCard(); return; }
+  const ex = entry.examples[0] || { zh: "", uz: "", pinyin: "", audio: "" };
+  let inner = learnProgressHtml() + `<div class="learn-card">`;
+  if (learnMode === "flash") {
+    inner += `<span class="tag">HSK ${learnLevel}</span> <span class="tag">${esc(q.kind)}</span>
+      <p class="learn-word zh-text">${esc(q.word)}</p>`;
+    if (!learnFlipped) {
+      inner += `<div class="learn-actions"><button type="button" class="btn-primary" data-learn-action="flip">Tarjima va misolni ko‘rish</button></div>`;
+    } else {
+      inner += `<div class="learn-back">${entry.examples.slice(0, 2).map(learnExampleHtml).join("")}</div>
+        <p class="hint" style="margin-top:14px">Qanchalik yaxshi eslayapsiz?</p>
+        <div class="learn-actions">
+          <button type="button" class="grade-btn grade-again" data-learn-action="grade" data-grade="1">Yana</button>
+          <button type="button" class="grade-btn grade-hard" data-learn-action="grade" data-grade="3">Qiyin</button>
+          <button type="button" class="grade-btn grade-good" data-learn-action="grade" data-grade="4">Yaxshi</button>
+          <button type="button" class="grade-btn grade-easy" data-learn-action="grade" data-grade="5">Oson</button>
+        </div>`;
+    }
+  } else if (learnMode === "dictation") {
+    const done = learnDict && learnDict.idx === learnIdx;
+    inner += `<span class="tag">HSK ${learnLevel}</span> <span class="tag">${esc(q.kind)}</span>
+      <p class="learn-word zh-text" style="font-size:clamp(32px,6vw,44px)">${esc(q.word)}</p>
+      <p class="hint">Ovozni tinglang va gapni pinyin bilan yozing (ohangsiz ham bo‘ladi).</p>
+      <div class="learn-actions"><button class="play" type="button" style="margin-left:0" aria-label="Gapni tinglash" data-audio="${escAttr(ex.audio || "")}" data-zh="${escAttr(ex.zh)}">▶ Tinglash</button></div>
+      <input id="learnDictInput" class="learn-dict-input" type="text" placeholder="pinyin: wo xihuan xuexi hanyu" aria-label="Eshitilgan gap pinyini" ${done ? "disabled" : ""} value="${done ? escAttr(learnDict.value || "") : ""}">`;
+    if (!done) {
+      inner += `<div class="learn-actions">
+        <button type="button" class="btn-primary" data-learn-action="dict-check">Tekshirish</button>
+        <button type="button" class="btn-ghost" data-learn-action="dict-skip">Bilmayman</button></div>`;
+    } else {
+      inner += `<p class="learn-feedback ${learnDict.ok ? "ok" : "err"}">${learnDict.ok ? "To‘g‘ri! " : "To‘g‘ri javob: "}${esc(ex.pinyin)}</p>
+        ${learnExampleHtml(ex)}
+        <div class="learn-actions"><button type="button" class="btn-primary" data-learn-action="next">Keyingi so‘z →</button></div>`;
+    }
+  } else {
+    if (!learnTest || learnTest.idx !== learnIdx) {
+      const pool = learnDeck.words.filter(w => w.word !== q.word && w.examples[0]?.uz);
+      const picked = [];
+      while (picked.length < 3 && pool.length) {
+        const cand = pool[Math.floor(Math.random() * pool.length)];
+        if (!picked.includes(cand) && cand.examples[0].uz !== ex.uz) picked.push(cand);
+      }
+      const options = [
+        { text: ex.uz, correct: true },
+        ...picked.map(w => ({ text: w.examples[0].uz, correct: false })),
+      ];
+      for (let i = options.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [options[i], options[j]] = [options[j], options[i]]; }
+      learnTest = { idx: learnIdx, options, answered: -1 };
+    }
+    inner += `<span class="tag">HSK ${learnLevel}</span> <span class="tag">${esc(q.kind)}</span>
+      <p class="learn-sentence zh-text">${esc(ex.zh)}</p>
+      ${ex.pinyin ? `<p class="pinyin" style="font-size:16px">${esc(ex.pinyin)}</p>` : ""}
+      <p class="hint">O‘zbekcha tarjimasi qaysi?</p>
+      ${learnTest.options.map((o, oi) => {
+        const cls = learnTest.answered >= 0 ? (o.correct ? " correct" : (oi === learnTest.answered ? " wrong" : "")) : "";
+        return `<button type="button" class="learn-opt${cls}" data-learn-action="test-opt" data-opt="${oi}" ${learnTest.answered >= 0 ? "disabled" : ""}>${esc(o.text)}</button>`;
+      }).join("")}
+      ${learnTest.answered >= 0 ? `<div class="learn-actions"><button type="button" class="btn-primary" data-learn-action="next">Keyingi so‘z →</button></div>` : ""}`;
+  }
+  inner += `</div>`;
+  body.innerHTML = inner;
+  if (learnMode === "dictation" && !(learnDict && learnDict.idx === learnIdx)) {
+    requestAnimationFrame(() => $("learnDictInput")?.focus());
+  }
+}
+async function renderLearn() {
+  const body = $("learnBody");
+  if (!body || learnBuilding) return;
+  learnBuilding = true;
+  try {
+    if (!learnDeck || learnDeck.level !== learnLevel) {
+      body.innerHTML = `<div class="empty">HSK ${learnLevel} so‘zlari yuklanmoqda…</div>`;
+      await buildLearnDeck(learnLevel);
+      learnQueueLevel = 0;
+    }
+    buildLearnQueue();
+    renderLearnStats();
+    renderLearnCard();
+  } catch (error) {
+    body.innerHTML = `<div class="empty" role="alert">So‘zlarni yuklab bo‘lmadi: ${esc(error.message || "xato")}<br><button type="button" class="btn-ghost" data-learn-action="restart">Qayta urinish</button></div>`;
+  } finally {
+    learnBuilding = false;
+  }
+}
+function learnAdvance(grade) {
+  const q = learnQueue[learnIdx];
+  if (q) srsGrade(q.word, grade);
+  learnSessionDone++;
+  learnIdx++;
+  learnFlipped = false; learnTest = null; learnDict = null;
+  renderLearnStats();
+  renderLearnCard();
+}
+document.querySelectorAll("[data-learn-level]").forEach(btn => btn.addEventListener("click", () => {
+  document.querySelectorAll("[data-learn-level]").forEach(b => b.classList.toggle("active", b === btn));
+  learnLevel = +btn.dataset.learnLevel;
+  learnQueueLevel = 0; learnTest = null; learnDict = null;
+  renderLearn();
+}));
+document.querySelectorAll("[data-learn-mode]").forEach(btn => btn.addEventListener("click", () => {
+  document.querySelectorAll("[data-learn-mode]").forEach(b => b.classList.toggle("active", b === btn));
+  learnMode = btn.dataset.learnMode;
+  learnFlipped = false; learnTest = null; learnDict = null;
+  renderLearnCard();
+}));
+$("learnBody")?.addEventListener("click", e => {
+  const btn = e.target.closest?.("[data-learn-action]");
+  if (!btn) return;
+  const action = btn.dataset.learnAction;
+  const entry = currentLearnEntry();
+  const ex = entry?.examples[0];
+  if (action === "flip") { learnFlipped = true; renderLearnCard(); }
+  else if (action === "grade") learnAdvance(+btn.dataset.grade);
+  else if (action === "next") { learnIdx++; learnFlipped = false; learnTest = null; learnDict = null; renderLearnCard(); }
+  else if (action === "restart") { learnQueueLevel = 0; renderLearn(); }
+  else if (action === "goto-search") showView("search");
+  else if (action === "slow") {
+    const p = ex ? rowAudioPath(ex) : "";
+    if (!p) { toast("Bu gap uchun mp3 yo‘q — oddiy tinglashdan foydalaning.", "err"); return; }
+    const a = new Audio(p.startsWith("http") ? p : new URL(`../${p.replace(/^\/+/, "")}`, window.location.href).href);
+    a.playbackRate = 0.75;
+    a.play().catch(() => toast("Ovoz yuklanmadi.", "err"));
+  } else if (action === "dict-check" || action === "dict-skip") {
+    if (!entry || !ex || (learnDict && learnDict.idx === learnIdx)) return;
+    const value = action === "dict-skip" ? "" : ($("learnDictInput")?.value || "");
+    const norm = s => normPin(s, true).replace(/\s+/g, "");
+    const ok = action === "dict-check" && value.trim() !== "" && norm(value) === norm(ex.pinyin);
+    learnAdvance(ok ? 4 : 1);
+    // learnAdvance moved to the next card — step back and show the answered
+    // dictation result (the grade is already recorded exactly once):
+    learnIdx--;
+    learnSessionDone--;
+    learnDict = { idx: learnIdx, value, ok };
+    renderLearnCard();
+  } else if (action === "test-opt") {
+    if (!entry || !learnTest || learnTest.answered >= 0) return;
+    const oi = +btn.dataset.opt;
+    learnTest.answered = oi;
+    const correct = !!learnTest.options[oi]?.correct;
+    const q = learnQueue[learnIdx];
+    if (q) srsGrade(q.word, correct ? 4 : 1);
+    learnSessionDone++;
+    renderLearnStats();
+    renderLearnCard();
+  }
+});
+$("learnBody")?.addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.id === "learnDictInput") {
+    e.preventDefault();
+    document.querySelector('[data-learn-action="dict-check"]')?.click();
+  }
+});
+
 /* ---------------- init ---------------- */
 fetch("hsk_words.json").then(r => r.json()).then(words => {
   wordSet = new Set(words);
@@ -1680,6 +2006,12 @@ fetch("hsk_words.json").then(r => r.json()).then(words => {
     setSessionUI(true);
     fillProfile();
     await loadData();
+  }
+  if (initialQ) {
+    els.q.value = initialQ;
+    if (initialParams.get("whole") === "1") els.whole.checked = true;
+    page = 0;
+    showView("search");
   }
 })();
 

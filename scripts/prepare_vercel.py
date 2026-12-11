@@ -35,7 +35,7 @@ import build_site  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 DEST = ROOT / "vercel-deploy"
 SITE_FILES = ("index.html", "admin.html", "style.css", "app.js", "admin.js",
-              "data.json", "config.js", "hsk_words.json", "supabase.min.js")
+              "data.json", "config.js", "hsk_words.json", "supabase.min.js", "robots.txt")
 API_DIRS = ("api", "lib")
 
 SECURITY_HEADERS = [
@@ -121,6 +121,10 @@ def main(argv=None):
         shutil.copytree(ROOT / d, DEST / d, ignore=shutil.ignore_patterns("__pycache__"))
     shutil.copy2(ROOT / "package.json", DEST / "package.json")
     (DEST / "vercel.json").write_text(json.dumps({
+        "rewrites": [
+            {"source": "/soz/:word", "destination": "/api/word?word=:word"},
+            {"source": "/sitemap.xml", "destination": "/api/sitemap"},
+        ],
         "headers": [
             {"source": "/(.*)", "headers": SECURITY_HEADERS},
             {"source": "/data.json", "headers": [

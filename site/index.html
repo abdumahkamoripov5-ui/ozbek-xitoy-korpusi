@@ -43,6 +43,7 @@
     <span class="tab-indicator" aria-hidden="true"></span>
     <button type="button" data-view="home">Bosh sahifa</button>
     <button type="button" data-view="search">Qidiruv</button>
+    <button type="button" data-view="learn">O‘rganish</button>
     <button type="button" data-view="stats">Statistika</button>
     <button type="button" data-view="add">Gap qo‘shish</button>
     <button type="button" data-view="mine">Mening hissalarim</button>
@@ -241,6 +242,28 @@
     <span id="pageInfo"></span>
     <button id="next" type="button">Keyingi →</button>
   </nav>
+</section>
+
+<!-- ============ O'RGANISH ============ -->
+<section id="view-learn" class="view" hidden>
+  <div class="page-head">
+    <h2>O‘rganish rejimi</h2>
+    <p>HSK so‘zlarini interval takrorlash, diktant va testlar bilan o‘rganing. Jarayon shu qurilmada saqlanadi.</p>
+  </div>
+  <div class="learn-controls">
+    <div class="admin-subnav" role="group" aria-label="HSK darajasi">
+      <button type="button" data-learn-level="1" class="active">HSK 1</button>
+      <button type="button" data-learn-level="2">HSK 2</button>
+      <button type="button" data-learn-level="3">HSK 3</button>
+    </div>
+    <div class="admin-subnav" role="group" aria-label="Mashq turi">
+      <button type="button" data-learn-mode="flash" class="active">Flashcard</button>
+      <button type="button" data-learn-mode="dictation">Diktant</button>
+      <button type="button" data-learn-mode="test">Test</button>
+    </div>
+  </div>
+  <p id="learnStats" class="hint learn-stats-line" role="status"></p>
+  <div id="learnBody" class="learn-body"></div>
 </section>
 
 <!-- ============ STATISTIKA ============ -->

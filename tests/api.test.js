@@ -34,7 +34,7 @@ async function call(handler, { method = "GET", query = {}, body, token, url } = 
   await handler(req, res);
   let json = null;
   try { json = res.body ? JSON.parse(res.body) : null; } catch { /* empty */ }
-  return { status: res.statusCode, json, headers: res.headers };
+  return { status: res.statusCode, json, headers: res.headers, raw: res.body };
 }
 
 const health = require("../lib/handlers/health");
@@ -42,6 +42,8 @@ const pairs = require("../lib/handlers/pairs");
 const pairById = require("../lib/handlers/pairById");
 const mine = require("../lib/handlers/contributions");
 const stats = require("../lib/handlers/stats");
+const wordPage = require("../lib/handlers/wordPage");
+const sitemap = require("../lib/handlers/sitemap");
 const adminPending = require("../lib/handlers/adminPending");
 const adminStats = require("../lib/handlers/adminStats");
 const adminUsers = require("../lib/handlers/adminUsers");
@@ -258,6 +260,30 @@ test("stats: hsk/domain filters narrow the counts (cross-filtered breakdowns)", 
   assert.equal(bad.status, 400);
   const badDomain = await call(stats, { query: { domain: "hack" } });
   assert.equal(badDomain.status, 400);
+});
+
+test("word page: crawlable HTML with examples, audio and JSON-LD", async () => {
+  const r = await call(wordPage, { query: { word: "学生" } });
+  assert.equal(r.status, 200);
+  assert.match(r.headers["Content-Type"], /text\/html/);
+  assert.ok(r.raw.includes("<title>学生"), "title contains the word");
+  assert.ok(r.raw.includes("DefinedTerm"), "JSON-LD present");
+  assert.ok(r.raw.includes("audio/uzhz-000001.mp3"), "synthesized audio link present");
+  assert.ok(r.raw.includes("Men talabaman."), "uzbek example translation present");
+  assert.ok(r.raw.includes('rel="canonical"'), "canonical link present");
+  const missing = await call(wordPage, { query: { word: "不存在词xyz" } });
+  assert.equal(missing.status, 404);
+  const bad = await call(wordPage, { query: { word: "<script>" } });
+  assert.equal(bad.status, 400);
+});
+
+test("sitemap: XML with home + every HSK word URL", async () => {
+  const r = await call(sitemap);
+  assert.equal(r.status, 200);
+  assert.match(r.headers["Content-Type"], /application\/xml/);
+  assert.ok(r.raw.startsWith('<?xml version="1.0" encoding="UTF-8"?>'));
+  assert.ok(r.raw.includes("https://ozbek-xitoy-korpusi.vercel.app/soz/%E5%AD%A6%E7%94%9F"), "encoded 学生 URL");
+  assert.ok((r.raw.match(/<loc>/g) || []).length > 2000, "2k+ word URLs");
 });
 
 test("auth: me, profile allow-list, password length", async () => {

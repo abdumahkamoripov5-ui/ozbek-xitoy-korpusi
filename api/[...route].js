@@ -24,6 +24,8 @@ const routes = {
   "/api/auth/login": () => require("../lib/handlers/authLogin"),
   "/api/auth/logout": () => require("../lib/handlers/authLogout"),
   "/api/auth/reset-request": () => require("../lib/handlers/authResetRequest"),
+  "/api/word": () => require("../lib/handlers/wordPage"),
+  "/api/sitemap": () => require("../lib/handlers/sitemap"),
 };
 
 function pathnameOf(req) {

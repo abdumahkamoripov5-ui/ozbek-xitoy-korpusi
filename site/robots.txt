@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ozbek-xitoy-korpusi.vercel.app/sitemap.xml
