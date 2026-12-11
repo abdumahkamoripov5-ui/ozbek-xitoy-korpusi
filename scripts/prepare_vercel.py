@@ -35,7 +35,7 @@ import build_site  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 DEST = ROOT / "vercel-deploy"
 SITE_FILES = ("index.html", "admin.html", "style.css", "app.js", "admin.js",
-              "data.json", "config.js", "hsk_words.json")
+              "data.json", "config.js", "hsk_words.json", "supabase.min.js")
 API_DIRS = ("api", "lib")
 
 SECURITY_HEADERS = [

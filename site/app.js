@@ -22,13 +22,13 @@ let apiSearchController = null, apiSearchRequest = 0;
 let publicStats = null, profileCountsLoadedFor = "";
 
 /* ---------------- Supabase client (public anon key only) ---------------- */
-let supabase = null;
+let supabaseClient = null;
 try {
   if (window.SUPABASE_URL && window.SUPABASE_ANON_KEY && window.supabase?.createClient) {
-    supabase = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+    supabaseClient = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
   }
-} catch { supabase = null; }
-const SUPA_ON = Boolean(supabase);
+} catch { supabaseClient = null; }
+const SUPA_ON = Boolean(supabaseClient);
 const AUTH_ON = () => SUPA_ON || localApi || productionApi;
 const gated = () => AUTH_ON() && !currentUser;
 
@@ -80,8 +80,8 @@ function toast(text, type = "ok") {
 async function apiRequest(path, { method = "GET", body, signal, auth = true } = {}) {
   const headers = { Accept: "application/json" };
   if (body !== undefined) headers["Content-Type"] = "application/json";
-  if (auth && supabase) {
-    const { data } = await supabase.auth.getSession();
+  if (auth && supabaseClient) {
+    const { data } = await supabaseClient.auth.getSession();
     const token = data?.session?.access_token;
     if (token) headers.Authorization = `Bearer ${token}`;
   }
@@ -540,9 +540,9 @@ async function loadData(force = false) {
   }
   let loaded = false;
   dataError = "";
-  if (supabase && currentUser) {
+  if (supabaseClient && currentUser) {
     try {
-      const { data, error } = await supabase.from("pairs").select("*")
+      const { data, error } = await supabaseClient.from("pairs").select("*")
         .eq("status", "approved").order("id");
       if (!error && data) { DATA = data.map(mapSupaRow); loaded = true; }
     } catch { /* fall back below */ }
@@ -639,9 +639,9 @@ async function renderMine() {
       setMsg("mineMsg", `Hissalarni olib bo‘lmadi: ${error.message}`, "err");
       list.innerHTML = '<div class="empty">Qayta urinish uchun bo‘limga qayta kiring.</div>';
     }
-  } else if (supabase && currentUser) {
+  } else if (supabaseClient && currentUser) {
     setMsg("mineMsg", "Yuklanmoqda…");
-    const { data, error } = await supabase.from("pairs").select("*")
+    const { data, error } = await supabaseClient.from("pairs").select("*")
       .eq("submitted_by", currentUser.id).order("created_at", { ascending: false });
     if (error) { setMsg("mineMsg", "Xato: " + error.message, "err"); return; }
     setMsg("mineMsg", "");
@@ -700,9 +700,9 @@ async function renderAdmin() {
     });
     return;
   }
-  if (!supabase || profile?.role !== "admin") return;
+  if (!supabaseClient || profile?.role !== "admin") return;
   setMsg("spAdminMsg", "Yuklanmoqda…");
-  const { data, error } = await supabase.from("pairs").select("*")
+  const { data, error } = await supabaseClient.from("pairs").select("*")
     .eq("status", "pending").order("created_at", { ascending: true });
   if (error) { setMsg("spAdminMsg", "Xato: " + error.message, "err"); return; }
   setMsg("spAdminMsg", "");
@@ -830,7 +830,7 @@ async function actLocalAdmin(id, action, reason) {
   renderAdmin(); renderMine();
 }
 async function actAdmin(id, status, reason) {
-  const { error } = await supabase.from("pairs").update({
+  const { error } = await supabaseClient.from("pairs").update({
     status, reject_reason: status === "rejected" ? reason : null,
     reviewed_by: currentUser.id, reviewed_at: new Date().toISOString(),
   }).eq("id", id);
@@ -891,8 +891,8 @@ async function submitPair(e) {
       renderMine();
       return;
     }
-    if (supabase && currentUser) {
-      const { error } = await supabase.from("pairs").insert({
+    if (supabaseClient && currentUser) {
+      const { error } = await supabaseClient.from("pairs").insert({
         zh, zh_seg, pinyin: pin, uz, hsk: hskVal, domain: genre, source: src,
         license: "CC BY 4.0", status: "pending", submitted_by: currentUser.id,
       });
@@ -905,7 +905,7 @@ async function submitPair(e) {
       renderMine();
       return;
     }
-    if (supabase && !currentUser) { showView("login"); return; }
+    if (supabaseClient && !currentUser) { showView("login"); return; }
     const resp = await fetch("/api/pairs", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ text_x: zh, text_y: uz, pinyin: pin, source: src, genre }),
@@ -925,7 +925,7 @@ async function submitPair(e) {
     updatePreview();
     page = 0; render();
   } catch (err) {
-    if (productionApi || supabase || localApi) {
+    if (productionApi || supabaseClient || localApi) {
       const message = err.status === 401
         ? "Sessiya tugagan. Qayta kiring va yuborishni takrorlang."
         : err.message || "Server xatosi. Qayta urinib ko‘ring.";
@@ -963,9 +963,9 @@ function uzError(msg) {
   return m;
 }
 async function fetchProfile(user) {
-  if (!supabase || !user) return null;
+  if (!supabaseClient || !user) return null;
   try {
-    const { data } = await supabase.from("profiles").select("*").eq("id", user.id).single();
+    const { data } = await supabaseClient.from("profiles").select("*").eq("id", user.id).single();
     return data || null;
   } catch { return null; }
 }
@@ -988,16 +988,16 @@ function fillProfile() {
     meta.innerHTML = `Email: <strong id="pfEmail">${esc(currentUser.email || "—")}</strong>`
       + (parts.length ? " · " + esc(parts.join(" · ")) : "");
   }
-  if (supabase && currentUser.id && profileCountsLoadedFor !== currentUser.id) {
+  if (supabaseClient && currentUser.id && profileCountsLoadedFor !== currentUser.id) {
     profileCountsLoadedFor = currentUser.id;
     loadProfileCounts(currentUser.id);
   }
 }
 async function loadProfileCounts(userId) {
   const el = $("pfContrib");
-  if (!el || !supabase) return;
+  if (!el || !supabaseClient) return;
   try {
-    const base = () => supabase.from("pairs").select("id", { count: "exact", head: true }).eq("submitted_by", userId);
+    const base = () => supabaseClient.from("pairs").select("id", { count: "exact", head: true }).eq("submitted_by", userId);
     const [all, approved, pending, rejected] = await Promise.all([
       base(), base().eq("status", "approved"), base().eq("status", "pending"), base().eq("status", "rejected"),
     ]);
@@ -1006,7 +1006,7 @@ async function loadProfileCounts(userId) {
   } catch { /* counts are supplementary */ }
 }
 async function logout() {
-  if (supabase) await supabase.auth.signOut();
+  if (supabaseClient) await supabaseClient.auth.signOut();
   else if (localApi) await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
   else localStorage.removeItem(LS_SESSION);
   currentUser = null; profile = null; dataLoaded = false; DATA = [];
@@ -1020,8 +1020,8 @@ async function logout() {
 $("loginForm").addEventListener("submit", async e => {
   e.preventDefault();
   const email = $("liEmail").value.trim().toLowerCase(), password = $("liPass").value;
-  if (supabase) {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (supabaseClient) {
+    const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
     if (error) { setMsg("liMsg", uzError(error.message), "err"); toast(uzError(error.message), "err"); }
     return;
   }
@@ -1048,15 +1048,15 @@ $("loginForm").addEventListener("submit", async e => {
   setSessionUI(); fillProfile(); showView("search"); renderMine();
 });
 $("forgotBtn").addEventListener("click", async () => {
-  if (productionApi && !supabase) { setMsg("liMsg", "Parol tiklash uchun Supabase konfiguratsiyasi kerak.", "err"); return; }
-  if (localApi && !supabase) {
+  if (productionApi && !supabaseClient) { setMsg("liMsg", "Parol tiklash uchun Supabase konfiguratsiyasi kerak.", "err"); return; }
+  if (localApi && !supabaseClient) {
     setMsg("liMsg", "Lokal rejimda email yuborilmaydi — parolni sayt egasi (admin) tiklab beradi.", "err");
     return;
   }
-  if (!supabase) { setMsg("liMsg", "Demo rejimda parol tiklash yo‘q — hisob faqat shu brauzerda, qayta ro‘yxatdan o‘ting.", "err"); return; }
+  if (!supabaseClient) { setMsg("liMsg", "Demo rejimda parol tiklash yo‘q — hisob faqat shu brauzerda, qayta ro‘yxatdan o‘ting.", "err"); return; }
   const email = $("liEmail").value.trim();
   if (!email) { setMsg("liMsg", "Avval emailingizni yozing.", "err"); return; }
-  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+  const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
     redirectTo: window.location.origin + window.location.pathname,
   });
   setMsg("liMsg", error ? uzError(error.message) : "Tiklash havolasi emailingizga yuborildi.", error ? "err" : "ok");
@@ -1070,8 +1070,8 @@ $("regForm").addEventListener("submit", async e => {
   if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { setMsg("rgMsg", "Ism va to‘g‘ri email yozing.", "err"); return; }
   if (p1.length < 8) { setMsg("rgMsg", "Parol kamida 8 belgi bo‘lsin.", "err"); return; }
   if (p1 !== p2) { setMsg("rgMsg", "Parollar mos kelmadi.", "err"); return; }
-  if (supabase) {
-    const { data, error } = await supabase.auth.signUp({
+  if (supabaseClient) {
+    const { data, error } = await supabaseClient.auth.signUp({
       email, password: p1,
       options: {
         data: { name, occupation },
@@ -1117,7 +1117,7 @@ $("resetForm").addEventListener("submit", async e => {
   const p1 = $("rsPass").value, p2 = $("rsPass2").value;
   if (p1.length < 8) { setMsg("rsMsg", "Parol kamida 8 belgi bo‘lsin.", "err"); return; }
   if (p1 !== p2) { setMsg("rsMsg", "Parollar mos kelmadi.", "err"); return; }
-  const { error } = await supabase.auth.updateUser({ password: p1 });
+  const { error } = await supabaseClient.auth.updateUser({ password: p1 });
   setMsg("rsMsg", error ? uzError(error.message) : "Parol yangilandi.", error ? "err" : "ok");
   if (!error) { toast("Parol yangilandi.", "ok"); setTimeout(() => showView("search"), 600); }
 });
@@ -1133,8 +1133,8 @@ $("profileForm").addEventListener("submit", async e => {
       setMsg("pfMsg", `Profilni saqlab bo‘lmadi: ${error.message}`, "err");
       return;
     }
-  } else if (supabase) {
-    const { error } = await supabase.from("profiles").update({ name, occupation }).eq("id", currentUser.id);
+  } else if (supabaseClient) {
+    const { error } = await supabaseClient.from("profiles").update({ name, occupation }).eq("id", currentUser.id);
     if (error) { setMsg("pfMsg", "Xato: " + error.message, "err"); return; }
     profile = { ...profile, name, occupation };
   } else if (localApi) {
@@ -1160,8 +1160,8 @@ $("pfChangePass").addEventListener("click", async () => {
   const p1 = $("pfPass").value, p2 = $("pfPass2").value;
   if (p1.length < 8) { setMsg("pfMsg", "Parol kamida 8 belgi bo‘lsin.", "err"); return; }
   if (p1 !== p2) { setMsg("pfMsg", "Parollar mos kelmadi.", "err"); return; }
-  if (supabase) {
-    const { error } = await supabase.auth.updateUser({ password: p1 });
+  if (supabaseClient) {
+    const { error } = await supabaseClient.auth.updateUser({ password: p1 });
     setMsg("pfMsg", error ? uzError(error.message) : "Parol o‘zgartirildi.", error ? "err" : "ok");
     if (!error) toast("Parol o‘zgartirildi.", "ok");
     return;
@@ -1319,13 +1319,13 @@ fetch("hsk_words.json").then(r => r.json()).then(words => {
     localApi = Boolean(health?.ok && !productionApi);
   } catch {}
 
-  if (supabase) {
+  if (supabaseClient) {
     try {
-      const { data } = await supabase.auth.getSession();
+      const { data } = await supabaseClient.auth.getSession();
       currentUser = data.session?.user || null;
       if (currentUser) profile = await fetchProfile(currentUser);
     } catch {}
-    supabase.auth.onAuthStateChange(async (event, session) => {
+    supabaseClient.auth.onAuthStateChange(async (event, session) => {
       currentUser = session?.user || null;
       profile = currentUser ? await fetchProfile(currentUser) : null;
       setSessionUI();
