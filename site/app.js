@@ -955,6 +955,7 @@ async function submitPair(e) {
 /* ---------------- auth ---------------- */
 function uzError(msg) {
   const m = String(msg || "");
+  if (/invalid api key/i.test(m)) return "Sayt konfiguratsiyasi xatosi (API kalit). Administratorga murojaat qiling.";
   if (/invalid login credentials/i.test(m)) return "Email yoki parol noto‘g‘ri.";
   if (/already registered/i.test(m)) return "Bu email allaqachon ro‘yxatdan o‘tgan. Kirishni sinab ko‘ring.";
   if (/at least|password/i.test(m) && /8|characters|length/i.test(m)) return "Parol kamida 8 belgi bo‘lsin.";
@@ -1072,7 +1073,10 @@ $("regForm").addEventListener("submit", async e => {
   if (supabase) {
     const { data, error } = await supabase.auth.signUp({
       email, password: p1,
-      options: { data: { name, occupation } },
+      options: {
+        data: { name, occupation },
+        emailRedirectTo: window.location.origin + window.location.pathname,
+      },
     });
     if (error) { setMsg("rgMsg", uzError(error.message), "err"); return; }
     setMsg("rgMsg", data.session
