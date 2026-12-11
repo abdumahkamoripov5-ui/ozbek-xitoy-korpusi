@@ -38,7 +38,11 @@ function pathnameOf(req) {
   const routeParam = req.query && req.query.route;
   if (routeParam) {
     const segs = Array.isArray(routeParam) ? routeParam : [routeParam];
-    return ("/api/" + segs.join("/")).replace(/\/+$/, "") || "/";
+    // Vercel's rewrite appends a trailing space to the substituted query
+    // value ("admin/stats " — verified by echoing req.query in production);
+    // without trimming, routes like /api/admin/stats never match.
+    const joined = segs.join("/").trim().replace(/^\/+/, "");
+    return ("/api/" + joined).replace(/\/+$/, "").trim() || "/";
   }
 
   let pathname = "/";

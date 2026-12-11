@@ -442,8 +442,9 @@ test("dispatcher resolves rewritten multi-segment requests (?route=…)", async 
   // How Vercel delivers /api/admin/stats after the vercel.json rewrite:
   // the function sees the single-segment URL plus ?route=admin/stats.
   const dispatch = require("../api/[...route]");
+  // (trailing space included: Vercel's rewrite substitution appends one)
   const stats = await call(dispatch, {
-    url: "/api/admin?route=admin/stats", query: { route: "admin/stats" }, token: "admin-token",
+    url: "/api/admin?route=admin/stats%20", query: { route: "admin/stats " }, token: "admin-token",
   });
   assert.equal(stats.status, 200);
   assert.equal(stats.json.stats.users, 2);
