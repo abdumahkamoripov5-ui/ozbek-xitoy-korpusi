@@ -203,16 +203,19 @@ function kwicText(text, q) {
  * resolved by context heuristics. */
 const SYN_PRON = new Set(["我", "你", "他", "她", "我们", "你们", "他们", "她们", "这", "那", "这儿", "那儿", "这里", "那里", "自己", "大家", "别人"]);
 const SYN_QWORD = new Set(["什么", "谁", "哪", "哪些", "哪个", "哪儿", "怎么", "为什么", "多少", "几", "多大", "怎样"]);
-const SYN_PREP = new Set(["在", "从", "向", "跟", "对", "给", "为", "为了", "由", "于", "自", "自从", "到", "离", "往", "朝", "按照", "通过", "经过", "沿着"]);
+const SYN_PREP = new Set(["在", "从", "向", "跟", "对", "给", "为", "为了", "由", "于", "自", "自从", "到", "离", "往", "朝", "按照", "通过", "经过", "沿着", "比", "除了"]);
 const SYN_CONJ = new Set(["因为", "所以", "但是", "可是", "不过", "然而", "如果", "虽然", "然后", "而且", "不但", "不仅", "要不然", "不然", "并且"]);
-const SYN_ADV = new Set(["不", "没", "没有", "别", "很", "太", "最", "真", "也", "都", "就", "才", "还", "又", "再", "已经", "正在", "刚", "刚刚", "马上", "立刻", "经常", "常常", "总是", "有时", "会", "能", "可以", "应该", "必须", "肯定", "一定", "好像", "似乎", "要"]);
+const SYN_ADV = new Set(["不", "没", "没有", "别", "很", "太", "最", "真", "也", "都", "就", "才", "还", "又", "再", "已经", "正在", "刚", "刚刚", "马上", "立刻", "经常", "常常", "总是", "有时", "会", "能", "可以", "应该", "必须", "肯定", "一定", "好像", "似乎", "要", "一起", "一般", "一直", "一共"]);
 const SYN_PART = new Set(["了", "着", "过", "吧", "吗", "呢", "啊", "呀", "嘛", "啦"]);
 const SYN_PASSIVE = new Set(["被", "让", "使"]);
 const SYN_NUM = new Set(["一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "百", "千", "万", "亿", "零"]);
-const SYN_MEASURE = new Set(["个", "本", "位", "条", "张", "台", "次", "场", "家", "名", "件", "双", "只", "头", "辆", "间", "所", "座", "层", "份", "些", "种", "样", "点", "回", "岁", "元", "年", "月", "日", "天", "小时", "分钟", "秒"]);
-const SYN_ADJ = new Set(["好", "大", "小", "多", "少", "高", "低", "长", "短", "远", "近", "快", "慢", "早", "晚", "新", "旧", "难", "易", "贵", "忙", "累", "饿", "渴", "冷", "热", "暖", "凉", "舒服", "漂亮", "干净", "胖", "瘦", "强", "弱", "深", "浅", "宽", "窄", "高兴", "快乐"]);
+const SYN_MEASURE = new Set(["个", "本", "位", "条", "张", "台", "次", "场", "家", "名", "件", "双", "只", "头", "辆", "间", "所", "座", "层", "份", "些", "样", "点", "回", "岁", "元", "年", "月", "日", "天", "小时", "分钟", "秒"]);
+const SYN_ADJ = new Set(["好", "大", "小", "多", "少", "高", "低", "长", "短", "远", "近", "快", "慢", "早", "晚", "新", "旧", "难", "易", "贵", "忙", "累", "饿", "渴", "冷", "热", "暖", "凉", "舒服", "漂亮", "干净", "胖", "瘦", "强", "弱", "深", "浅", "宽", "窄", "高兴", "快乐", "白", "黑", "红", "蓝", "绿", "黄", "亮", "暗", "便宜", "好吃", "好看", "好听", "好玩", "容易", "困难", "简单", "复杂", "安全", "方便", "热闹", "安静", "严格", "认真", "有意思", "没意思", "差", "坏"]);
+/* Verb-object compounds tokenized as one word (开门, 吃晚饭, 睡觉…): predicate
+ * candidates only mid-clause (i>0), so sentence-initial topics stay subjects. */
+const SYN_VO = new Set(["开门", "关门", "睡觉", "回家", "出来", "进来", "回去", "出去", "起来", "开会", "开学", "毕业", "结婚", "生病", "请假", "休假", "出差", "落山", "吃晚饭", "吃早饭", "吃午饭", "看书", "读书", "写字", "坐车", "下车", "上车", "过去", "下雨", "卖出", "放在", "迟到", "写作业", "看画", "治感冒"]);
 const SYN_INTENS = new Set(["很", "太", "最", "真", "不"]);
-const SYN_VERB = new Set(["是", "有", "在", "去", "来", "看", "见", "听", "说", "吃", "喝", "买", "卖", "给", "做", "住", "走", "跑", "想", "知道", "认识", "觉得", "希望", "需要", "喜欢", "爱", "恨", "怕", "帮", "帮助", "告诉", "问", "回答", "笑", "哭", "坐", "站", "睡", "起床", "穿", "戴", "拿", "放", "开", "关", "进", "出", "回", "到", "参观", "等", "找", "开始", "结束", "准备", "决定", "选择", "参加", "介绍", "欢迎", "谢谢", "用", "使用", "叫", "姓", "打电话", "发短信", "上网", "玩", "开车", "游泳", "唱歌", "跳舞", "画画", "旅行", "请", "送", "接", "带", "来", "离开", "到达", "通过", "经过", "访问", "听见", "看见", "忘", "记住", "明白", "懂", "会", "愿意", "打算", "继续", "停止", "完成", "成功", "失败", "病", "休息", "锻炼", "运动", "吃饭", "喝水", "上班", "下班", "上学", "放学"]);
+const SYN_VERB = new Set(["是", "有", "在", "去", "来", "看", "见", "听", "说", "吃", "喝", "买", "卖", "给", "做", "住", "走", "跑", "想", "知道", "认识", "觉得", "希望", "需要", "喜欢", "爱", "恨", "怕", "帮", "帮助", "告诉", "问", "回答", "笑", "哭", "坐", "站", "睡", "起床", "穿", "戴", "拿", "放", "开", "关", "进", "出", "回", "到", "参观", "等", "找", "开始", "结束", "准备", "决定", "选择", "参加", "介绍", "欢迎", "谢谢", "用", "使用", "叫", "姓", "打电话", "发短信", "上网", "玩", "开车", "游泳", "唱歌", "跳舞", "画画", "旅行", "请", "送", "接", "带", "来", "离开", "到达", "通过", "经过", "访问", "听见", "看见", "忘", "记住", "明白", "懂", "会", "愿意", "打算", "继续", "停止", "完成", "成功", "失败", "病", "休息", "锻炼", "运动", "吃饭", "喝水", "上班", "下班", "上学", "放学", "上", "包", "种", "醒", "落", "帮忙", "照顾", "扫", "洗", "唱", "写", "读", "画", "盖", "织", "打扰", "成为", "得到", "获得", "收到", "发现", "认为", "计划", "影响", "提高", "改变", "发展", "保护", "建设", "创造", "生产", "出版", "发表"]);
 const SYN_AMBIG = new Set(["工作", "学习", "生活", "活动", "游戏", "练习", "复习", "预习", "讨论", "研究", "检查", "修理", "打扫", "购物", "比赛", "表演", "训练", "劳动"]);
 const SYN_LABELS = { S: "Egasi", P: "Kesim", O: "To‘ldiruvchi", X: "Hol", M: "Aniqlovchi", F: "Yordamchi so‘z", Q: "Aniqlanmagan" };
 
@@ -229,6 +232,7 @@ function synType(t) {
   if (SYN_ADV.has(t)) return "adv";
   if (SYN_PART.has(t)) return "part";
   if (SYN_NUM.has(t) || /^\d+$/.test(t)) return "num";
+  if (t.length > 1 && /^[\d一二三四五六七八九十百千万亿零]/.test(t)) return "num"; // 一百个, 三小时…
   if (SYN_MEASURE.has(t)) return "measure";
   return "content";
 }
@@ -237,12 +241,29 @@ function synIsVerbCand(tokens, types, i) {
   if (types[i] === "cop") return true;
   if (types[i] !== "content") return false;
   if (SYN_ADJ.has(t) && i > 0 && (SYN_INTENS.has(tokens[i - 1]) || SYN_ADV.has(tokens[i - 1]))) return true;
+  // intensifier+adjective fused token (很白, 真好) as predicate
+  if (t.length > 1 && SYN_INTENS.has(t[0]) && SYN_ADJ.has(t.slice(1))) return true;
+  // Locative 上/下 after a noun (桌子上, 书下面) is not a verb — only a
+  // following content object makes 上 a verb (上夜班, 上课).
+  if ((t === "上" || t === "下") && !(tokens[i + 1] && types[i + 1] === "content")) return false;
   if (SYN_VERB.has(t)) return true;
+  // verb+aspect fused tokens (包了, 醒过, 睡着) whose stem is a known verb
+  if ((t.endsWith("了") || t.endsWith("过") || t.endsWith("着")) && SYN_VERB.has(t.slice(0, -1))) return true;
+  // verb-object compounds (开门, 吃晚饭) — predicate only when not clause-initial topic
+  if (SYN_VO.has(t)) return i > 0;
+  // verb+numeral fused tokens (喝一杯, 看三本书) mid-clause
+  if (i > 0 && t.length >= 2 && SYN_VERB.has(t[0]) && /[\d一二三四五六七八九十]/.test(t[1])) return true;
+  // resultative compounds (卖出, 包好) and 变+adj change-of-state (变少, 变冷)
+  if (t.length >= 2 && SYN_VERB.has(t[0]) && "出完好在".includes(t[1])) return true;
+  if (t.endsWith("干净") && SYN_VERB.has(t[0])) return true;
+  if (t.startsWith("变") && SYN_ADJ.has(t.slice(1))) return true;
+  if (t === "还有") return true; // fused adverb+existential 有
+  if (t.length >= 2 && SYN_ADJ.has(t[0]) && t.slice(1) === "多") return true; // 冷多了 comparative
   if (SYN_AMBIG.has(t)) {
     const next = tokens[i + 1];
     if (next && types[i + 1] === "content" && !SYN_AMBIG.has(next)) return true;
     const prev = tokens[i - 1] || "";
-    if (SYN_ADV.has(prev) || types[i - 1] === "pron") return true;
+    if (SYN_ADV.has(prev) || types[i - 1] === "pron" || types[i - 1] === "de") return true;
   }
   return false;
 }
@@ -265,6 +286,8 @@ function synSegment(tokens) {
     roles[i] = "X"; handled.add(i);
     for (let j = i + 1; j < tokens.length; j++) {
       if (roles[j] || synIsVerbCand(tokens, types, j) || types[j] === "prep" || types[j] === "conj") break;
+      // a following pronoun/adverb starts a new clause （在博物馆里别人看画…）
+      if (j > i + 1 && (types[j] === "pron" || types[j] === "adv")) break;
       roles[j] = "X"; handled.add(j);
     }
   });
@@ -287,6 +310,13 @@ function synSegment(tokens) {
       else roles[i] = "F";
     }
   }
+  // Bare adjective predicate: no verb found — a leftover adjective token in
+  // predicate position (这本书便宜, 天气好) becomes the predicate.
+  if (!roles.includes("P")) {
+    for (let i = 1; i < tokens.length; i++) {
+      if (roles[i] === "S" && types[i] === "content" && SYN_ADJ.has(tokens[i])) { roles[i] = "P"; break; }
+    }
+  }
   // Locative predicate: no verb found but a medial prep exists (我在家) —
   // the prep becomes the predicate and its complement the object.
   if (!roles.includes("P")) {
@@ -300,9 +330,16 @@ function synSegment(tokens) {
   }
   // 的/地 modifier: token before it becomes M (aniqlovchi), marker becomes M.
   tokens.forEach((t, i) => {
-    if (t === "的" || t === "地") {
+    if (t === "的") {
       roles[i] = "M";
       if (i > 0 && (roles[i - 1] === "S" || roles[i - 1] === "O")) roles[i - 1] = "M";
+    } else if (t === "地") {
+      // Adverbial 地 (认真地学习): preceding word is a manner adverbial, not
+      // the subject. Guard: noun 地 (一块地…) is followed by 的/verb-less
+      // contexts — only convert when the next token is a verb candidate.
+      roles[i] = "M";
+      if (i > 0 && roles[i - 1] === "S" && tokens[i + 1] && tokens[i + 1] !== "的"
+        && synIsVerbCand(tokens, types, i + 1)) roles[i - 1] = "X";
     }
   });
   return roles.map((r, i) => r || (types[i] === "content" ? "Q" : "F"));
