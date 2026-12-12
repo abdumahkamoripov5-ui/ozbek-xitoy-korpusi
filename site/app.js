@@ -2447,6 +2447,27 @@ async function renderLearn() {
     learnBuilding = false;
   }
 }
+function inkBurst(hostEl) {
+  if (!hostEl || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  const r = hostEl.getBoundingClientRect();
+  if (!r.width) return;
+  const wrap = document.createElement("span");
+  wrap.className = "ink-burst";
+  wrap.style.left = `${r.left + r.width / 2}px`;
+  wrap.style.top = `${r.top + r.height / 2}px`;
+  wrap.setAttribute("aria-hidden", "true");
+  for (let i = 0; i < 10; i++) {
+    const petal = document.createElement("i");
+    const ang = (i / 10) * Math.PI * 2 + Math.random() * 0.5;
+    const dist = 34 + Math.random() * 30;
+    petal.style.setProperty("--tx", `${Math.cos(ang) * dist}px`);
+    petal.style.setProperty("--ty", `${Math.sin(ang) * dist}px`);
+    petal.style.background = i % 3 === 0 ? "var(--accent)" : (i % 3 === 1 ? "var(--gold)" : "var(--teal)");
+    wrap.appendChild(petal);
+  }
+  document.body.appendChild(wrap);
+  setTimeout(() => wrap.remove(), 760);
+}
 function learnAdvance(grade) {
   if (learnGradedIdx === learnIdx) return;
   learnGradedIdx = learnIdx;
@@ -2478,7 +2499,7 @@ $("learnBody")?.addEventListener("click", async e => {
   const entry = currentLearnEntry();
   const ex = entry?.examples[0];
   if (action === "flip") { learnFlipped = true; renderLearnCard(); }
-  else if (action === "grade") learnAdvance(+btn.dataset.grade);
+  else if (action === "grade") { const g = +btn.dataset.grade; if (g >= 4) inkBurst(btn); learnAdvance(g); }
   else if (action === "next") { learnIdx++; learnFlipped = false; learnTest = null; learnDict = null; renderLearnCard(); }
   else if (action === "restart") { learnQueueLevel = 0; renderLearn(); }
   else if (action === "goto-search") showView("search");
@@ -2508,6 +2529,7 @@ $("learnBody")?.addEventListener("click", async e => {
     learnIdx--;
     learnSessionDone--;
     learnDict = { idx: learnIdx, value, ok };
+    if (ok) inkBurst(btn);
     renderLearnCard();
   } else if (action === "test-opt") {
     if (!entry || learnGradedIdx === learnIdx || !learnTest || learnTest.answered >= 0) return;
@@ -2517,6 +2539,7 @@ $("learnBody")?.addEventListener("click", async e => {
     const correct = !!learnTest.options[oi]?.correct;
     const q = learnQueue[learnIdx];
     if (q) srsGrade(q.word, correct ? 4 : 1);
+    if (correct) inkBurst(btn);
     learnSessionDone++;
     renderLearnStats();
     renderLearnCard();
@@ -2809,5 +2832,29 @@ fetch("hsk_words.json").then(r => r.json()).then(words => {
         tiltCard.classList.remove("swap-out");
       }, 340);
     }, 4600);
+  }
+
+  /* hero: signature writing-glyph cycle （语→汉→词→句→言， brush-wipe reveal) */
+  const glyphEl = $("heroGlyphChar"), glyphPin = $("heroGlyphPin"), glyphUz = $("heroGlyphUz");
+  if (glyphEl && glyphPin && glyphUz && !reducedMotion) {
+    const glyphs = [
+      { ch: "语", pin: "yǔ", uz: "til, nutq" },
+      { ch: "汉", pin: "hàn", uz: "xan (xitoy)" },
+      { ch: "词", pin: "cí", uz: "so‘z" },
+      { ch: "句", pin: "jù", uz: "gap" },
+      { ch: "言", pin: "yán", uz: "aytmoq" },
+    ];
+    let glyphIndex = 0;
+    setInterval(() => {
+      if (document.hidden || currentView !== "home") return;
+      glyphIndex = (glyphIndex + 1) % glyphs.length;
+      const g = glyphs[glyphIndex];
+      glyphEl.style.animation = "none";
+      void glyphEl.offsetWidth;
+      glyphEl.textContent = g.ch;
+      glyphPin.textContent = g.pin;
+      glyphUz.textContent = g.uz;
+      glyphEl.style.animation = "";
+    }, 3600);
   }
 })();

@@ -49,10 +49,10 @@ SECURITY_HEADERS = [
     {"key": "Permissions-Policy", "value": "geolocation=(), microphone=(), camera=()"},
     {"key": "Content-Security-Policy", "value": (
         "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; "
-        "style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data:; "
         "media-src 'self' https://raw.githubusercontent.com blob:; "
         "connect-src 'self' https://*.supabase.co wss://*.supabase.co; "
-        "font-src 'self' data:")},
+        "font-src 'self' data: https://fonts.gstatic.com")},
 ]
 
 
