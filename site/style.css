@@ -93,7 +93,7 @@
   --footer-ink: #bdb19c;
 }
 * { box-sizing: border-box; }
-html { min-width: 320px; scroll-behavior: smooth; scrollbar-color: var(--line-strong) var(--paper); }
+html { min-width: 320px; overflow-x: clip; scroll-behavior: smooth; scrollbar-color: var(--line-strong) var(--paper); }
 body {
   min-height: 100vh; margin: 0; display: flex; flex-direction: column;
   background:
@@ -883,7 +883,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .tabs button.active { background: var(--grad-accent); box-shadow: 0 8px 18px -6px rgb(188 59 42 / 55%); }
 }
 @media (max-width: 640px) {
-  body { font-size: 15px; overflow-x: hidden; }
+  body { font-size: 15px; overflow-x: clip; }
   .eyebrow { letter-spacing: .09em; padding: 0 6px; }
   .hero-actions { flex-direction: column; align-items: stretch; }
   .hero-actions .btn-primary, .hero-actions .btn-ghost { width: 100%; }
@@ -893,7 +893,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .head-actions { margin-left: 0; padding-top: 0; flex-wrap: wrap; }
   .auth-name { margin-right: auto; }
   .tabs { padding-inline: 4px; margin-bottom: 10px; }
-  .tabs button { min-height: 40px; padding: 8px 13px; font-size: 12.5px; }
+  .tabs button { min-height: 44px; padding: 8px 13px; font-size: 12.5px; }
   .view { padding-inline: 14px; }
   .hero { margin: 34px auto 18px; }
   .hero-glyph { position: static; margin: 0 auto 2px; width: fit-content; opacity: .95; }
@@ -956,6 +956,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .marquee-track { animation: none; }
 }
 /* ---------- favorites / reports / bulk ---------- */
+.sr-only {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
 .fav-btn, .report-btn {
   min-height: 38px; min-width: 38px; padding: 7px 10px;
   border: 1px solid var(--line-strong); border-radius: 10px;
@@ -1021,16 +1025,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @keyframes music-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.14); } }
 
 /* sticky search controls: compact bar on small screens while scrolling */
-.filters-toggle { display: none; }
-.controls.is-stuck { box-shadow: var(--shadow-lg); }
+.controls.is-stuck { box-shadow: var(--shadow-lg); padding: 10px 14px; gap: 7px 10px; }
 @media (max-width: 900px) {
-  .controls.is-compact select,
-  .controls.is-compact > label:not(.searchbox),
-  .controls.is-compact #clearSearch { display: none; }
-  .controls.is-compact.is-expanded select { display: block; }
-  .controls.is-compact.is-expanded > label:not(.searchbox),
-  .controls.is-compact.is-expanded #clearSearch { display: inline-flex; }
-  .controls.is-compact #filtersToggleBtn { display: inline-flex; }
+  /* stuck panel stays fully visible, just denser: selects in two columns */
+  .controls.is-stuck select { flex: 1 1 42%; }
+  .controls.is-stuck .searchbox { flex-basis: 100%; }
 }
 
 @media print {

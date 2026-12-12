@@ -72,8 +72,8 @@ async function load() {
         <span class="tag">${esc((r.submitted_at || "").replace("T", " ").slice(0, 19))} (UTC)</span>
         <button type="button" class="play" data-zh="${escAttr(r.zh_hans || "")}" aria-label="Xitoycha gapni tinglash">▶ Tinglash</button>
         <span class="admin-actions">
-          <button type="button" class="approve" data-id="${esc(r.pending_id)}">✓ Tasdiqlash — korpusga qo‘shish</button>
-          <button type="button" class="reject" data-id="${esc(r.pending_id)}">Rad etish</button>
+          <button type="button" class="approve" data-id="${escAttr(r.pending_id)}">✓ Tasdiqlash — korpusga qo‘shish</button>
+          <button type="button" class="reject" data-id="${escAttr(r.pending_id)}">Rad etish</button>
         </span>
       </div>
     </article>`).join("");

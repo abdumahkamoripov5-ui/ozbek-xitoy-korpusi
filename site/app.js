@@ -85,6 +85,8 @@ async function loadLessons() {
     const prevLesson = els.lesson.value;
     els.lesson.innerHTML = html;
     if (prevLesson && lessonWordsById.has(prevLesson)) els.lesson.value = prevLesson;
+    const lessonParam = new URLSearchParams(window.location.search).get("lesson");
+    if (lessonParam && lessonWordsById.has(lessonParam)) els.lesson.value = lessonParam;
     render();
   } catch { lessonLoadFailed(); }
 }
@@ -616,6 +618,7 @@ function filtered() {
 
 /* ---------------- views ---------------- */
 function showView(name) {
+  stopAllAudio();
   if (gated() && PROTECTED_VIEWS.includes(name)) {
     name = "login";
     setTimeout(() => setMsg("liMsg", "Davom etish uchun avval tizimga kiring.", "err"), 0);
@@ -625,6 +628,7 @@ function showView(name) {
   document.querySelectorAll(".tabs button").forEach(b => {
     const active = b.dataset.view === name;
     b.classList.toggle("active", active);
+    b.setAttribute("aria-selected", String(active));
     if (active) b.setAttribute("aria-current", "page");
     else b.removeAttribute("aria-current");
   });
@@ -653,6 +657,8 @@ function showView(name) {
       renderLearn();
     }
   }
+  const heading = document.querySelector(`#view-${name} h2, #view-${name} h1`);
+  if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
   window.scrollTo({ top: 0 });
 }
 function isAdminUser() { return profile?.role === "admin" || currentUser?.role === "admin"; }
@@ -839,7 +845,7 @@ function paintResults(rows) {
       <div class="meta">
         <span>Manba: ${esc(r.source)}</span>
         <span class="tag">${esc(r.domain || "")}</span>
-        ${r.hsk ? `<span class="tag">HSK ${r.hsk}</span>` : ""}
+        ${r.hsk ? `<span class="tag">HSK ${esc(String(r.hsk))}</span>` : ""}
         ${r.target_word ? `<span class="tag">so‘z: ${esc(r.target_word)}</span>` : ""}
         ${r.checked ? '<span class="tag checked">✓ tekshirilgan</span>' : ""}
         ${r.local_pending ? '<span class="tag">Tekshiruvda (faqat bu brauzerda)</span>' : ""}
@@ -876,6 +882,12 @@ function speakZh(btn, text, rate = 0.92) {
     u.lang = "zh-CN";
     const voice = window.speechSynthesis.getVoices().find(v => /^zh[-_]/i.test(v.lang));
     if (voice) u.voice = voice;
+    if (!voice && !btn.dataset.voicesRetried) {
+      // Voices often load asynchronously; retry once they arrive.
+      btn.dataset.voicesRetried = "1";
+      window.speechSynthesis.addEventListener("voiceschanged", () => speakZh(btn, text, rate), { once: true });
+      return true;
+    }
     u.rate = rate;
     btn.disabled = false;
     btn.textContent = "⏸ To‘xtatish";
@@ -889,6 +901,11 @@ function speakZh(btn, text, rate = 0.92) {
     window.speechSynthesis.speak(u);
     return true;
   } catch { return false; }
+}
+function stopAllAudio() {
+  try { if (currentAudio) currentAudio.pause(); } catch {}
+  try { window.speechSynthesis?.cancel(); } catch {}
+  if (currentTtsBtn) { resetPlayBtn(currentTtsBtn); currentTtsBtn = null; }
 }
 function playAudio(btn) {
   if (currentTtsBtn === btn && window.speechSynthesis?.speaking) {
@@ -1081,8 +1098,9 @@ function renderHomeStats(s) {
   if (chips) {
     const entries = Object.entries(s.by_domain || {}).sort((a, b) => b[1] - a[1]);
     chips.innerHTML = entries.length
-      ? entries.map(([domain, n]) => `<span class="chip">${esc(domain)} · <b>${Number(n).toLocaleString()}</b></span>`).join("")
+      ? entries.map(([domain, n]) => `<button type="button" class="chip" title="Statistikada sohalar bo‘yicha ko‘rish">${esc(domain)} · <b>${Number(n).toLocaleString()}</b></button>`).join("")
       : '<span class="hint">Sohalar statistikasi hozircha mavjud emas.</span>';
+    chips.querySelectorAll(".chip").forEach(chip => chip.addEventListener("click", () => showView("stats")));
   }
   const statsLine = $("stats");
   if (statsLine && s.total_approved != null) {
@@ -1096,8 +1114,9 @@ function mapSupaRow(r) {
     id: r.id, uid: "s-" + r.id, zh: r.zh || "", zh_seg: r.zh_seg || "",
     pinyin: r.pinyin || "", uz: r.uz || "", hsk: r.hsk, domain: r.domain || "",
     source: r.source || "", license: r.license || "", checked: Boolean(r.reviewed_by),
-    audio: r.reviewed_by ? null : `audio/uzhz-${String(r.id).padStart(6, "0")}.mp3`,
-    target_word: "", status: r.status,
+    audio: r.audio_url || (r.submitted_by == null && Number.isInteger(Number(r.id))
+      ? `audio/uzhz-${String(r.id).padStart(6, "0")}.mp3` : null),
+    target_word: r.target_word || "", status: r.status, submitted_by: r.submitted_by || null,
   };
 }
 function localAdditions() {
@@ -1136,7 +1155,7 @@ async function loadData(force = false) {
     for (const rec of localAdditions()) {
       DATA.push({
         id: DATA.length + 1, uid: "local", zh: rec.text_x, zh_seg: segmentZh(rec.text_x || ""),
-        pinyin: "", uz: rec.text_y, hsk: null, domain: rec.genre, source: rec.source,
+        pinyin: rec.pinyin || "", uz: rec.text_y, hsk: rec.hsk ?? null, domain: rec.genre, source: rec.source,
         license: "Foydalanuvchi qo‘shgan (brauzerda)", checked: false, audio: null,
         target_word: "", local_pending: true,
       });
@@ -1150,7 +1169,7 @@ async function loadData(force = false) {
 /* ---------------- contributions ---------------- */
 function statusBadge(st) {
   const label = st === "approved" ? "Tasdiqlandi" : st === "rejected" ? "Rad etildi" : "Kutilmoqda";
-  return `<span class="tag st-${esc(st || "pending")}">${label}</span>`;
+  return `<span class="tag st-${escAttr(st || "pending")}">${label}</span>`;
 }
 function pairCard(r, retryIndex = null) {
   return `
@@ -1158,15 +1177,15 @@ function pairCard(r, retryIndex = null) {
     <div class="cols">
       <div class="col zh-col"><div class="lang zh">Xitoycha (X)</div>
         <div class="maintext zh-text">${esc(r.zh)}</div>
-        ${r.pinyin ? `<div class="pinyin">${esc(r.pinyin)}</div>` : ""}
-        ${/[\u4e00-\u9fff]/.test(r.zh || "") ? syntaxBlock(r) : ""}
+        ${r.pinyin && els.showPinyin?.checked !== false ? `<div class="pinyin">${esc(r.pinyin)}</div>` : ""}
+        ${els.syntax?.checked && /[\u4e00-\u9fff]/.test(r.zh || "") ? syntaxBlock(r) : ""}
       </div>
       <div class="col uz-col"><div class="lang uz">O‘zbekcha (Y)</div>
         <div class="maintext">${esc(r.uz)}</div>
       </div>
     </div>
     <div class="meta">
-      <span>Manba: ${esc(r.source)}</span><span class="tag">${esc(r.domain || "")}</span>
+      <span>Manba: ${esc(r.source)}</span><span class="tag">${esc(r.domain || "")}</span>${r.hsk ? `<span class="tag">HSK ${esc(String(r.hsk))}</span>` : ""}
       ${statusBadge(r.status)}
       ${r.created_at ? `<span class="tag">${esc(String(r.created_at).replace("T", " ").slice(0, 16))}</span>` : ""}
       ${r.zh && /[\u4e00-\u9fff]/.test(r.zh) ? `<button class="play" type="button" aria-label="Xitoycha gapni tinglash" data-audio="${escAttr(rowAudioPath(r))}" data-zh="${escAttr(r.zh)}">▶ Tinglash</button>` : ""}
@@ -1248,6 +1267,7 @@ async function renderAdmin() {
   });
   document.querySelectorAll("[data-admin-view]").forEach(button => {
     button.classList.toggle("active", button.dataset.adminView === adminSection);
+    button.setAttribute("aria-pressed", String(button.dataset.adminView === adminSection));
   });
   if (productionApi) {
     if (profile?.role !== "admin") return;
@@ -1280,7 +1300,7 @@ async function renderAdmin() {
     if (!items.length) { list.innerHTML = '<div class="empty">Kutilayotgan hissalar yo‘q.</div>'; return; }
     list.innerHTML = items.map(rec =>
       pairCard({ zh: rec.zh_hans, uz: rec.uz, pinyin: rec.pinyin, domain: rec.domain, source: rec.source_text, status: "pending", created_at: rec.submitted_at })
-      + `<div class="admin-act" data-id="${esc(rec.pending_id)}"><input class="reject-reason-in" placeholder="Rad etish sababi"><button type="button" class="approve">✓ Tasdiqlash</button><button type="button" class="reject">Rad etish</button></div>`).join("");
+      + `<div class="admin-act" data-id="${escAttr(rec.pending_id)}"><input class="reject-reason-in" aria-label="Rad etish sababi" placeholder="Rad etish sababi"><button type="button" class="approve">✓ Tasdiqlash</button><button type="button" class="reject">Rad etish</button></div>`).join("");
     list.querySelectorAll(".admin-act").forEach(box => {
       const id = box.dataset.id;
       box.querySelector(".approve").addEventListener("click", () => actLocalAdmin(id, "approve", ""));
@@ -1302,7 +1322,7 @@ async function renderAdmin() {
   list.innerHTML = data.map(r => `
     ${pairCard(r)}
     <div class="admin-act" data-id="${r.id}">
-      <input class="reject-reason-in" placeholder="Rad etish sababi (tasdiqlashda shart emas)">
+      <input class="reject-reason-in" aria-label="Rad etish sababi" placeholder="Rad etish sababi (tasdiqlashda shart emas)">
       <button type="button" class="approve">✓ Tasdiqlash</button>
       <button type="button" class="reject">Rad etish</button>
     </div>`).join("");
@@ -1368,8 +1388,12 @@ function adminEditForm(record) {
   const id = Number(record.id);
   const opts = values => values.map(v =>
     `<option value="${escAttr(v)}"${String(record.domain || "") === v ? " selected" : ""}>${esc(v)}</option>`).join("");
-  const hskOpts = ["", "1", "2", "3"].map(v =>
-    `<option value="${v}"${String(record.hsk ?? "") === v ? " selected" : ""}>${v ? "HSK " + v : "Aniq emas"}</option>`).join("");
+  const domainOpts = ADMIN_DOMAINS.includes(record.domain) ? opts(ADMIN_DOMAINS)
+    : `<option value="${escAttr(record.domain || "")}" selected>${esc(record.domain || "—")} (noma'lum)</option>` + opts(ADMIN_DOMAINS);
+  const hskVal = String(record.hsk ?? "");
+  const hskList = ["", "1", "2", "3"].includes(hskVal) ? ["", "1", "2", "3"] : [hskVal, "", "1", "2", "3"];
+  const hskOpts = hskList.map(v =>
+    `<option value="${escAttr(v)}"${hskVal === v ? " selected" : ""}>${v ? "HSK " + esc(v) : "Aniq emas"}</option>`).join("");
   return `
     <form class="admin-edit" data-edit-id="${id}" hidden>
       <label>Xitoycha gap (X)
@@ -1383,7 +1407,7 @@ function adminEditForm(record) {
       </label>
       <div class="form-row">
         <label>HSK darajasi <select class="ae-hsk">${hskOpts}</select></label>
-        <label>Sohasi <select class="ae-domain">${opts(ADMIN_DOMAINS)}</select></label>
+        <label>Sohasi <select class="ae-domain">${domainOpts}</select></label>
       </div>
       <label>Manba
         <input class="ae-source" value="${escAttr(record.source || "")}" required>
@@ -1666,6 +1690,7 @@ function updatePreview() {
   pane.innerHTML = pairCard({
     zh: zh || "…", uz: $("fUz").value.trim() || "…",
     pinyin: $("fPin").value.trim(), domain: $("fGenre").value,
+    hsk: $("fHsk").value ? +$("fHsk").value : null,
     source: $("fSource").value.trim() || "—", status: "pending",
   }) + (zh && !hasHan ? '<p class="form-msg err">Xitoycha gapda iyeroglif topilmadi.</p>' : "");
 }
@@ -1751,7 +1776,7 @@ async function submitPair(e) {
       return;
     }
     const saved = localAdditions();
-    saved.push({ text_x: zh, text_y: uz, genre, source: src });
+    saved.push({ text_x: zh, text_y: uz, genre, source: src, pinyin: pin, hsk: hskVal });
     try { localStorage.setItem(LS_KEY, JSON.stringify(saved)); } catch {}
     DATA.push({
       id: DATA.length + 1, uid: "local-" + saved.length, zh, zh_seg, pinyin: pin, uz,
@@ -2036,7 +2061,8 @@ function buildTmx(rows) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<tmx version="1.4"><header creationtool="uz-zh-corpus" segtype="sentence" adminlang="uz" srclang="zh-CN" o-tmf="x" datatype="x" /><body>${tus}</body></tmx>`;
 }
 async function runExport(button, format) {
-  button.disabled = true;
+  const exportBtns = ["dlJson", "dlTsv", "dlTmx"].map(id => $(id)).filter(Boolean);
+  exportBtns.forEach(b => { b.disabled = true; });
   setMsg("downloadMsg", "Yuklab olish uchun tasdiqlangan gaplar olinmoqda…");
   try {
     const rows = await exportRows();
@@ -2056,7 +2082,7 @@ async function runExport(button, format) {
     setMsg("downloadMsg", `Yuklab olish bajarilmadi: ${error.message}`, "err");
     toast(`Yuklab olish bajarilmadi: ${error.message}`, "err");
   } finally {
-    button.disabled = false;
+    exportBtns.forEach(b => { b.disabled = false; });
   }
 }
 $("dlJson").addEventListener("click", event => runExport(event.currentTarget, "json"));
@@ -2110,10 +2136,23 @@ $("favNewCollection")?.addEventListener("click", async () => {
   renderFavorites();
   toast(`“${clean}” to‘plami yaratildi`, "ok");
 });
-document.querySelectorAll(".tabs button").forEach(btn =>
-  btn.addEventListener("click", () => showView(btn.dataset.view)));
+const tabsNav = $("appTabs");
+if (tabsNav) tabsNav.setAttribute("role", "tablist");
+document.querySelectorAll(".tabs button").forEach(btn => {
+  btn.setAttribute("role", "tab");
+  btn.addEventListener("click", () => showView(btn.dataset.view));
+});
+tabsNav?.addEventListener("keydown", e => {
+  if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) return;
+  const tabs = [...document.querySelectorAll(".tabs button:not([hidden])")];
+  const idx = tabs.indexOf(document.activeElement);
+  if (idx < 0) return;
+  e.preventDefault();
+  const next = e.key === "Home" ? tabs[0] : e.key === "End" ? tabs[tabs.length - 1]
+    : tabs[(idx + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length];
+  next?.focus(); next?.click();
+});
 document.querySelectorAll("[data-goto]").forEach(el => el.addEventListener("click", () => {
-  if (el.dataset.goto === "soon") $("soonTitle").textContent = el.dataset.title || "Tez orada";
   showView(el.dataset.goto);
   if (el.dataset.goto === "search") setTimeout(() => els.q.focus(), 50);
 }));
@@ -2135,11 +2174,9 @@ els.showPinyin.addEventListener("change", render);
 els.kwic?.addEventListener("change", render);
 els.syntax?.addEventListener("change", render);
 $("clearSearch")?.addEventListener("click", resetSearch);
-/* Sticky search controls: keep the panel pinned under the (shrinking)
- * header while scrolling; on small screens it compacts to the search
- * box + a Filtrlar toggle so results stay visible. */
+/* Sticky search controls: the full panel stays pinned under the
+ * (shrinking) header while scrolling results, on every viewport. */
 const controlsEl = document.querySelector("#view-search .controls");
-const filtersToggleBtn = $("filtersToggleBtn");
 let controlsTop = 0, controlsTicking = false;
 function syncControlsSticky() {
   if (!controlsEl) return;
@@ -2148,17 +2185,11 @@ function syncControlsSticky() {
   const rect = controlsEl.getBoundingClientRect();
   // Only measure in natural flow (below the pinned position) — measuring a
   // pinned element would make the threshold grow with scroll.
-  if (rect.height > 0 && !controlsEl.classList.contains("is-compact") && rect.top > headerH + 16) {
+  if (rect.height > 0 && rect.top > headerH + 16) {
     controlsTop = rect.top + window.scrollY;
   }
   const stuck = rect.height > 0 && window.scrollY > controlsTop - headerH - 8;
   controlsEl.classList.toggle("is-stuck", stuck);
-  const mobile = window.matchMedia("(max-width: 900px)").matches;
-  controlsEl.classList.toggle("is-compact", stuck && mobile);
-  if (!stuck) {
-    controlsEl.classList.remove("is-expanded");
-    if (filtersToggleBtn) filtersToggleBtn.setAttribute("aria-expanded", "false");
-  }
 }
 function queueControlsSync() {
   if (controlsTicking) return;
@@ -2168,10 +2199,6 @@ function queueControlsSync() {
 window.addEventListener("scroll", queueControlsSync, { passive: true });
 window.addEventListener("resize", queueControlsSync);
 window.addEventListener("load", queueControlsSync);
-filtersToggleBtn?.addEventListener("click", () => {
-  const open = controlsEl?.classList.toggle("is-expanded");
-  filtersToggleBtn.setAttribute("aria-expanded", String(Boolean(open)));
-});
 syncControlsSticky();
 els.prev.addEventListener("click", () => { page--; render(); window.scrollTo({ top: 0 }); });
 els.next.addEventListener("click", () => { page++; render(); window.scrollTo({ top: 0 }); });
@@ -2232,7 +2259,7 @@ $("exampleCard")?.addEventListener("click", () => {
  * (works for guests and logged-in users alike on this device; server sync is
  * a future step). Production decks are fetched once per level from the
  * public /api/pairs endpoint and cached in localStorage. */
-const SRS_KEY = "corpus_srs_v1", DECK_CACHE_KEY = "corpus_deck_v2", LEARN_DAYS_KEY = "corpus_learn_days";
+const SRS_KEY = "corpus_srs_v1", DECK_CACHE_KEY = "corpus_deck_v3", LEARN_DAYS_KEY = "corpus_learn_days";
 let learnLevel = 1, learnMode = "flash";
 let learnDeck = null, learnQueue = [], learnQueueLevel = 0, learnIdx = 0, learnSessionDone = 0;
 let learnFlipped = false, learnTest = null, learnDict = null, learnBuilding = false;
@@ -2288,7 +2315,7 @@ async function buildLearnDeck(level) {
   if (learnDeckCache[level]) { learnDeck = learnDeckCache[level]; return learnDeck; }
   try {
     const cached = JSON.parse(localStorage.getItem(DECK_CACHE_KEY) || "{}");
-    if (cached[level]?.words?.length) {
+    if (cached[level]?.words?.length && Date.now() - (cached[level].savedAt || 0) < 7 * 24 * 3600 * 1000) {
       learnDeck = { level, words: cached[level].words };
       learnDeckCache[level] = learnDeck;
       return learnDeck;
@@ -2331,7 +2358,7 @@ async function buildLearnDeck(level) {
   if (words.length) { // never cache an empty deck (would stick as "finished")
     try {
       const all = JSON.parse(localStorage.getItem(DECK_CACHE_KEY) || "{}");
-      all[level] = { words };
+      all[level] = { words, savedAt: Date.now() };
       localStorage.setItem(DECK_CACHE_KEY, JSON.stringify(all));
     } catch { /* cache is best-effort */ }
   }
@@ -2418,7 +2445,7 @@ function renderLearnCard() {
   } else if (learnMode === "dictation") {
     const done = learnDict && learnDict.idx === learnIdx;
     inner += `<span class="tag">HSK ${learnLevel}</span> <span class="tag">${esc(q.kind)}</span>
-      <p class="learn-word zh-text" style="font-size:clamp(32px,6vw,44px)">${esc(q.word)}</p>
+      ${done ? `<p class="learn-word zh-text" style="font-size:clamp(32px,6vw,44px)">${esc(q.word)}</p>` : `<p class="learn-word zh-text" style="font-size:clamp(32px,6vw,44px)" aria-hidden="true">• • •</p>`}
       <p class="hint">Ovozni tinglang va gapni pinyin bilan yozing (ohangsiz ham bo‘ladi).</p>
       <div class="learn-actions"><button class="play" type="button" style="margin-left:0" aria-label="Gapni tinglash" data-audio="${escAttr(ex.audio || "")}" data-zh="${escAttr(ex.zh)}">▶ Tinglash</button></div>
       <input id="learnDictInput" class="learn-dict-input" type="text" placeholder="pinyin: wo xihuan xuexi hanyu" aria-label="Eshitilgan gap pinyini" ${done ? "disabled" : ""} value="${done ? escAttr(learnDict.value || "") : ""}">`;
@@ -2519,13 +2546,13 @@ function learnAdvance(grade) {
 }
 document.querySelectorAll("[data-learn-level]").forEach(btn => btn.addEventListener("click", () => {
   if (learnBuilding) return; // avoid relabelling an in-flight deck build
-  document.querySelectorAll("[data-learn-level]").forEach(b => b.classList.toggle("active", b === btn));
+  document.querySelectorAll("[data-learn-level]").forEach(b => { b.classList.toggle("active", b === btn); b.setAttribute("aria-pressed", String(b === btn)); });
   learnLevel = +btn.dataset.learnLevel;
   learnQueueLevel = 0; learnTest = null; learnDict = null;
   renderLearn();
 }));
 document.querySelectorAll("[data-learn-mode]").forEach(btn => btn.addEventListener("click", () => {
-  document.querySelectorAll("[data-learn-mode]").forEach(b => b.classList.toggle("active", b === btn));
+  document.querySelectorAll("[data-learn-mode]").forEach(b => { b.classList.toggle("active", b === btn); b.setAttribute("aria-pressed", String(b === btn)); });
   learnMode = btn.dataset.learnMode;
   learnFlipped = false; learnTest = null; learnDict = null;
   renderLearnCard();
@@ -2595,6 +2622,7 @@ fetch("hsk_words.json").then(r => r.json()).then(words => {
   wordSet = new Set(words);
   maxWordLen = Math.max(1, ...[...wordSet].map(w => w.length));
   renderHeroSyntax();
+  if (currentView === "search") render(); // segmentation-dependent highlights now correct
 }).catch(() => {});
 
 (async function init() {
@@ -2690,9 +2718,12 @@ fetch("hsk_words.json").then(r => r.json()).then(words => {
       showView("login");
       setTimeout(() => setMsg("liMsg", "Admin panel uchun avval tizimga kiring.", "err"), 0);
     } else { pendingAdminView = false; showView("admin"); } // guard bounces non-admins to "mine"
-  } else if (initialQ) {
-    els.q.value = initialQ;
+  } else if (initialQ || initialParams.get("lesson") || initialParams.get("hsk")) {
+    els.q.value = initialQ || "";
     if (initialParams.get("whole") === "1") els.whole.checked = true;
+    if (initialParams.get("checked") === "1") els.onlyChecked.checked = true;
+    const hskParam = initialParams.get("hsk");
+    if (hskParam && els.level && [...els.level.options].some(o => o.value === hskParam)) els.level.value = hskParam;
     page = 0;
     showView("search");
   }
