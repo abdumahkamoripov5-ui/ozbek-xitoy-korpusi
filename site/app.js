@@ -10,7 +10,7 @@ try {
     document.documentElement.dataset.theme = "dark";
   }
 } catch { /* theme is cosmetic — ignore */ }
-/* O‘zbekcha ↔ Xitoycha multikorpus — frontend.
+/* O‘zbekcha ↔ Xitoycha parallel korpus — frontend.
  * Modes: production (Supabase Auth + /api/* serverless), local Python dev
  * server, and browser demo (no config — clearly labelled, no privileges).
  * Backend contract: docs/API.md. */
@@ -629,7 +629,7 @@ function showView(name) {
     else b.removeAttribute("aria-current");
   });
   document.querySelectorAll(".view").forEach(v => { v.hidden = v.id !== "view-" + name; });
-  if (name === "search") render();
+  if (name === "search") { render(); syncControlsSticky(); }
   if (name === "home" || name === "favorites") {
     // Search renders overwrite the brand stats line — restore the corpus total.
     if (publicStats?.total_approved != null) {
@@ -2135,6 +2135,44 @@ els.showPinyin.addEventListener("change", render);
 els.kwic?.addEventListener("change", render);
 els.syntax?.addEventListener("change", render);
 $("clearSearch")?.addEventListener("click", resetSearch);
+/* Sticky search controls: keep the panel pinned under the (shrinking)
+ * header while scrolling; on small screens it compacts to the search
+ * box + a Filtrlar toggle so results stay visible. */
+const controlsEl = document.querySelector("#view-search .controls");
+const filtersToggleBtn = $("filtersToggleBtn");
+let controlsTop = 0, controlsTicking = false;
+function syncControlsSticky() {
+  if (!controlsEl) return;
+  const headerH = document.querySelector(".site-header")?.offsetHeight || 0;
+  document.documentElement.style.setProperty("--controls-top", `${headerH + 8}px`);
+  const rect = controlsEl.getBoundingClientRect();
+  // Only measure in natural flow (below the pinned position) — measuring a
+  // pinned element would make the threshold grow with scroll.
+  if (rect.height > 0 && !controlsEl.classList.contains("is-compact") && rect.top > headerH + 16) {
+    controlsTop = rect.top + window.scrollY;
+  }
+  const stuck = rect.height > 0 && window.scrollY > controlsTop - headerH - 8;
+  controlsEl.classList.toggle("is-stuck", stuck);
+  const mobile = window.matchMedia("(max-width: 900px)").matches;
+  controlsEl.classList.toggle("is-compact", stuck && mobile);
+  if (!stuck) {
+    controlsEl.classList.remove("is-expanded");
+    if (filtersToggleBtn) filtersToggleBtn.setAttribute("aria-expanded", "false");
+  }
+}
+function queueControlsSync() {
+  if (controlsTicking) return;
+  controlsTicking = true;
+  requestAnimationFrame(() => { syncControlsSticky(); controlsTicking = false; });
+}
+window.addEventListener("scroll", queueControlsSync, { passive: true });
+window.addEventListener("resize", queueControlsSync);
+window.addEventListener("load", queueControlsSync);
+filtersToggleBtn?.addEventListener("click", () => {
+  const open = controlsEl?.classList.toggle("is-expanded");
+  filtersToggleBtn.setAttribute("aria-expanded", String(Boolean(open)));
+});
+syncControlsSticky();
 els.prev.addEventListener("click", () => { page--; render(); window.scrollTo({ top: 0 }); });
 els.next.addEventListener("click", () => { page++; render(); window.scrollTo({ top: 0 }); });
 $("minePrev").addEventListener("click", () => { minePage = Math.max(1, minePage - 1); renderMine(); });
@@ -2669,15 +2707,15 @@ let ambientCtx = null, ambientMaster = null, ambientTimer = null, ambientDucked 
 let ambientOn = true;
 try { ambientOn = localStorage.getItem("corpus_ambient") !== "off"; } catch {}
 const AMBIENT_BASE = .14, AMBIENT_DUCK = .045;
-function ambientPluck(freq) {
-  const t = ambientCtx.currentTime + .03;
+function ambientPluck(freq, vel = 1, when = 0) {
+  const t = ambientCtx.currentTime + .03 + when;
   const osc = ambientCtx.createOscillator();
   osc.type = "triangle";
   osc.frequency.setValueAtTime(freq, t);
   osc.frequency.exponentialRampToValueAtTime(freq * .996, t + .8);
   const g = ambientCtx.createGain();
   g.gain.setValueAtTime(0, t);
-  g.gain.linearRampToValueAtTime(.5, t + .012);
+  g.gain.linearRampToValueAtTime(.5 * vel, t + .012);
   g.gain.exponentialRampToValueAtTime(.0001, t + 1.15);
   osc.connect(g); g.connect(ambientMaster);
   const sparkle = ambientCtx.createOscillator();
@@ -2711,10 +2749,33 @@ function ambientStart() {
       const o = ambientCtx.createOscillator(); o.type = "triangle"; o.frequency.value = f;
       o.connect(padGain); o.start();
     }
-    const SCALE = [293.66, 329.63, 369.99, 440, 493.88, 587.33, 659.25, 739.99, 880];
-    const pluck = () => { if (Math.random() < .85) ambientPluck(SCALE[(Math.random() * SCALE.length) | 0]); };
-    pluck();
-    ambientTimer = setInterval(pluck, 1900);
+    // A calm folk-inspired pentatonic melody (D gong mode), looped with a
+    // higher-octave variation and occasional guzheng-style glissandi.
+    const D4 = 293.66, E4 = 329.63, FS4 = 369.99, A4 = 440, B4 = 493.88,
+      D5 = 587.33, E5 = 659.25, FS5 = 739.99, A5 = 880;
+    const MELODY = [
+      A4, FS4, E4, D4, E4, FS4, A4, null,
+      B4, A4, FS4, E4, FS4, E4, D4, null,
+      A4, B4, D5, B4, A4, FS4, E4, null,
+      FS4, E4, D4, null, null, null, null, null,
+      A5, FS5, E5, D5, E5, FS5, A5, null,
+      B4, A4, FS4, E4, FS4, E4, D4, null,
+      D5, B4, A4, FS4, A4, B4, FS5, null,
+      E5, D5, A4, FS4, D4, null, null, null,
+    ];
+    const GLISS = [D4, E4, FS4, A4, B4, D5, E5, FS5];
+    let mIdx = 0;
+    const step = () => {
+      const f = MELODY[mIdx % MELODY.length];
+      if (mIdx % MELODY.length === 0 && Math.random() < .3) {
+        GLISS.forEach((gf, i) => ambientPluck(gf, .5, i * .045));
+      } else if (f) {
+        ambientPluck(f, .8 + Math.random() * .3);
+      }
+      mIdx++;
+    };
+    step();
+    ambientTimer = setInterval(step, 470);
   }
   ambientCtx.resume().catch(() => {});
   ambientMaster.gain.setTargetAtTime(ambientDucked ? AMBIENT_DUCK : AMBIENT_BASE, ambientCtx.currentTime, 1.1);
@@ -2749,7 +2810,9 @@ if (ambientOn) {
   ambientStart(); // may stay suspended until the first gesture (autoplay policy)
   const kick = () => { if (ambientOn) ambientStart(); };
   window.addEventListener("pointerdown", kick);
+  window.addEventListener("touchstart", kick, { passive: true });
   window.addEventListener("keydown", kick);
+  window.addEventListener("focus", kick);
 }
 document.addEventListener("visibilitychange", () => {
   if (!ambientCtx) return;
