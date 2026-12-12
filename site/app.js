@@ -189,9 +189,27 @@ async function reportPair(key) {
   if (reason == null) return;
   const clean = reason.trim();
   if (!clean) { toast("Sabab yozing.", "err"); return; }
+  let suggestedZh = null, suggestedUz = null;
+  if (window.confirm("Tuzatilgan variantni ham yuborasizmi? Admin tasdiqlasa, korpusdagi juftlik yangilanadi. (Bekor = faqat xabar)")) {
+    suggestedZh = window.prompt("To'g'ri xitoycha variant:", row.zh)?.trim() || null;
+    suggestedUz = window.prompt("To'g'ri o'zbekcha tarjima:", row.uz)?.trim() || null;
+  }
   try {
-    await apiRequest("/api/reports", { method: "POST", body: { pair_id: Number(row.id), reason: clean } });
-    toast("Xabar yuborildi. Admin ko'rib chiqadi.", "ok");
+    const r = await apiRequest("/api/reports", {
+      method: "POST",
+      body: {
+        pair_id: Number(row.id), reason: clean,
+        ...(suggestedZh ? { suggested_zh: suggestedZh } : {}),
+        ...(suggestedUz ? { suggested_uz: suggestedUz } : {}),
+      },
+    });
+    toast(
+      (suggestedZh || suggestedUz) && r.suggestion_saved === false
+        ? "Xabar yuborildi. (Tuzatish taklifi hozircha saqlanmadi — admin faqat xabarni ko'radi.)"
+        : (suggestedZh || suggestedUz)
+          ? "Xabar yuborildi. Tuzatish admin tasdiqlagach korpusga qo'llanadi."
+          : "Xabar yuborildi. Admin ko'rib chiqadi.",
+      "ok");
   } catch (e) {
     toast(`Xabar yuborilmadi: ${e.message}`, "err");
   }
@@ -227,6 +245,8 @@ function renderFavorites() {
       <div class="meta">
         ${f.hsk ? `<span class="tag">HSK ${f.hsk}</span>` : ""}
         ${f.target_word ? `<span class="tag">so‘z: ${esc(f.target_word)}</span>` : ""}
+      </div>
+      <div class="fav-actions">
         <label class="fav-coll-wrap">To‘plam:
           <select class="fav-coll-sel" data-fav-coll="${escAttr(f.key)}" aria-label="To'plam">
             <option value="">Umumiy</option>
@@ -610,14 +630,14 @@ function showView(name) {
   });
   document.querySelectorAll(".view").forEach(v => { v.hidden = v.id !== "view-" + name; });
   if (name === "search") render();
-  if (name === "home") {
+  if (name === "home" || name === "favorites") {
     // Search renders overwrite the brand stats line — restore the corpus total.
     if (publicStats?.total_approved != null) {
       els.stats.textContent = `${Number(publicStats.total_approved).toLocaleString()} tasdiqlangan juftlik · HSK 3.0 (2021) · pinyin va ovoz`;
     } else if (DATA.length) {
       els.stats.textContent = `${DATA.length.toLocaleString()} gap juftligi · HSK 3.0 (2021) · pinyin va ovoz`;
     }
-    if (productionApi && !publicStats) loadPublicStats();
+    if (name === "home" && productionApi && !publicStats) loadPublicStats();
   }
   if (name === "stats") renderStats();
   if (name === "mine") renderMine();
@@ -1533,6 +1553,8 @@ function renderReportsList(items) {
     ${r.pair ? pairCard(r.pair) : '<div class="empty">(juftlik topilmadi)</div>'}
     <div class="admin-act report-act" data-report-id="${r.id}">
       <p class="hint">Xabar: ${esc(r.reason)} — ${esc(r.reporter_name || "Foydalanuvchi")} · ${esc(r.created_at ? String(r.created_at).slice(0, 16).replace("T", " ") : "")}</p>
+      ${(r.suggested_zh || r.suggested_uz) ? `<p class="hint">Tuzatish taklifi:<br>${r.suggested_zh ? `ZH: ${esc(r.suggested_zh)}<br>` : ""}${r.suggested_uz ? `UZ: ${esc(r.suggested_uz)}` : ""}</p>` : ""}
+      ${(r.suggested_zh || r.suggested_uz) ? `<button type="button" class="btn-primary small report-apply">Tuzatishni qo'llash</button>` : ""}
       <button type="button" class="approve report-resolve">✓ Yechilgan</button>
       <button type="button" class="reject report-dismiss">E’tiborsiz qoldirish</button>
       ${r.pair ? `<button type="button" class="btn-ghost small report-retract" data-pair="${r.pair.id}">Juftlikni rad etish</button>` : ""}
@@ -1549,6 +1571,20 @@ function renderReportsList(items) {
         box.querySelectorAll("button").forEach(b => { b.disabled = false; });
       }
     };
+    box.querySelector(".report-apply")?.addEventListener("click", async () => {
+      if (!window.confirm("Tuzatish korpusdagi juftlikka qo'llanadi. Davom etasizmi?")) return;
+      box.querySelectorAll("button").forEach(b => { b.disabled = true; });
+      try {
+        await apiRequest(`/api/admin/reports/${reportId}`, { method: "PATCH", body: { status: "resolved", apply_suggestion: true } });
+        apiRows = null; apiSearchKey = "";
+        await loadPublicStats(true);
+        await renderProductionAdmin();
+        toast("Tuzatish korpusga qo'llandi.", "ok");
+      } catch (e) {
+        toast(`Qo'llab bo'lmadi: ${e.message}`, "err");
+        box.querySelectorAll("button").forEach(b => { b.disabled = false; });
+      }
+    });
     box.querySelector(".report-resolve")?.addEventListener("click", () => act("resolved"));
     box.querySelector(".report-dismiss")?.addEventListener("click", () => act("dismissed"));
     box.querySelector(".report-retract")?.addEventListener("click", async () => {
@@ -2526,6 +2562,13 @@ fetch("hsk_words.json").then(r => r.json()).then(words => {
         if (currentUser) profile = await fetchProfile(currentUser).catch(() => profile);
         return;
       }
+      if (event === "INITIAL_SESSION") {
+        // Restored session on page load: update UI state only — never yank
+        // the visitor from the landing view to Search.
+        profile = currentUser ? await fetchProfile(currentUser).catch(() => profile) : null;
+        setSessionUI();
+        return;
+      }
       profile = currentUser ? await fetchProfile(currentUser) : null;
       setSessionUI();
       const ae = document.activeElement;
@@ -2545,7 +2588,7 @@ fetch("hsk_words.json").then(r => r.json()).then(words => {
         if (event === "SIGNED_IN") trySyncFavorites();
       }
     });
-    setSessionUI(true);
+    setSessionUI();
     fillProfile();
     await loadData();
     trySyncFavorites();
@@ -2562,11 +2605,11 @@ fetch("hsk_words.json").then(r => r.json()).then(words => {
         profile = data.profile || null;
       }
     } catch {}
-    setSessionUI(true);
+    setSessionUI();
     fillProfile();
     await loadData();
   } else if (productionApi) {
-    setSessionUI(true);
+    setSessionUI();
     $("authNotice").hidden = false;
     $("authNotice").textContent = "Autentifikatsiya sozlanmagan. Tizimga kirish uchun Supabase URL va public anon kalit kerak.";
     fillProfile();
@@ -2574,7 +2617,7 @@ fetch("hsk_words.json").then(r => r.json()).then(words => {
   } else {
     const demo = demoSessionUser();
     if (demo) currentUser = { email: demo.email, name: demo.name, occupation: demo.occupation, role: demo.role || "user" };
-    setSessionUI(true);
+    setSessionUI();
     fillProfile();
     await loadData();
   }

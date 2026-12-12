@@ -397,7 +397,7 @@ main { flex: 1; width: 100%; position: relative; z-index: 1; }
 .domain-chips .chip:hover b { color: #fff; }
 
 /* ---------- pair cards ---------- */
-#list, .admin-main, .admin-list { display: grid; gap: 14px; max-width: 1040px; margin: 22px auto; padding: 0 24px; }
+#list, #favList, .admin-main, .admin-list { display: grid; gap: 14px; max-width: 1040px; margin: 22px auto; padding: 0 24px; }
 .admin-list { margin: 0 auto; padding: 0; width: 100%; }
 .pair {
   padding: 19px; border: 1px solid var(--line); border-radius: calc(var(--radius) + 4px);
@@ -856,7 +856,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .controls .searchbox input { font-size: 16px; }
   .authbar button, .btn-ghost, .theme-btn, .pager button { min-height: 44px; }
   .tabs { -webkit-mask-image: linear-gradient(90deg, #000 84%, transparent); mask-image: linear-gradient(90deg, #000 84%, transparent); }
-  #list, .admin-main { margin: 14px auto; padding-inline: 14px; }
+  #list, #favList, .admin-main { margin: 14px auto; padding-inline: 14px; }
   .pair { padding: 14px; border-radius: 14px; }
   .cols { grid-template-columns: 1fr; gap: 8px; }
   .maintext, .zh-col .maintext { font-size: 17.5px; }
@@ -919,9 +919,16 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .bulk-check { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; cursor: pointer; }
 .bulk-check input { width: 18px; height: 18px; accent-color: var(--accent); }
 .report-act p { margin: 0 0 8px; }
+.fav-actions {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line);
+}
+.fav-actions .play { margin-left: auto; }
 @media (max-width: 640px) {
   .fav-btn, .report-btn { min-height: 44px; min-width: 44px; }
   .fav-coll-sel { min-height: 44px; }
+  .fav-coll-wrap { flex: 1 1 100%; }
+  .fav-coll-wrap .fav-coll-sel { flex: 1; width: 100%; min-width: 0; }
   .bulk-check input { width: 22px; height: 22px; }
 }
 

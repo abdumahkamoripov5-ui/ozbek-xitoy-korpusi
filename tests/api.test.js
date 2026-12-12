@@ -371,6 +371,36 @@ test("reports: user files a report, admin lists and resolves it", async () => {
   assert.equal(asUser.status, 403);
 });
 
+test("reports: admin applies a suggested correction to the pair", async () => {
+  const made = await call(reports, {
+    method: "POST", token: "user-token",
+    body: { pair_id: 2, reason: "tarjima aniq emas", suggested_uz: "U mening o'qituvchimdir." },
+  });
+  assert.equal(made.status, 201);
+  assert.equal(made.json.suggestion_saved, true);
+  const applied = await call(adminReports, {
+    method: "PATCH", token: "admin-token", query: { id: String(made.json.report.id) },
+    body: { status: "resolved", apply_suggestion: true },
+  });
+  assert.equal(applied.status, 200);
+  const pair = await call(pairById, { query: { id: "2" } });
+  assert.equal(pair.status, 200);
+  assert.equal(pair.json.pair.uz, "U mening o'qituvchimdir.");
+  // Without a suggestion in the report, applying is a 400.
+  const noSugg = await call(reports, { method: "POST", token: "user-token", body: { pair_id: 2, reason: "oddiy xabar" } });
+  assert.equal(noSugg.status, 201);
+  const bad = await call(adminReports, {
+    method: "PATCH", token: "admin-token", query: { id: String(noSugg.json.report.id) },
+    body: { status: "resolved", apply_suggestion: true },
+  });
+  assert.equal(bad.status, 400);
+  const dismissed = await call(adminReports, {
+    method: "PATCH", token: "admin-token", query: { id: String(noSugg.json.report.id) },
+    body: { status: "dismissed" },
+  });
+  assert.equal(dismissed.status, 200);
+});
+
 test("admin quality counters require admin", async () => {
   const anon = await call(adminQuality);
   assert.equal(anon.status, 401);
