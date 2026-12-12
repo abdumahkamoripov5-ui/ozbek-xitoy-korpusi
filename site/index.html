@@ -49,6 +49,7 @@
     <button type="button" data-view="mine">Mening hissalarim</button>
     <button type="button" data-view="admin" id="tabAdmin" hidden>Admin</button>
     <button type="button" data-view="profile">Profil</button>
+    <button type="button" data-view="favorites">Sevimlilar</button>
     <button type="button" data-view="about">Korpus haqida</button>
   </nav>
 </header>
@@ -366,6 +367,19 @@
 </section>
 
 <!-- ============ ADMIN ============ -->
+<section id="view-favorites" class="view" hidden>
+  <div class="page-head">
+    <h2>Sevimli gaplar</h2>
+    <p>Saqlangan juftliklaringiz. Qidiruv natijalaridagi ☆ tugmasi bilan shu yerga qo'shing, to'plamlarga ajratib takrorlang.</p>
+  </div>
+  <div class="controls fav-controls" role="search">
+    <select id="favCollection" aria-label="To'plam bo'yicha saralash"><option value="">Barcha to'plamlar</option></select>
+    <button type="button" id="favNewCollection" class="btn-ghost small">+ Yangi to'plam</button>
+    <span id="favCount" class="hint" role="status" aria-live="polite"></span>
+  </div>
+  <main id="favList" aria-label="Sevimli gaplar" aria-live="polite"></main>
+</section>
+
 <section id="view-admin" class="view" hidden>
   <div class="mine-wrap">
     <div class="page-head left"><h2>Admin paneli</h2></div>
@@ -374,7 +388,9 @@
       <button type="button" class="active" data-admin-view="queue">Tekshiruv navbati <span class="admin-badge" id="adminPendingBadge" hidden></span></button>
       <button type="button" data-admin-view="pairs">Barcha juftliklar</button>
       <button type="button" data-admin-view="users">Foydalanuvchilar</button>
+      <button type="button" data-admin-view="reports">Xabarlar <span class="admin-badge" id="adminReportsBadge" hidden></span></button>
     </nav>
+    <p id="adminQuality" class="hint" role="status"></p>
     <div id="adminOverview" class="stat-cards admin-overview" aria-label="Admin ko‘rsatkichlari">
       <div class="stat-card"><span class="num">—</span><span class="lbl">Kutilmoqda</span></div>
       <div class="stat-card"><span class="num">—</span><span class="lbl">Tasdiqlangan</span></div>
@@ -382,6 +398,11 @@
       <div class="stat-card"><span class="num">—</span><span class="lbl">Foydalanuvchilar</span></div>
     </div>
     <section class="admin-panel" data-admin-panel="queue">
+      <div class="bulk-bar" id="bulkBar" hidden>
+        <span id="bulkCount"></span>
+        <button type="button" id="bulkApproveBtn" class="btn-primary small">Tanlanganlarni tasdiqlash</button>
+        <button type="button" id="bulkRejectBtn" class="btn-ghost small">Tanlanganlarni rad etish</button>
+      </div>
       <div id="spAdminList" class="admin-list"></div>
       <nav class="pager" aria-label="Tekshiruv navbati sahifalari">
         <button id="adminPrev" type="button">← Oldingi</button>
@@ -424,6 +445,9 @@
         <span id="pairsPageInfo"></span>
         <button id="pairsNext" type="button">Keyingi →</button>
       </nav>
+    </section>
+    <section class="admin-panel" data-admin-panel="reports" hidden>
+      <div id="adminReportsList" class="admin-list"></div>
     </section>
     <section class="admin-panel" data-admin-panel="users" hidden>
       <div id="adminUsersList" class="admin-list"></div>

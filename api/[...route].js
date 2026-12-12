@@ -24,6 +24,11 @@ const routes = {
   "/api/auth/login": () => require("../lib/handlers/authLogin"),
   "/api/auth/logout": () => require("../lib/handlers/authLogout"),
   "/api/auth/reset-request": () => require("../lib/handlers/authResetRequest"),
+  "/api/favorites": () => require("../lib/handlers/favorites"),
+  "/api/collections": () => require("../lib/handlers/collections"),
+  "/api/reports": () => require("../lib/handlers/reports"),
+  "/api/admin/reports": () => require("../lib/handlers/adminReports"),
+  "/api/admin/quality": () => require("../lib/handlers/adminQuality"),
   "/api/word": () => require("../lib/handlers/wordPage"),
   "/api/sitemap": () => require("../lib/handlers/sitemap"),
 };
@@ -84,6 +89,12 @@ async function dispatch(req, res) {
 
   m = /^\/api\/pairs\/(\d+)$/.exec(path);
   if (m) { req.query.id = m[1]; return require("../lib/handlers/pairById")(req, res); }
+
+  m = /^\/api\/admin\/reports\/(\d+)$/.exec(path);
+  if (m && req.method === "PATCH") {
+    req.query.id = m[1];
+    return require("../lib/handlers/adminReports")(req, res);
+  }
 
   m = /^\/api\/admin\/pairs\/(\d+)\/(approve|reject)$/.exec(path);
   if (m) {

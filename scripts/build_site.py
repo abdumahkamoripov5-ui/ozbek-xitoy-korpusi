@@ -43,7 +43,7 @@ def _transform(r, num_id, uid, origin):
         "zh_seg": r.get("zh_seg") or segment(zh),
         "pinyin": r.get("pinyin", ""),
         "uz": r.get("uz", ""),
-        "hsk": r.get("hsk") or sentence_hsk(zh),
+        "hsk": r.get("hsk") or r.get("hsk_level") or sentence_hsk(zh),
         "domain": r.get("domain", ""),
         "source": source,
         "license": license_,

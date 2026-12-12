@@ -98,12 +98,12 @@ def build():
         if lesson is None:
             lessons.append({"id": f"{book}-supp", "book": book, "lesson": None,
                             "title": "补充词汇", "title_en": "Supplementary Vocabulary",
-                            "words": sorted(g["words"], key=_strip_acc)})
+                            "words": sorted(g["words"])})
         else:
             title, title_en = TITLES[book][lesson - 1]
             lessons.append({"id": f"{book}-{lesson}", "book": book, "lesson": lesson,
                             "title": title, "title_en": title_en,
-                            "words": sorted(g["words"], key=_strip_acc)})
+                            "words": sorted(g["words"])})
     text = json.dumps(lessons, ensure_ascii=False, indent=1) + "\n"
     (ROOT / "lib" / "hsk_lessons.json").write_text(text, encoding="utf-8")
     (ROOT / "site" / "hsk_lessons.json").write_text(text, encoding="utf-8")

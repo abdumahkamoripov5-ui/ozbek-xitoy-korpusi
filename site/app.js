@@ -56,12 +56,17 @@ function grabEls() {
 }
 grabEls();
 let lessonWordsById = new Map(); // lesson id -> Set of textbook words (offline filter)
+function lessonLoadFailed() {
+  if (!els.lesson) return;
+  els.lesson.disabled = true;
+  els.lesson.innerHTML = '<option value="">Darslar yuklanmadi</option>';
+}
 async function loadLessons() {
   try {
     const resp = await fetch("hsk_lessons.json");
-    if (!resp.ok) return;
+    if (!resp.ok) { lessonLoadFailed(); return; }
     const lessons = await resp.json();
-    if (!Array.isArray(lessons) || !lessons.length || !els.lesson) return;
+    if (!Array.isArray(lessons) || !lessons.length || !els.lesson) { lessonLoadFailed(); return; }
     const byBook = new Map();
     for (const les of lessons) {
       lessonWordsById.set(les.id, new Set(les.words || []));
@@ -77,11 +82,163 @@ async function loadLessons() {
       }
       html += "</optgroup>";
     }
+    const prevLesson = els.lesson.value;
     els.lesson.innerHTML = html;
+    if (prevLesson && lessonWordsById.has(prevLesson)) els.lesson.value = prevLesson;
     render();
-  } catch { /* filter stays with the default option only */ }
+  } catch { lessonLoadFailed(); }
 }
 loadLessons();
+
+/* ---------------- favorites & collections ----------------
+ * Local-first (localStorage works in every mode incl. guests); when the
+ * Supabase-backed API is available (production + signed in + migration
+ * applied) favorites sync to /api/favorites instead. */
+const FAV_LS_KEY = "corpus_favorites_v1", COLL_LS_KEY = "corpus_collections_v1";
+let favMode = "local"; // "local" | "api"
+let favByKey = new Map(); // key -> snapshot record
+let favCollections = []; // collection names
+let rowByKey = new Map(); // fav key -> last painted row (toggle/report lookups)
+function favKeyOf(r) { return r.uid ? `u:${r.uid}` : (r.id != null ? `id:${r.id}` : `zh:${r.zh}`); }
+function favSnapshot(r) {
+  return {
+    key: favKeyOf(r), pair_id: r.id != null ? Number(r.id) : null, fav_id: null,
+    zh: r.zh || r.zh_hans || "", uz: r.uz || "", pinyin: r.pinyin || "",
+    target_word: r.target_word || "", hsk: r.hsk || null, domain: r.domain || "",
+    audio: r.audio || "", collection: "", note: "", ts: Date.now(),
+  };
+}
+function favLoadLocal() {
+  try {
+    const items = JSON.parse(localStorage.getItem(FAV_LS_KEY) || "[]");
+    favByKey = new Map(items.filter(x => x && x.key).map(x => [x.key, x]));
+    favCollections = JSON.parse(localStorage.getItem(COLL_LS_KEY) || "[]");
+  } catch { favByKey = new Map(); favCollections = []; }
+}
+function favSaveLocal() {
+  try {
+    localStorage.setItem(FAV_LS_KEY, JSON.stringify([...favByKey.values()]));
+    localStorage.setItem(COLL_LS_KEY, JSON.stringify(favCollections));
+  } catch { /* storage unavailable — favorites live in memory only */ }
+}
+function favIsTableMissing(e) { return e?.payload?.code === "TABLE_MISSING" || e?.status === 503; }
+async function trySyncFavorites() {
+  if (!productionApi || !currentUser) return;
+  try {
+    const r = await apiRequest("/api/favorites");
+    favMode = "api";
+    favByKey = new Map();
+    for (const f of (r.favorites || [])) {
+      if (!f.pair) continue;
+      const snap = favSnapshot(f.pair);
+      snap.fav_id = f.id; snap.collection = f.collection || ""; snap.note = f.note || "";
+      snap.ts = f.created_at ? (Date.parse(f.created_at) || Date.now()) : Date.now();
+      favByKey.set(snap.key, snap);
+    }
+    const cols = await apiRequest("/api/collections").catch(() => null);
+    if (cols?.collections) favCollections = [...new Set(cols.collections.map(c => c.name))];
+    favSaveLocal(); paintFavStates();
+    if (currentView === "favorites") renderFavorites();
+  } catch { /* table missing / offline: local mode stays */ }
+}
+function paintFavStates() {
+  document.querySelectorAll("[data-fav-toggle]").forEach(b => {
+    const on = favByKey.has(b.dataset.favToggle);
+    b.classList.toggle("is-fav", on);
+    b.textContent = on ? "★" : "☆";
+    b.setAttribute("aria-pressed", String(on));
+  });
+}
+async function toggleFavorite(key) {
+  const existing = favByKey.get(key);
+  if (existing) {
+    favByKey.delete(key);
+    paintFavStates();
+    if (currentView === "favorites") renderFavorites();
+    favSaveLocal();
+    toast("Sevimlilardan olib tashlandi");
+    if (favMode === "api" && existing.fav_id != null) {
+      try { await apiRequest(`/api/favorites?id=${existing.fav_id}`, { method: "DELETE" }); }
+      catch { /* local removal stands; server copy may drift until next sync */ }
+    }
+    return;
+  }
+  const row = rowByKey.get(key);
+  if (!row) return;
+  const snap = favSnapshot(row);
+  favByKey.set(key, snap);
+  paintFavStates();
+  favSaveLocal();
+  toast("Sevimlilarga qo'shildi ★");
+  if (favMode === "api" && snap.pair_id != null) {
+    try {
+      const r = await apiRequest("/api/favorites", { method: "POST", body: { pair_id: snap.pair_id, collection: snap.collection || undefined } });
+      if (r.favorite) snap.fav_id = r.favorite.id;
+      favSaveLocal();
+    } catch (e) {
+      if (favIsTableMissing(e)) { favMode = "local"; }
+      else { favByKey.delete(key); paintFavStates(); favSaveLocal(); toast(`Qo'shib bo'lmadi: ${e.message}`, "err"); }
+    }
+  }
+}
+async function reportPair(key) {
+  const row = rowByKey.get(key);
+  if (!row) return;
+  if (!currentUser) { toast("Xabar yuborish uchun avval kiring.", "err"); showView("login"); return; }
+  const reason = window.prompt("Nimasi noto'g'ri? (tarjima, pinyin, ovoz...)");
+  if (reason == null) return;
+  const clean = reason.trim();
+  if (!clean) { toast("Sabab yozing.", "err"); return; }
+  try {
+    await apiRequest("/api/reports", { method: "POST", body: { pair_id: Number(row.id), reason: clean } });
+    toast("Xabar yuborildi. Admin ko'rib chiqadi.", "ok");
+  } catch (e) {
+    toast(`Xabar yuborilmadi: ${e.message}`, "err");
+  }
+}
+function renderFavorites() {
+  const list = $("favList");
+  if (!list) return;
+  const sel = $("favCollection");
+  const cur = sel?.value || "";
+  const names = [...new Set([...favCollections, ...[...favByKey.values()].map(f => f.collection).filter(Boolean)])].sort();
+  if (sel) {
+    sel.innerHTML = '<option value="">Barcha to\'plamlar</option>'
+      + names.map(n => `<option value="${escAttr(n)}"${n === cur ? " selected" : ""}>${esc(n)}</option>`).join("");
+  }
+  const items = [...favByKey.values()]
+    .filter(f => !cur || f.collection === cur)
+    .sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  const countEl = $("favCount");
+  if (countEl) countEl.textContent = favByKey.size ? `${favByKey.size} ta sevimli gap` : "";
+  if (!items.length) {
+    list.innerHTML = `<div class="empty">Hali sevimli gaplar yo‘q. Qidiruv natijalaridagi ☆ tugmasini bosing.</div>`;
+    return;
+  }
+  list.innerHTML = items.map(f => `
+    <article class="pair fav-item">
+      <div class="cols">
+        <div class="col zh-col"><div class="lang zh">Xitoycha (X)</div>
+          <div class="maintext zh-text">${esc(f.zh)}</div>
+          ${f.pinyin ? `<div class="pinyin">${esc(f.pinyin)}</div>` : ""}</div>
+        <div class="col uz-col"><div class="lang uz">O‘zbekcha (Y)</div>
+          <div class="maintext">${esc(f.uz)}</div></div>
+      </div>
+      <div class="meta">
+        ${f.hsk ? `<span class="tag">HSK ${f.hsk}</span>` : ""}
+        ${f.target_word ? `<span class="tag">so‘z: ${esc(f.target_word)}</span>` : ""}
+        <label class="fav-coll-wrap">To‘plam:
+          <select class="fav-coll-sel" data-fav-coll="${escAttr(f.key)}" aria-label="To'plam">
+            <option value="">Umumiy</option>
+            ${names.map(n => `<option value="${escAttr(n)}"${f.collection === n ? " selected" : ""}>${esc(n)}</option>`).join("")}
+          </select>
+        </label>
+        <button class="play" type="button" aria-label="Xitoycha gapni tinglash" data-audio="${escAttr(f.audio || "")}" data-zh="${escAttr(f.zh)}">▶ Tinglash</button>
+        <button type="button" class="btn-ghost small" data-fav-remove="${escAttr(f.key)}">✕ Olib tashlash</button>
+      </div>
+    </article>`).join("");
+}
+favLoadLocal();
 /* Shareable search links: /?q=<so'z>&whole=1 opens search pre-filled
  * (used by the crawlable /soz/<word> pages' "batafsil qidirish" links). */
 const initialParams = new URLSearchParams(window.location.search);
@@ -453,12 +610,29 @@ function showView(name) {
   });
   document.querySelectorAll(".view").forEach(v => { v.hidden = v.id !== "view-" + name; });
   if (name === "search") render();
-  if (name === "home" && productionApi && !publicStats) loadPublicStats();
+  if (name === "home") {
+    // Search renders overwrite the brand stats line — restore the corpus total.
+    if (publicStats?.total_approved != null) {
+      els.stats.textContent = `${Number(publicStats.total_approved).toLocaleString()} tasdiqlangan juftlik · HSK 3.0 (2021) · pinyin va ovoz`;
+    } else if (DATA.length) {
+      els.stats.textContent = `${DATA.length.toLocaleString()} gap juftligi · HSK 3.0 (2021) · pinyin va ovoz`;
+    }
+    if (productionApi && !publicStats) loadPublicStats();
+  }
   if (name === "stats") renderStats();
   if (name === "mine") renderMine();
+  if (name === "favorites") renderFavorites();
   if (name === "admin") renderAdmin();
   if (name === "profile") fillProfile();
-  if (name === "learn") renderLearn();
+  if (name === "learn") {
+    // Resume an in-progress session instead of rebuilding it on every visit.
+    if (learnQueue.length && learnQueueLevel === learnLevel && learnIdx < learnQueue.length) {
+      renderLearnStats();
+      renderLearnCard();
+    } else {
+      renderLearn();
+    }
+  }
   window.scrollTo({ top: 0 });
 }
 function isAdminUser() { return profile?.role === "admin" || currentUser?.role === "admin"; }
@@ -516,6 +690,10 @@ function skeletonCards(n = 3) {
 function resetSearch() {
   els.q.value = ""; els.level.value = ""; if (els.lesson) els.lesson.value = "";
   els.whole.checked = false; els.onlyChecked.checked = false;
+  if (els.direction) els.direction.value = "zh-uz";
+  if (els.kwic) els.kwic.checked = false;
+  if (els.syntax) els.syntax.checked = false;
+  if (els.showPinyin) els.showPinyin.checked = true;
   page = 0;
   if (productionApi) { apiRows = null; apiSearchKey = ""; }
   render();
@@ -548,6 +726,11 @@ async function renderApiSearch() {
       els.list.querySelector(".retry-search")?.addEventListener("click", () => {
         apiRows = null; apiSearchKey = ""; renderApiSearch();
       });
+    } else {
+      // Display toggles (KWIC/syntax/pinyin/direction) are paint-time only and
+      // not part of the cache key — repaint cached rows so they take effect
+      // without a refetch.
+      paintResults(apiRows);
     }
     return;
   }
@@ -621,6 +804,7 @@ function paintResults(rows) {
     const right = zhLeft
       ? { lang: "O‘zbekcha (Y)", text: r.uz, kind: "uz", pinyin: "" }
       : { lang: "Xitoycha (X)", text: r.zh, kind: "zh", pinyin: r.pinyin };
+    rowByKey.set(favKeyOf(r), r);
     const kwic = els.kwic?.checked && q;
     const col = c => `
       <div class="col ${c.kind === "zh" ? "zh-col" : "uz-col"}">
@@ -640,6 +824,8 @@ function paintResults(rows) {
         ${r.checked ? '<span class="tag checked">✓ tekshirilgan</span>' : ""}
         ${r.local_pending ? '<span class="tag">Tekshiruvda (faqat bu brauzerda)</span>' : ""}
         <button class="play" type="button" aria-label="Xitoycha gapni tinglash" data-audio="${escAttr(rowAudioPath(r))}" data-zh="${escAttr(r.zh || "")}">▶ Tinglash</button>
+        <button type="button" class="fav-btn${favByKey.has(favKeyOf(r)) ? " is-fav" : ""}" data-fav-toggle="${escAttr(favKeyOf(r))}" aria-pressed="${favByKey.has(favKeyOf(r))}" aria-label="Sevimlilarga qo'shish" title="Sevimlilarga qo'shish">${favByKey.has(favKeyOf(r)) ? "★" : "☆"}</button>
+        ${productionApi ? `<button type="button" class="report-btn" data-report="${escAttr(favKeyOf(r))}" aria-label="Xato haqida xabar berish" title="Xato haqida xabar berish">⚑</button>` : ""}
       </div>
     </article>`;
   }).join("");
@@ -661,7 +847,7 @@ function failedPlayBtn(btn) {
 }
 /* Browser TTS fallback (zh-CN voice) for rows without an mp3 file — user
  * submissions, pending preview, offline use — so EVERY row can be listened to. */
-function speakZh(btn, text) {
+function speakZh(btn, text, rate = 0.92) {
   if (!text || !("speechSynthesis" in window)) return false;
   try {
     if (currentTtsBtn && currentTtsBtn !== btn) resetPlayBtn(currentTtsBtn);
@@ -670,7 +856,7 @@ function speakZh(btn, text) {
     u.lang = "zh-CN";
     const voice = window.speechSynthesis.getVoices().find(v => /^zh[-_]/i.test(v.lang));
     if (voice) u.voice = voice;
-    u.rate = 0.92;
+    u.rate = rate;
     btn.disabled = false;
     btn.textContent = "⏸ To‘xtatish";
     btn.setAttribute("aria-label", "Ovozni to‘xtatish");
@@ -1113,16 +1299,25 @@ async function renderAdmin() {
 async function renderProductionAdmin() {
   const listId = adminSection === "queue" ? "spAdminList"
     : adminSection === "pairs" ? "adminPairsList"
-      : "adminUsersList";
+      : adminSection === "reports" ? "adminReportsList"
+        : "adminUsersList";
   setMsg("spAdminMsg", "Ma’lumotlar yuklanmoqda…");
   try {
     // Overview strip (always visible) + pending badge on the queue tab.
     const statsResp = await apiRequest("/api/admin/stats").catch(() => null);
     if (statsResp) renderAdminOverview(statsResp.stats || {});
+    apiRequest("/api/admin/quality").then(r => {
+      const el = $("adminQuality");
+      if (el && r.quality) {
+        const q = r.quality;
+        el.textContent = `Sifat: target_word'siz tasdiqlanganlar: ${q.null_target} · ovozsiz: ${q.null_audio} · tekshirilmagan: ${q.unchecked} · ochiq xabarlar: ${q.open_reports}`;
+      }
+    }).catch(() => {});
     if (adminSection === "queue") {
       const response = await apiRequest(`/api/admin/pending?page=${adminPage}&limit=${PAGE}`);
       updatePager("adminPrev", "adminNext", "adminPageInfo", response.pagination);
       renderAdminPairList($("spAdminList"), response.pending || [], true);
+      updateBulkBar();
     } else if (adminSection === "pairs") {
       const params = new URLSearchParams({ page: String(pairsPage), limit: String(PAGE), sort: "-id" });
       if ($("adminStatus").value) params.set("status", $("adminStatus").value);
@@ -1132,6 +1327,9 @@ async function renderProductionAdmin() {
       const response = await apiRequest(`/api/admin/pairs?${params}`);
       updatePager("pairsPrev", "pairsNext", "pairsPageInfo", response.pagination);
       renderAdminPairList($("adminPairsList"), response.pairs || [], true);
+    } else if (adminSection === "reports") {
+      const response = await apiRequest("/api/admin/reports?status=open");
+      renderReportsList(response.reports || []);
     } else {
       const response = await apiRequest(`/api/admin/users?page=${usersPage}&limit=${PAGE}`);
       updatePager("usersPrev", "usersNext", "usersPageInfo", response.pagination);
@@ -1192,6 +1390,7 @@ function renderAdminPairList(list, items, actions) {
     return `
     ${pairCard(record)}
     <div class="admin-act" data-id="${id}">
+      ${adminSection === "queue" ? `<label class="bulk-check"><input type="checkbox" class="bulk-check-in" data-id="${id}"> Tanlash</label>` : ""}
       ${reasonInput}
       ${approveBtn}${rejectBtn}
       <button type="button" class="btn-ghost small ae-toggle">✎ Tahrirlash</button>
@@ -1200,11 +1399,11 @@ function renderAdminPairList(list, items, actions) {
   }).join("");
   list.querySelectorAll(".admin-act[data-id]").forEach(box => {
     const id = Number(box.dataset.id);
-    box.querySelector(".approve")?.addEventListener("click", () => actProductionAdmin(id, "approve"));
+    box.querySelector(".approve")?.addEventListener("click", () => actProductionAdmin(id, "approve", "", box));
     box.querySelector(".reject")?.addEventListener("click", () => {
       const reason = box.querySelector(".reject-reason-in")?.value.trim() || "";
       if (!reason) { setMsg("spAdminMsg", "Rad etish uchun sabab yozing.", "err"); toast("Rad etish uchun sabab yozing.", "err"); return; }
-      actProductionAdmin(id, "reject", reason);
+      actProductionAdmin(id, "reject", reason, box);
     });
     box.querySelector(".ae-toggle")?.addEventListener("click", () => {
       const form = list.querySelector(`.admin-edit[data-edit-id="${id}"]`);
@@ -1234,6 +1433,7 @@ function renderAdminPairList(list, items, actions) {
         });
         toast("Juftlik saqlandi.", "ok");
         setMsg("spAdminMsg", "Juftlik yangilandi.", "ok");
+        apiRows = null; apiSearchKey = "";
         await renderProductionAdmin();
         setMsg("spAdminMsg", "Juftlik yangilandi.", "ok");
       } catch (error) {
@@ -1291,8 +1491,86 @@ function renderAdminOverview(stats) {
     badge.textContent = n > 0 ? String(n) : "";
   }
 }
-async function actProductionAdmin(id, action, reason = "") {
-  const box = document.querySelector(`.admin-act[data-id="${id}"]`);
+function bulkCheckedIds() {
+  return [...document.querySelectorAll("#spAdminList .bulk-check-in:checked")].map(cb => Number(cb.dataset.id));
+}
+function updateBulkBar() {
+  const bar = $("bulkBar");
+  if (!bar) return;
+  const ids = bulkCheckedIds();
+  bar.hidden = !ids.length || adminSection !== "queue";
+  $("bulkCount").textContent = ids.length ? `${ids.length} ta tanlangan` : "";
+}
+async function bulkAct(action) {
+  const ids = bulkCheckedIds();
+  if (!ids.length) return;
+  let reason = "";
+  if (action === "reject") {
+    reason = window.prompt("Rad etish sababi (hammasiga qo'llanadi):")?.trim() || "";
+    if (!reason) { toast("Rad etish uchun sabab yozing.", "err"); return; }
+  }
+  const btn = action === "approve" ? $("bulkApproveBtn") : $("bulkRejectBtn");
+  if (btn) btn.disabled = true;
+  let ok = 0;
+  for (const id of ids) {
+    if (await actProductionAdmin(id, action, reason, null, { skipRefresh: true })) ok++;
+  }
+  if (btn) btn.disabled = false;
+  toast(`${ok}/${ids.length} ta juftlik ${action === "approve" ? "tasdiqlandi" : "rad etildi"}.`, ok ? "ok" : "err");
+  await loadPublicStats(true);
+  await renderProductionAdmin();
+}
+function renderReportsList(items) {
+  const list = $("adminReportsList");
+  const badge = $("adminReportsBadge");
+  if (badge) {
+    badge.hidden = !items.length;
+    badge.textContent = items.length ? String(items.length) : "";
+  }
+  if (!list) return;
+  if (!items.length) { list.innerHTML = '<div class="empty">Ochiq xabarlar yo‘q. 🎉</div>'; return; }
+  list.innerHTML = items.map(r => `
+    ${r.pair ? pairCard(r.pair) : '<div class="empty">(juftlik topilmadi)</div>'}
+    <div class="admin-act report-act" data-report-id="${r.id}">
+      <p class="hint">Xabar: ${esc(r.reason)} — ${esc(r.reporter_name || "Foydalanuvchi")} · ${esc(r.created_at ? String(r.created_at).slice(0, 16).replace("T", " ") : "")}</p>
+      <button type="button" class="approve report-resolve">✓ Yechilgan</button>
+      <button type="button" class="reject report-dismiss">E’tiborsiz qoldirish</button>
+      ${r.pair ? `<button type="button" class="btn-ghost small report-retract" data-pair="${r.pair.id}">Juftlikni rad etish</button>` : ""}
+    </div>`).join("");
+  list.querySelectorAll(".report-act").forEach(box => {
+    const reportId = Number(box.dataset.reportId);
+    const act = async (status) => {
+      box.querySelectorAll("button").forEach(b => { b.disabled = true; });
+      try {
+        await apiRequest(`/api/admin/reports/${reportId}`, { method: "PATCH", body: { status } });
+        await renderProductionAdmin();
+      } catch (e) {
+        toast(`Bajarilmadi: ${e.message}`, "err");
+        box.querySelectorAll("button").forEach(b => { b.disabled = false; });
+      }
+    };
+    box.querySelector(".report-resolve")?.addEventListener("click", () => act("resolved"));
+    box.querySelector(".report-dismiss")?.addEventListener("click", () => act("dismissed"));
+    box.querySelector(".report-retract")?.addEventListener("click", async () => {
+      const pairId = Number(box.querySelector(".report-retract").dataset.pair);
+      const report = items.find(x => x.id === reportId);
+      const reason = window.prompt("Rad etish sababi:", report?.reason || "")?.trim();
+      if (!reason) return;
+      try {
+        await apiRequest(`/api/admin/pairs/${pairId}/reject`, { method: "POST", body: { reject_reason: reason } });
+        await apiRequest(`/api/admin/reports/${reportId}`, { method: "PATCH", body: { status: "resolved" } });
+        apiRows = null; apiSearchKey = "";
+        await loadPublicStats(true);
+        await renderProductionAdmin();
+        toast("Juftlik rad etildi, xabar yechildi deb belgilandi.", "ok");
+      } catch (e) {
+        toast(`Bajarilmadi: ${e.message}`, "err");
+      }
+    });
+  });
+}
+async function actProductionAdmin(id, action, reason = "", boxEl = null, opts = {}) {
+  const box = boxEl || document.querySelector(`.admin-act[data-id="${id}"]`);
   box?.querySelectorAll("button").forEach(button => { button.disabled = true; });
   try {
     await apiRequest(`/api/admin/pairs/${id}/${action}`, {
@@ -1302,17 +1580,19 @@ async function actProductionAdmin(id, action, reason = "") {
     const text = action === "approve" ? "Tasdiqlandi — juftlik qidiruvga qo‘shildi." : "Juftlik rad etildi yoki korpusdan olindi.";
     setMsg("spAdminMsg", text, "ok");
     toast(text, "ok");
-    if (action === "approve") {
-      apiRows = null; apiSearchKey = "";
-      if (currentView === "search") render();
+    apiRows = null; apiSearchKey = "";
+    if (currentView === "search") render();
+    if (!opts.skipRefresh) {
+      await loadPublicStats(true);
+      await renderProductionAdmin();
     }
-    await loadPublicStats(true);
-    await renderProductionAdmin();
     setMsg("spAdminMsg", text, "ok");
+    return true;
   } catch (error) {
     setMsg("spAdminMsg", `Amal bajarilmadi: ${error.message}`, "err");
     toast(`Amal bajarilmadi: ${error.message}`, "err");
     box?.querySelectorAll("button").forEach(button => { button.disabled = false; });
+    return false;
   }
 }
 async function actLocalAdmin(id, action, reason) {
@@ -1389,8 +1669,11 @@ async function submitPair(e) {
       return;
     }
     if (supabaseClient && currentUser) {
+      // No zh_seg/target_word/audio_url: the hardened insert policy requires
+      // them NULL (the API recomputes segmentation server-side; the direct
+      // fallback leaves them for the admin/API path to fill).
       const { error } = await supabaseClient.from("pairs").insert({
-        zh, zh_seg, pinyin: pin, uz, hsk: hskVal, domain: genre, source: src,
+        zh, pinyin: pin, uz, hsk: hskVal, domain: genre, source: src,
         license: "CC BY 4.0", status: "pending", submitted_by: currentUser.id,
       });
       if (error) throw new Error(error.code === "23505"
@@ -1748,8 +2031,48 @@ $("dlTmx").addEventListener("click", event => runExport(event.currentTarget, "tm
 /* Single delegated handler for every .play button (search results, mine,
  * admin lists, add-form preview, hero example). */
 document.addEventListener("click", e => {
+  const favBtn = e.target.closest?.("[data-fav-toggle]");
+  if (favBtn) { toggleFavorite(favBtn.dataset.favToggle); return; }
+  const favRemove = e.target.closest?.("[data-fav-remove]");
+  if (favRemove) { toggleFavorite(favRemove.dataset.favRemove); return; }
+  const repBtn = e.target.closest?.("[data-report]");
+  if (repBtn) { reportPair(repBtn.dataset.report); return; }
+  if (e.target.closest?.("#bulkApproveBtn")) { bulkAct("approve"); return; }
+  if (e.target.closest?.("#bulkRejectBtn")) { bulkAct("reject"); return; }
   const btn = e.target.closest?.(".play");
   if (btn) playAudio(btn);
+});
+document.addEventListener("change", e => {
+  const collSel = e.target.closest?.("[data-fav-coll]");
+  if (collSel) {
+    const rec = favByKey.get(collSel.dataset.favColl);
+    if (!rec) return;
+    rec.collection = collSel.value;
+    favSaveLocal();
+    if (favMode === "api" && rec.fav_id != null && rec.pair_id != null) {
+      const oldId = rec.fav_id;
+      apiRequest("/api/favorites", { method: "POST", body: { pair_id: rec.pair_id, collection: rec.collection || undefined } })
+        .then(r => { if (r.favorite) rec.fav_id = r.favorite.id; favSaveLocal(); return apiRequest(`/api/favorites?id=${oldId}`, { method: "DELETE" }); })
+        .catch(() => { /* best-effort sync; local state already updated */ });
+    }
+    toast(rec.collection ? `“${rec.collection}” to‘plamiga ko‘chirildi` : "Umumiy to‘plamga ko‘chirildi");
+  }
+  if (e.target.id === "favCollection") renderFavorites();
+  if (e.target.classList?.contains("bulk-check-in")) updateBulkBar();
+});
+$("favNewCollection")?.addEventListener("click", async () => {
+  const name = window.prompt("Yangi to'plam nomi:");
+  if (name == null) return;
+  const clean = name.trim();
+  if (!clean) { toast("Nom yozing.", "err"); return; }
+  if (!favCollections.includes(clean)) favCollections.push(clean);
+  favSaveLocal();
+  if (favMode === "api") {
+    try { await apiRequest("/api/collections", { method: "POST", body: { name: clean } }); }
+    catch { /* local list already updated */ }
+  }
+  renderFavorites();
+  toast(`“${clean}” to‘plami yaratildi`, "ok");
 });
 document.querySelectorAll(".tabs button").forEach(btn =>
   btn.addEventListener("click", () => showView(btn.dataset.view)));
@@ -1839,6 +2162,7 @@ const SRS_KEY = "corpus_srs_v1", DECK_CACHE_KEY = "corpus_deck_v2", LEARN_DAYS_K
 let learnLevel = 1, learnMode = "flash";
 let learnDeck = null, learnQueue = [], learnQueueLevel = 0, learnIdx = 0, learnSessionDone = 0;
 let learnFlipped = false, learnTest = null, learnDict = null, learnBuilding = false;
+let learnGradedIdx = -1; // card index already graded in this session (mode-switch safe)
 const learnDeckCache = {};
 
 function srsLoad() { try { return JSON.parse(localStorage.getItem(SRS_KEY) || "{}"); } catch { return {}; } }
@@ -1930,11 +2254,13 @@ async function buildLearnDeck(level) {
     .sort((a, b) => a.word.localeCompare(b.word, "zh"));
   learnDeck = { level, words };
   learnDeckCache[level] = learnDeck;
-  try {
-    const all = JSON.parse(localStorage.getItem(DECK_CACHE_KEY) || "{}");
-    all[level] = { words };
-    localStorage.setItem(DECK_CACHE_KEY, JSON.stringify(all));
-  } catch { /* cache is best-effort */ }
+  if (words.length) { // never cache an empty deck (would stick as "finished")
+    try {
+      const all = JSON.parse(localStorage.getItem(DECK_CACHE_KEY) || "{}");
+      all[level] = { words };
+      localStorage.setItem(DECK_CACHE_KEY, JSON.stringify(all));
+    } catch { /* cache is best-effort */ }
+  }
   return learnDeck;
 }
 function buildLearnQueue() {
@@ -1948,7 +2274,7 @@ function buildLearnQueue() {
     ...fresh.slice(0, 20).map(word => ({ word, kind: "Yangi" })),
   ];
   learnQueueLevel = learnLevel;
-  learnIdx = 0; learnSessionDone = 0; learnFlipped = false; learnTest = null; learnDict = null;
+  learnIdx = 0; learnSessionDone = 0; learnFlipped = false; learnTest = null; learnDict = null; learnGradedIdx = -1;
 }
 function renderLearnStats() {
   const el = $("learnStats");
@@ -2072,6 +2398,10 @@ async function renderLearn() {
       await buildLearnDeck(learnLevel);
       learnQueueLevel = 0;
     }
+    if (!learnDeck?.words?.length) {
+      body.innerHTML = `<div class="empty" role="alert">Bu daraja uchun so‘zlar topilmadi (korpus yuklanmagan bo‘lishi mumkin).<br><button type="button" class="btn-ghost" data-learn-action="restart">Qayta urinish</button></div>`;
+      return;
+    }
     buildLearnQueue();
     renderLearnStats();
     renderLearnCard();
@@ -2082,6 +2412,8 @@ async function renderLearn() {
   }
 }
 function learnAdvance(grade) {
+  if (learnGradedIdx === learnIdx) return;
+  learnGradedIdx = learnIdx;
   const q = learnQueue[learnIdx];
   if (q) srsGrade(q.word, grade);
   learnSessionDone++;
@@ -2091,6 +2423,7 @@ function learnAdvance(grade) {
   renderLearnCard();
 }
 document.querySelectorAll("[data-learn-level]").forEach(btn => btn.addEventListener("click", () => {
+  if (learnBuilding) return; // avoid relabelling an in-flight deck build
   document.querySelectorAll("[data-learn-level]").forEach(b => b.classList.toggle("active", b === btn));
   learnLevel = +btn.dataset.learnLevel;
   learnQueueLevel = 0; learnTest = null; learnDict = null;
@@ -2102,7 +2435,7 @@ document.querySelectorAll("[data-learn-mode]").forEach(btn => btn.addEventListen
   learnFlipped = false; learnTest = null; learnDict = null;
   renderLearnCard();
 }));
-$("learnBody")?.addEventListener("click", e => {
+$("learnBody")?.addEventListener("click", async e => {
   const btn = e.target.closest?.("[data-learn-action]");
   if (!btn) return;
   const action = btn.dataset.learnAction;
@@ -2115,12 +2448,21 @@ $("learnBody")?.addEventListener("click", e => {
   else if (action === "goto-search") showView("search");
   else if (action === "slow") {
     const p = ex ? rowAudioPath(ex) : "";
-    if (!p) { toast("Bu gap uchun mp3 yo‘q — oddiy tinglashdan foydalaning.", "err"); return; }
-    const a = new Audio(p.startsWith("http") ? p : new URL(`../${p.replace(/^\/+/, "")}`, window.location.href).href);
-    a.playbackRate = 0.75;
-    a.play().catch(() => toast("Ovoz yuklanmadi.", "err"));
+    const clean = p.replace(/^\/+/, "");
+    const local = p.startsWith("http") ? p : new URL(`../${clean}`, window.location.href).href;
+    const raw = `https://raw.githubusercontent.com/abdumahkamoripov5-ui/ozbek-xitoy-korpusi/main/${clean}`;
+    const tryPlay = async url => { const a = new Audio(url); a.playbackRate = 0.75; await a.play(); };
+    if (p) {
+      try { await tryPlay(local); }
+      catch {
+        try { await tryPlay(raw); }
+        catch { if (!speakZh(btn, ex?.zh || "", 0.75)) toast("Ovoz yuklanmadi.", "err"); }
+      }
+    } else if (!speakZh(btn, ex?.zh || "", 0.75)) {
+      toast("Bu gap uchun mp3 yo‘q — oddiy tinglashdan foydalaning.", "err");
+    }
   } else if (action === "dict-check" || action === "dict-skip") {
-    if (!entry || !ex || (learnDict && learnDict.idx === learnIdx)) return;
+    if (!entry || !ex || learnGradedIdx === learnIdx || (learnDict && learnDict.idx === learnIdx)) return;
     const value = action === "dict-skip" ? "" : ($("learnDictInput")?.value || "");
     const norm = s => normPin(s, true).replace(/\s+/g, "");
     const ok = action === "dict-check" && value.trim() !== "" && norm(value) === norm(ex.pinyin);
@@ -2132,7 +2474,8 @@ $("learnBody")?.addEventListener("click", e => {
     learnDict = { idx: learnIdx, value, ok };
     renderLearnCard();
   } else if (action === "test-opt") {
-    if (!entry || !learnTest || learnTest.answered >= 0) return;
+    if (!entry || learnGradedIdx === learnIdx || !learnTest || learnTest.answered >= 0) return;
+    learnGradedIdx = learnIdx;
     const oi = +btn.dataset.opt;
     learnTest.answered = oi;
     const correct = !!learnTest.options[oi]?.correct;
@@ -2165,6 +2508,9 @@ fetch("hsk_words.json").then(r => r.json()).then(words => {
     const health = response.ok ? await response.json().catch(() => null) : null;
     productionApi = Boolean(health?.ok && health.mode === "production");
     localApi = Boolean(health?.ok && !productionApi);
+    // Local-server mode must win over a present Supabase config (site/config.js
+    // ships real keys): otherwise logins go to Supabase and local accounts break.
+    if (localApi && !productionApi) supabaseClient = null;
   } catch {}
 
   if (supabaseClient) {
@@ -2175,13 +2521,20 @@ fetch("hsk_words.json").then(r => r.json()).then(words => {
     } catch {}
     supabaseClient.auth.onAuthStateChange(async (event, session) => {
       currentUser = session?.user || null;
+      if (event === "TOKEN_REFRESHED") {
+        // Silent refresh: never re-render views or clobber in-progress edits.
+        if (currentUser) profile = await fetchProfile(currentUser).catch(() => profile);
+        return;
+      }
       profile = currentUser ? await fetchProfile(currentUser) : null;
       setSessionUI();
-      fillProfile();
+      const ae = document.activeElement;
+      if (!(ae && (ae.id === "pfName" || ae.id === "pfOcc"))) fillProfile();
       if (event === "SIGNED_OUT") {
         dataLoaded = false; DATA = []; apiRows = null; apiSearchKey = ""; publicStats = null;
         minePage = 1;
         showView("home");
+        await loadData(true); // Supabase-direct mode: reload public data as guest
       }
       if (currentUser) {
         if (event === "PASSWORD_RECOVERY") showView("reset");
@@ -2189,11 +2542,13 @@ fetch("hsk_words.json").then(r => r.json()).then(words => {
         else if (["home", "login", "register"].includes(currentView)) showView("search");
         renderMine();
         if (profile?.role === "admin") renderAdmin();
+        if (event === "SIGNED_IN") trySyncFavorites();
       }
     });
     setSessionUI(true);
     fillProfile();
     await loadData();
+    trySyncFavorites();
     if (currentUser) {
       renderMine();
       if (profile?.role === "admin") renderAdmin();

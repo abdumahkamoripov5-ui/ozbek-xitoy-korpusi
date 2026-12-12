@@ -57,6 +57,11 @@ const password = require("../lib/handlers/authPassword");
 const register = require("../lib/handlers/authRegister");
 const login = require("../lib/handlers/authLogin");
 const logout = require("../lib/handlers/authLogout");
+const favorites = require("../lib/handlers/favorites");
+const collections = require("../lib/handlers/collections");
+const reports = require("../lib/handlers/reports");
+const adminReports = require("../lib/handlers/adminReports");
+const adminQuality = require("../lib/handlers/adminQuality");
 
 test("health reports production mode + supabase configured", async () => {
   const r = await call(health);
@@ -297,6 +302,82 @@ test("search: lesson filter narrows by textbook lesson of target_word", async ()
   assert.equal(supp.json.pagination.total, 0); // no seed row targets a supplementary word
   const bad = await call(pairs, { query: { lesson: "9-9" } });
   assert.equal(bad.status, 400);
+});
+
+test("search: repeated query params are coerced, not a 500", async () => {
+  const r = await call(pairs, { query: { q: ["学生", "老师"], limit: "5" } });
+  assert.equal(r.status, 200);
+  assert.ok(r.json.pagination.total >= 1); // first value wins
+  const badPage = await call(pairs, { query: { page: "999999999" } });
+  assert.equal(badPage.status, 400);
+});
+
+test("validation: non-string fields and null bodies are 400, not coerced/500", async () => {
+  const badUz = await call(pairs, {
+    method: "POST", token: "user-token",
+    body: { zh: "我很好。", uz: { broken: true }, domain: "kundalik", source: "test" },
+  });
+  assert.equal(badUz.status, 400);
+  const badHsk = await call(pairs, {
+    method: "POST", token: "user-token",
+    body: { zh: "我很好。", uz: "Men yaxshiman.", domain: "kundalik", source: "test", hsk: true },
+  });
+  assert.equal(badHsk.status, 400);
+  const nullBody = await call(profile, { method: "PATCH", token: "user-token", body: null });
+  assert.equal(nullBody.status, 400);
+});
+
+test("favorites: add (idempotent), list with pair snapshot, delete; anon blocked", async () => {
+  const anon = await call(favorites);
+  assert.equal(anon.status, 401);
+  const add1 = await call(favorites, { method: "POST", token: "user-token", body: { pair_id: 1, collection: "Grammatika" } });
+  assert.equal(add1.status, 201);
+  const add2 = await call(favorites, { method: "POST", token: "user-token", body: { pair_id: 1, collection: "Grammatika" } });
+  assert.equal(add2.status, 201); // upsert-ignore-duplicates
+  const list = await call(favorites, { token: "user-token" });
+  assert.equal(list.status, 200);
+  assert.equal(list.json.favorites.length, 1);
+  assert.equal(list.json.favorites[0].pair.zh, "我是学生。");
+  const favId = list.json.favorites[0].id;
+  const del = await call(favorites, { method: "DELETE", token: "user-token", query: { id: String(favId) } });
+  assert.equal(del.status, 200);
+  const after = await call(favorites, { token: "user-token" });
+  assert.equal(after.json.favorites.length, 0);
+});
+
+test("collections: create, duplicate 409, list with counts", async () => {
+  const c1 = await call(collections, { method: "POST", token: "user-token", body: { name: "HSK1" } });
+  assert.equal(c1.status, 201);
+  const dup = await call(collections, { method: "POST", token: "user-token", body: { name: "HSK1" } });
+  assert.equal(dup.status, 409);
+  const list = await call(collections, { token: "user-token" });
+  assert.equal(list.status, 200);
+  assert.ok(list.json.collections.some(c => c.name === "HSK1"));
+});
+
+test("reports: user files a report, admin lists and resolves it", async () => {
+  const anon = await call(reports, { method: "POST", body: { pair_id: 1, reason: "tarjima xato" } });
+  assert.equal(anon.status, 401);
+  const made = await call(reports, { method: "POST", token: "user-token", body: { pair_id: 1, reason: "tarjima xato" } });
+  assert.equal(made.status, 201);
+  const reportId = made.json.report.id;
+  const mine = await call(adminReports, { token: "admin-token", query: { status: "open" } });
+  assert.equal(mine.status, 200);
+  assert.ok(mine.json.reports.some(r => r.id === reportId && r.pair && r.pair.zh === "我是学生。"));
+  const resolved = await call(adminReports, { method: "PATCH", token: "admin-token", query: { id: String(reportId) }, body: { status: "resolved" } });
+  assert.equal(resolved.status, 200);
+  assert.equal(resolved.json.report.status, "resolved");
+  const asUser = await call(adminReports, { token: "user-token", query: { status: "open" } });
+  assert.equal(asUser.status, 403);
+});
+
+test("admin quality counters require admin", async () => {
+  const anon = await call(adminQuality);
+  assert.equal(anon.status, 401);
+  const r = await call(adminQuality, { token: "admin-token" });
+  assert.equal(r.status, 200);
+  assert.ok(r.json.quality.total_approved >= 5);
+  assert.equal(r.json.quality.open_reports, 0); // resolved in the previous test
 });
 
 test("search: overlong query is rejected, hostile punctuation cannot break or()", async () => {

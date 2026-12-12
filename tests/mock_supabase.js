@@ -46,7 +46,7 @@ function seed() {
     p.uz_norm = normalizeUz(p.uz);
     p.pinyin_norm = normalizePinyin(p.pinyin);
   }
-  return { profiles, pairs, audit_logs: [] };
+  return { profiles, pairs, audit_logs: [], favorites: [], collections: [], reports: [] };
 }
 
 let db = seed();
@@ -180,7 +180,7 @@ async function handle(req, res) {
     });
   }
 
-  const m = /^\/rest\/v1\/(pairs|profiles|audit_logs)$/.exec(url.pathname);
+  const m = /^\/rest\/v1\/(pairs|profiles|audit_logs|favorites|collections|reports)$/.exec(url.pathname);
   if (!m) return send(res, 404, { message: "mock: not found " + url.pathname });
   const table = m[1];
 
@@ -209,8 +209,34 @@ async function handle(req, res) {
         row.updated_at = row.created_at;
         db.pairs.push(row);
       }
+    } else if (table === "favorites") {
+      // upsert-ignore-duplicates on (user_id, pair_id)
+      for (const row of list) {
+        const existing = db.favorites.find(f => f.user_id === row.user_id && f.pair_id === row.pair_id);
+        if (!existing) {
+          row.id = ++nextId;
+          row.created_at = new Date().toISOString();
+          db.favorites.push(row);
+        }
+      }
+      const out = list.map(row => db.favorites.find(f => f.user_id === row.user_id && f.pair_id === row.pair_id));
+      return String(req.headers.prefer || "").includes("return=representation") ? send(res, 201, out) : send(res, 201);
+    } else if (table === "collections") {
+      for (const row of list) {
+        if (db.collections.some(c => c.user_id === row.user_id && c.name === row.name)) {
+          return send(res, 409, { code: "23505", message: "duplicate collection name" });
+        }
+        row.id = ++nextId;
+        row.created_at = new Date().toISOString();
+        db.collections.push(row);
+      }
     } else {
-      for (const row of list) db[table].push(row);
+      for (const row of list) {
+        row.id = ++nextId;
+        row.created_at = row.created_at || new Date().toISOString();
+        if (table === "reports") row.status = row.status || "open"; // DB default
+        db[table].push(row);
+      }
     }
     return String(req.headers.prefer || "").includes("return=representation")
       ? send(res, 201, list) : send(res, 201);
@@ -231,6 +257,14 @@ async function handle(req, res) {
         }
       }
     }
+    return send(res, 200, matched.map(r => ({ ...r })));
+  }
+  if (req.method === "DELETE") {
+    const params = new URLSearchParams(url.searchParams);
+    params.delete("select");
+    const matched = applyQuery(db[table], params).rows;
+    const ids = new Set(matched.map(r => r.id));
+    db[table] = db[table].filter(r => !ids.has(r.id));
     return send(res, 200, matched.map(r => ({ ...r })));
   }
   return send(res, 405, { message: "mock method" });

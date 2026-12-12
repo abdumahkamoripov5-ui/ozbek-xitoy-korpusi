@@ -86,7 +86,7 @@ def build_row(rec, origin):
         "pinyin_norm": normalize_pinyin(rec.get("pinyin", "")),
         "uz": uz,
         "uz_norm": normalize_uz(uz),
-        "hsk": rec.get("hsk") or sentence_hsk(zh),
+        "hsk": rec.get("hsk") or rec.get("hsk_level") or sentence_hsk(zh),
         "domain": domain if domain in DOMAINS else None,
         "target_word": rec.get("target_word") or None,
         "source": source,

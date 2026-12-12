@@ -163,14 +163,20 @@ class Handler(SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     def translate_path(self, path):
-        # Never expose account/session/admin state through the static file handler.
+        # Static serving is limited to the public site/ and audio/ trees.
+        # Everything else (env files, data/, scripts/, backups/, dotfiles)
+        # is never exposed — a denylist here previously leaked /.env.local.
         resolved = Path(super().translate_path(path)).resolve()
         try:
-            relative = resolved.relative_to(DATA.resolve())
+            relative = resolved.relative_to(ROOT.resolve())
         except ValueError:
-            return str(resolved)
-        if not relative.parts or relative.parts[0] in PRIVATE_DATA_FILES:
-            return str(DATA / "__private_file_not_found__")
+            return str(ROOT / "__not_found__")
+        if not relative.parts:
+            return str(ROOT / "site" / "index.html")
+        if any(part.startswith(".") for part in relative.parts):
+            return str(ROOT / "__not_found__")
+        if relative.parts[0] not in ("site", "audio"):
+            return str(ROOT / "__not_found__")
         return str(resolved)
 
     def _same_origin(self):
@@ -334,8 +340,14 @@ class Handler(SimpleHTTPRequestHandler):
                 return
         try:
             data = self._body()
-        except ValueError:
-            self._json(413, {"ok": False, "error": "So‘rov hajmi juda katta"})
+        except ValueError as e:
+            msg = str(e)
+            if "juda katta" in msg:
+                self._json(413, {"ok": False, "error": "So‘rov hajmi juda katta"})
+            elif msg.startswith(("Content-Type", "JSON obyekt")):
+                self._json(400, {"ok": False, "error": msg})
+            else:  # JSONDecodeError and friends
+                self._json(400, {"ok": False, "error": "JSON o‘qib bo‘lmadi"})
             return
         except Exception:
             self._json(400, {"ok": False, "error": "JSON o‘qib bo‘lmadi"})
@@ -393,8 +405,9 @@ class Handler(SimpleHTTPRequestHandler):
             for rec in users:
                 if rec.get("id") == u["id"]:
                     rec["name"] = (data.get("name") or rec.get("name", "")).strip() or rec.get("name", "")
-                    occ = (data.get("occupation") or "").strip()
-                    rec["occupation"] = occ or None
+                    if "occupation" in data:  # partial update must not wipe it
+                        occ = (data.get("occupation") or "").strip()
+                        rec["occupation"] = occ or None
                     u.update(rec)
             write_json(USERS, users)
             self._json(200, {"ok": True, "user": public_user(u)})

@@ -73,6 +73,30 @@ length limits. `submitted_by`/`status` are forced server-side
 Success: `202 { ok:true, status:"pending", pair:{...} }`.
 If `pinyin` is omitted the server generates it (`pinyin-pro`).
 
+### Favorites & collections (auth; synced when the migration is applied)
+| Endpoint | Notes |
+|---|---|
+| `GET /api/favorites` | caller's favorites, newest first, with the pair snapshot embedded |
+| `POST /api/favorites {pair_id, collection?, note?}` | idempotent upsert on (user, pair) → `201` |
+| `DELETE /api/favorites?id=<row id>` | own row only |
+| `GET /api/collections` | caller's collections with favorite counts |
+| `POST /api/collections {name}` | create; duplicate name → `409` |
+| `DELETE /api/collections?id=<id>` | own row only (favorites keep the name snapshot) |
+Until `supabase/migrations/20261212_favorites_hardening.sql` is applied
+these answer `503 {code:"TABLE_MISSING"}` and the frontend transparently
+falls back to localStorage-only favorites.
+
+### `POST /api/reports {pair_id, reason}` (auth)
+Report a wrong approved pair (translation/pinyin/audio) for admin review.
+Inserts into `public.reports` (status `open`) + a `report.created` audit row.
+
+### Admin reports & quality (admin JWT)
+| Endpoint | Notes |
+|---|---|
+| `GET /api/admin/reports?status=open\|resolved\|dismissed\|all` | reports joined with pair + reporter name |
+| `PATCH /api/admin/reports/:id {status}` | `resolved`/`dismissed`; resolving writes a `report.resolved` audit row |
+| `GET /api/admin/quality` | counters: approved/pending, approved without `target_word`, without audio, unchecked, open reports |
+
 ### `GET /api/my/contributions?page=&limit=` (auth)
 Caller's rows, all statuses, newest first. Same row shape as pairs.
 
