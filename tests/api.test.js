@@ -286,6 +286,19 @@ test("search: whole-word applies to uzbek/pinyin, not only han", async () => {
   assert.ok(wholePin.json.data.some(row => row.id === 3), "whole pinyin xuexi should match syllable sequence xue xi");
 });
 
+test("search: lesson filter narrows by textbook lesson of target_word", async () => {
+  // HSK标准教程1 lesson 3 （你叫什么名字） words include 学生 and 老师 (seed target_words);
+  // 天气 (L12) / 学校 (L7) / 学习 rows must not match.
+  const r = await call(pairs, { query: { lesson: "1-3" } });
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.json.data.map(row => row.zh).sort(), ["我是学生。", "她是老师。"].sort());
+  const supp = await call(pairs, { query: { lesson: "1-supp" } });
+  assert.equal(supp.status, 200);
+  assert.equal(supp.json.pagination.total, 0); // no seed row targets a supplementary word
+  const bad = await call(pairs, { query: { lesson: "9-9" } });
+  assert.equal(bad.status, 400);
+});
+
 test("search: overlong query is rejected, hostile punctuation cannot break or()", async () => {
   const long = await call(pairs, { query: { q: "a".repeat(201) } });
   assert.equal(long.status, 400);

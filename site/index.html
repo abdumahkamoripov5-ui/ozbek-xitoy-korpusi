@@ -211,7 +211,7 @@
 <section id="view-search" class="view" hidden>
   <div class="page-head">
     <h2>Korpus qidiruvi</h2>
-    <p>Xitoycha, o‘zbekcha yoki pinyin bilan qidiring. Yo‘nalish, HSK darajasi va soha bo‘yicha toraytiring.</p>
+    <p>Xitoycha, o‘zbekcha yoki pinyin bilan qidiring. Yo‘nalish, HSK darajasi va dars (mavzu) bo‘yicha toraytiring.</p>
   </div>
   <div class="controls" role="search">
     <label class="searchbox">
@@ -228,7 +228,9 @@
       <option value="2">HSK 2</option>
       <option value="3">HSK 3</option>
     </select>
-    <select id="genre" aria-label="Soha"><option value="">Barcha sohalar</option></select>
+    <select id="lesson" aria-label="Dars (mavzu) bo'yicha filtr" title="HSK kitobidagi dars/mavzu">
+      <option value="">Barcha darslar</option>
+    </select>
     <label><input type="checkbox" id="whole"> Butun so‘z</label>
     <label><input type="checkbox" id="onlyChecked"> Faqat tekshirilgan</label>
     <label><input type="checkbox" id="showPinyin" checked> Pinyin</label>
@@ -504,7 +506,7 @@
     <p class="hint">«Butun so‘z» rejimi <code>zh_seg</code> bo‘yicha ishlaydi: «学生» qidirilsa, «大学生» ichidagi qism topilmaydi. Pinyin tonli ham, tonsiz ham topiladi.</p>
 
     <h3>Imkoniyatlar</h3>
-    <p><button type="button" class="linklike" data-goto="search">Qidirish</button> — iyeroglif, pinyin yoki o‘zbekcha; yo‘nalish, HSK va soha filtrlari.
+    <p><button type="button" class="linklike" data-goto="search">Qidirish</button> — iyeroglif, pinyin yoki o‘zbekcha; yo‘nalish va HSK filtrlari.
     <button type="button" class="linklike" data-goto="add">Gap qo‘shish</button> — juftlik admin tekshiruviga yuboriladi.
     Hissa holati <button type="button" class="linklike" data-goto="mine">“Mening hissalarim”</button>da ko‘rinadi.</p>
   </div>
@@ -515,7 +517,7 @@
   <div class="about">
     <h2>Yordam bo‘limi</h2>
     <h3>Qanday qidiraman?</h3>
-    <p>Qidiruv maydoniga xitoycha so‘z, pinyin (tonli yoki tonsiz) yoki o‘zbekcha so‘z yozing. Yo‘nalishni, HSK darajasini va sohani tanlab natijani toraytiring. “Butun so‘z” — xitoycha so‘zning aniq o‘zini qidiradi.</p>
+    <p>Qidiruv maydoniga xitoycha so‘z, pinyin (tonli yoki tonsiz) yoki o‘zbekcha so‘z yozing. Yo‘nalishni va HSK darajasini tanlab natijani toraytiring. “Butun so‘z” — xitoycha so‘zning aniq o‘zini qidiradi.</p>
     <h3>Gap qanday qo‘shaman?</h3>
     <p>“Gap qo‘shish” sahifasida xitoycha gap, tarjima, soha va manbani to‘ldirib yuboring. Yozuv darhol korpusga kirmaydi — admin tekshiruviga o‘tadi.</p>
     <h3>Hissam holatini qayerda ko‘raman?</h3>

@@ -9,6 +9,7 @@
     { "source": "/config.js", "destination": "/site/config.js" },
     { "source": "/data.json", "destination": "/site/data.json" },
     { "source": "/hsk_words.json", "destination": "/site/hsk_words.json" },
+    { "source": "/hsk_lessons.json", "destination": "/site/hsk_lessons.json" },
     { "source": "/admin", "destination": "/site/index.html?view=admin" },
     { "source": "/supabase.min.js", "destination": "/site/supabase.min.js" },
     { "source": "/robots.txt", "destination": "/site/robots.txt" },

@@ -1,0 +1,741 @@
+{"book": "HSK1", "level": 1, "word": "爱", "pinyin": "ài", "pos": "v.", "gloss_en": "to like, to love", "lesson": 12, "lessons": [12], "lesson_note": false, "page": 140}
+{"book": "HSK1", "level": 1, "word": "八", "pinyin": "bā", "pos": "num.", "gloss_en": "eight", "lesson": 5, "lessons": [5], "lesson_note": true, "page": 140}
+{"book": "HSK1", "level": 1, "word": "爸爸", "pinyin": "bàba", "pos": "n.", "gloss_en": "father", "lesson": 9, "lessons": [9], "lesson_note": false, "page": 140}
+{"book": "HSK1", "level": 1, "word": "北京", "pinyin": "běijīng", "pos": "", "gloss_en": "Beijing, capital of China", "lesson": 11, "lessons": [11], "lesson_note": false, "page": 145}
+{"book": "HSK1", "level": 1, "word": "杯子", "pinyin": "bēizi", "pos": "n.", "gloss_en": "cup, glass", "lesson": 8, "lessons": [8], "lesson_note": false, "page": 140}
+{"book": "HSK1", "level": 1, "word": "本", "pinyin": "běn", "pos": "m.", "gloss_en": "a measure word for books", "lesson": 10, "lessons": [10], "lesson_note": false, "page": 140}
+{"book": "HSK1", "level": 1, "word": "不", "pinyin": "bù", "pos": "adv.", "gloss_en": "no, not", "lesson": 2, "lessons": [2], "lesson_note": false, "page": 140}
+{"book": "HSK1", "level": 1, "word": "不客气", "pinyin": "bú kèqi", "pos": "", "gloss_en": "you're welcome, don't mention it", "lesson": 2, "lessons": [2], "lesson_note": false, "page": 140}
+{"book": "HSK1", "level": 1, "word": "不少", "pinyin": "bùshǎo", "pos": "adj.", "gloss_en": "quite a few, many", "lesson": 14, "lessons": [14], "lesson_note": false, "page": 146, "section": "旧字新词"}
+{"book": "HSK1", "level": 1, "word": "菜", "pinyin": "cài", "pos": "n.", "gloss_en": "dish, cuisine", "lesson": 6, "lessons": [6], "lesson_note": false, "page": 140}
+{"book": "HSK1", "level": 1, "word": "茶", "pinyin": "chá", "pos": "n.", "gloss_en": "tea", "lesson": 8, "lessons": [8], "lesson_note": false, "page": 140}
+{"book": "HSK1", "level": 1, "word": "茶杯", "pinyin": "chá bēi", "pos": "", "gloss_en": "tea cup", "lesson": null, "lessons": [], "lesson_note": false, "page": 147, "section": "补充"}
+{"book": "HSK1", "level": 1, "word": "车", "pinyin": "chē", "pos": "n.", "gloss_en": "car, vehicle", "lesson": 14, "lessons": [14], "lesson_note": false, "page": 146, "section": "旧字新词"}
+{"book": "HSK1", "level": 1, "word": "吃", "pinyin": "chī", "pos": "v.", "gloss_en": "to eat", "lesson": 8, "lessons": [8], "lesson_note": false, "page": 140}
+{"book": "HSK1", "level": 1, "word": "吃饭", "pinyin": "chī fàn", "pos": "v.", "gloss_en": "to eat a meal", "lesson": 11, "lessons": [11], "lesson_note": false, "page": 146, "section": "旧字新词"}
+{"book": "HSK1", "level": 1, "word": "出租车", "pinyin": "chūzūchē", "pos": "n.", "gloss_en": "taxi, cab", "lesson": 15, "lessons": [15], "lesson_note": false, "page": 140}
+{"book": "HSK1", "level": 1, "word": "打车", "pinyin": "dǎ chē", "pos": "v.", "gloss_en": "to take a taxi", "lesson": null, "lessons": [], "lesson_note": false, "page": 147, "section": "补充"}
+{"book": "HSK1", "level": 1, "word": "打电话", "pinyin": "dǎ diànhuà", "pos": "", "gloss_en": "to make a phone call", "lesson": 13, "lessons": [13], "lesson_note": false, "page": 140}
+{"book": "HSK1", "level": 1, "word": "大卫", "pinyin": "dàwèi", "pos": "", "gloss_en": "", "lesson": 13, "lessons": [13], "lesson_note": false, "page": 145}
+{"book": "HSK1", "level": 1, "word": "大学", "pinyin": "dàxué", "pos": "n.", "gloss_en": "college, university", "lesson": 15, "lessons": [15], "lesson_note": false, "page": 146, "section": "旧字新词"}
+{"book": "HSK1", "level": 1, "word": "的", "pinyin": "de", "pos": "part.", "gloss_en": "used after an attribute", "lesson": 4, "lessons": [4], "lesson_note": false, "page": 140}
+{"book": "HSK1", "level": 1, "word": "电脑", "pinyin": "diàn nǎo", "pos": "n.", "gloss_en": "computer", "lesson": 10, "lessons": [10], "lesson_note": false, "page": 141}
+{"book": "HSK1", "level": 1, "word": "电视", "pinyin": "diànshì", "pos": "n.", "gloss_en": "television", "lesson": 13, "lessons": [13], "lesson_note": false, "page": 141}
+{"book": "HSK1", "level": 1, "word": "电影", "pinyin": "diànyǐng", "pos": "n.", "gloss_en": "film, movie", "lesson": 11, "lessons": [11], "lesson_note": false, "page": 141}
+{"book": "HSK1", "level": 1, "word": "电影院", "pinyin": "diàn yǐng yuàn", "pos": "", "gloss_en": "cinema", "lesson": null, "lessons": [], "lesson_note": false, "page": 147, "section": "补充"}
+{"book": "HSK1", "level": 1, "word": "点", "pinyin": "didn", "pos": "m.", "gloss_en": "o,clok", "lesson": 11, "lessons": [11], "lesson_note": false, "page": 141}
+{"book": "HSK1", "level": 1, "word": "东西", "pinyin": "dōngxi", "pos": "n.", "gloss_en": "thing, stuff", "lesson": 14, "lessons": [14], "lesson_note": false, "page": 141}
+{"book": "HSK1", "level": 1, "word": "都", "pinyin": "dōu", "pos": "adv.", "gloss_en": "both, all", "lesson": 14, "lessons": [14], "lesson_note": false, "page": 141}
+{"book": "HSK1", "level": 1, "word": "对不起", "pinyin": "duì bù qǐ", "pos": "v.", "gloss_en": "to be sorry", "lesson": 1, "lessons": [1], "lesson_note": false, "page": 141}
+{"book": "HSK1", "level": 1, "word": "多少", "pinyin": "duō shǎo", "pos": "pron.", "gloss_en": "how many, how much", "lesson": 8, "lessons": [8], "lesson_note": false, "page": 141}
+{"book": "HSK1", "level": 1, "word": "二", "pinyin": "èr", "pos": "num.", "gloss_en": "two", "lesson": 5, "lessons": [5], "lesson_note": true, "page": 141}
+{"book": "HSK1", "level": 1, "word": "儿子", "pinyin": "érzi", "pos": "n.", "gloss_en": "son", "lesson": 9, "lessons": [9], "lesson_note": false, "page": 141}
+{"book": "HSK1", "level": 1, "word": "饭店", "pinyin": "fàndiàn", "pos": "n.", "gloss_en": "hotel, restaurant", "lesson": 15, "lessons": [15], "lesson_note": false, "page": 141}
+{"book": "HSK1", "level": 1, "word": "飞机", "pinyin": "fēijī", "pos": "n.", "gloss_en": "airplane", "lesson": 15, "lessons": [15], "lesson_note": false, "page": 141}
+{"book": "HSK1", "level": 1, "word": "分钟", "pinyin": "fēnzhōng", "pos": "n.", "gloss_en": "minute", "lesson": 14, "lessons": [14], "lesson_note": false, "page": 141}
+{"book": "HSK1", "level": 1, "word": "高兴", "pinyin": "gāoxìng", "pos": "", "gloss_en": "glad, happy", "lesson": 15, "lessons": [15], "lesson_note": false, "page": 141}
+{"book": "HSK1", "level": 1, "word": "个", "pinyin": "gè", "pos": "m.", "gloss_en": "a general measure word", "lesson": 8, "lessons": [8], "lesson_note": false, "page": 141}
+{"book": "HSK1", "level": 1, "word": "给", "pinyin": "gěi", "pos": "prep.", "gloss_en": "to", "lesson": 13, "lessons": [13], "lesson_note": false, "page": 146, "section": "超纲词"}
+{"book": "HSK1", "level": 1, "word": "工作", "pinyin": "gōngzuò", "pos": "v./n.", "gloss_en": "to work; job", "lesson": 9, "lessons": [9], "lesson_note": false, "page": 141}
+{"book": "HSK1", "level": 1, "word": "狗", "pinyin": "gǒu", "pos": "n.", "gloss_en": "dog", "lesson": 9, "lessons": [9], "lesson_note": false, "page": 141}
+{"book": "HSK1", "level": 1, "word": "国", "pinyin": "guó", "pos": "n.", "gloss_en": "country, nation", "lesson": 4, "lessons": [4], "lesson_note": false, "page": 146, "section": "旧字新词"}
+{"book": "HSK1", "level": 1, "word": "汉语", "pinyin": "hànyǔ", "pos": "n.", "gloss_en": "Chinese (language)", "lesson": 4, "lessons": [4], "lesson_note": false, "page": 141}
+{"book": "HSK1", "level": 1, "word": "汉字", "pinyin": "Hànzì", "pos": "n.", "gloss_en": "Chinese character", "lesson": 6, "lessons": [6], "lesson_note": false, "page": 146, "section": "旧字新词"}
+{"book": "HSK1", "level": 1, "word": "号", "pinyin": "hào", "pos": "n.", "gloss_en": "(for date of month) number", "lesson": 7, "lessons": [7], "lesson_note": false, "page": 141}
+{"book": "HSK1", "level": 1, "word": "好", "pinyin": "hǎo", "pos": "adj.", "gloss_en": "good, fine", "lesson": 1, "lessons": [1], "lesson_note": false, "page": 141}
+{"book": "HSK1", "level": 1, "word": "好吃", "pinyin": "hǎochī", "pos": "adj.", "gloss_en": "delicious, tasty", "lesson": 6, "lessons": [6], "lesson_note": false, "page": 146, "section": "超纲词"}
+{"book": "HSK1", "level": 1, "word": "和", "pinyin": "hé", "pos": "conj.", "gloss_en": "and", "lesson": 10, "lessons": [10], "lesson_note": false, "page": 141}
+{"book": "HSK1", "level": 1, "word": "喝", "pinyin": "hē", "pos": "v.", "gloss_en": "", "lesson": 8, "lessons": [8], "lesson_note": false, "page": 141}
+{"book": "HSK1", "level": 1, "word": "很", "pinyin": "hěn", "pos": "adv.", "gloss_en": "very, quite", "lesson": 6, "lessons": [6], "lesson_note": false, "page": 141}
+{"book": "HSK1", "level": 1, "word": "后", "pinyin": "hòu", "pos": "n.", "gloss_en": "after, afterwards, later", "lesson": 14, "lessons": [14], "lesson_note": false, "page": 146, "section": "旧字新词"}
+{"book": "HSK1", "level": 1, "word": "后面", "pinyin": "hòumiàn", "pos": "n.", "gloss_en": "back", "lesson": 10, "lessons": [10], "lesson_note": false, "page": 141}
+{"book": "HSK1", "level": 1, "word": "会", "pinyin": "huì", "pos": "mod.", "gloss_en": "can, to be able to", "lesson": 6, "lessons": [6], "lesson_note": false, "page": 141}
+{"book": "HSK1", "level": 1, "word": "回", "pinyin": "huí", "pos": "v.", "gloss_en": "to come/go back, to return", "lesson": 11, "lessons": [11], "lesson_note": false, "page": 141}
+{"book": "HSK1", "level": 1, "word": "回来", "pinyin": "huí lai", "pos": "v.", "gloss_en": "to come back", "lesson": 14, "lessons": [14], "lesson_note": false, "page": 146, "section": "旧字新词"}
+{"book": "HSK1", "level": 1, "word": "下", "pinyin": "ix", "pos": "n.", "gloss_en": "under, below", "lesson": 9, "lessons": [9], "lesson_note": false, "page": 144}
+{"book": "HSK1", "level": 1, "word": "几", "pinyin": "jǐ", "pos": "pron.", "gloss_en": "how many", "lesson": 5, "lessons": [5], "lesson_note": false, "page": 141}
+{"book": "HSK1", "level": 1, "word": "家", "pinyin": "jiā", "pos": "n.", "gloss_en": "family", "lesson": 5, "lessons": [5], "lesson_note": false, "page": 141}
+{"book": "HSK1", "level": 1, "word": "叫", "pinyin": "jiào", "pos": "v.", "gloss_en": "to call, to be called", "lesson": 3, "lessons": [3], "lesson_note": false, "page": 141}
+{"book": "HSK1", "level": 1, "word": "今年", "pinyin": "jīnnián", "pos": "n.", "gloss_en": "this year", "lesson": 5, "lessons": [5], "lesson_note": false, "page": 146, "section": "旧字新词"}
+{"book": "HSK1", "level": 1, "word": "今天", "pinyin": "jīntiān", "pos": "n.", "gloss_en": "today", "lesson": 7, "lessons": [7], "lesson_note": false, "page": 142}
+{"book": "HSK1", "level": 1, "word": "开", "pinyin": "kāi", "pos": "v.", "gloss_en": "todrive", "lesson": 14, "lessons": [14], "lesson_note": false, "page": 142}
+{"book": "HSK1", "level": 1, "word": "开车", "pinyin": "kāi chē", "pos": "v.", "gloss_en": "to drive", "lesson": null, "lessons": [], "lesson_note": false, "page": 147, "section": "补充"}
+{"book": "HSK1", "level": 1, "word": "看", "pinyin": "kàn", "pos": "v.", "gloss_en": "to look at, to watch, to read", "lesson": 7, "lessons": [7], "lesson_note": false, "page": 142}
+{"book": "HSK1", "level": 1, "word": "看见", "pinyin": "kàn jiàn", "pos": "v.", "gloss_en": "to see", "lesson": 14, "lessons": [14], "lesson_note": false, "page": 142}
+{"book": "HSK1", "level": 1, "word": "口", "pinyin": "kǒu", "pos": "m.", "gloss_en": "a measure word for members of families, etc.", "lesson": 5, "lessons": [5], "lesson_note": false, "page": 146, "section": "超纲词"}
+{"book": "HSK1", "level": 1, "word": "块", "pinyin": "kuài", "pos": "m.", "gloss_en": "a unit of money, same as \"yuan”", "lesson": 8, "lessons": [8], "lesson_note": false, "page": 142}
+{"book": "HSK1", "level": 1, "word": "来", "pinyin": "lái", "pos": "v.", "gloss_en": "to come", "lesson": 12, "lessons": [12], "lesson_note": false, "page": 142}
+{"book": "HSK1", "level": 1, "word": "老师", "pinyin": "lǎoshī", "pos": "n.", "gloss_en": "teacher", "lesson": 3, "lessons": [3], "lesson_note": false, "page": 142}
+{"book": "HSK1", "level": 1, "word": "了", "pinyin": "le", "pos": "part.", "gloss_en": "used at the end of or in the middle of a sentence to indicate a change or a new circumstance", "lesson": 5, "lessons": [5], "lesson_note": false, "page": 142}
+{"book": "HSK1", "level": 1, "word": "冷", "pinyin": "lěng", "pos": "adj.", "gloss_en": "cold", "lesson": 12, "lessons": [12], "lesson_note": false, "page": 142}
+{"book": "HSK1", "level": 1, "word": "里", "pinyin": "li", "pos": "n.", "gloss_en": "inner, inside, interior", "lesson": 10, "lessons": [10], "lesson_note": false, "page": 142}
+{"book": "HSK1", "level": 1, "word": "里面", "pinyin": "lǐ miàn", "pos": "", "gloss_en": "inside", "lesson": null, "lessons": [], "lesson_note": false, "page": 147, "section": "补充"}
+{"book": "HSK1", "level": 1, "word": "六", "pinyin": "liù", "pos": "num.", "gloss_en": "six", "lesson": 5, "lessons": [5], "lesson_note": true, "page": 142}
+{"book": "HSK1", "level": 1, "word": "李月", "pinyin": "lǐ yuè", "pos": "", "gloss_en": "Li Yue, name of a person", "lesson": 3, "lessons": [3], "lesson_note": false, "page": 145}
+{"book": "HSK1", "level": 1, "word": "吗", "pinyin": "ma", "pos": "part.", "gloss_en": "used at the end of a question", "lesson": 3, "lessons": [3], "lesson_note": false, "page": 142}
+{"book": "HSK1", "level": 1, "word": "买", "pinyin": "mǎi", "pos": "v.", "gloss_en": "to buy, to purchase", "lesson": 8, "lessons": [8], "lesson_note": false, "page": 142}
+{"book": "HSK1", "level": 1, "word": "妈妈", "pinyin": "māma", "pos": "n.", "gloss_en": "mother", "lesson": 6, "lessons": [6], "lesson_note": false, "page": 142}
+{"book": "HSK1", "level": 1, "word": "猫", "pinyin": "māo", "pos": "n.", "gloss_en": "cat", "lesson": 9, "lessons": [9], "lesson_note": false, "page": 142}
+{"book": "HSK1", "level": 1, "word": "没", "pinyin": "méi", "pos": "adv.", "gloss_en": "there is not", "lesson": 10, "lessons": [10], "lesson_note": false, "page": 147, "section": "旧字新词"}
+{"book": "HSK1", "level": 1, "word": "没关系", "pinyin": "méi guānxi", "pos": "", "gloss_en": "that's OK, it doesn't matter", "lesson": 1, "lessons": [1], "lesson_note": false, "page": 142}
+{"book": "HSK1", "level": 1, "word": "美国", "pinyin": "měiguó", "pos": "", "gloss_en": "the United States of America", "lesson": 3, "lessons": [3], "lesson_note": false, "page": 145}
+{"book": "HSK1", "level": 1, "word": "没有", "pinyin": "méiyǒu", "pos": "adv.", "gloss_en": "there is not", "lesson": 10, "lessons": [10], "lesson_note": false, "page": 142}
+{"book": "HSK1", "level": 1, "word": "米饭", "pinyin": "mǐfàn", "pos": "n.", "gloss_en": "cooked rice", "lesson": 8, "lessons": [8], "lesson_note": false, "page": 142}
+{"book": "HSK1", "level": 1, "word": "明年", "pinyin": "míng nián", "pos": "", "gloss_en": "next year", "lesson": null, "lessons": [], "lesson_note": false, "page": 147, "section": "补充"}
+{"book": "HSK1", "level": 1, "word": "明天", "pinyin": "míngtiān", "pos": "n.", "gloss_en": "tomorrow", "lesson": 7, "lessons": [7], "lesson_note": false, "page": 142}
+{"book": "HSK1", "level": 1, "word": "名字", "pinyin": "míngzi", "pos": "n.", "gloss_en": "name", "lesson": 3, "lessons": [3], "lesson_note": false, "page": 142}
+{"book": "HSK1", "level": 1, "word": "九", "pinyin": "n!!", "pos": "num.", "gloss_en": "nine", "lesson": 5, "lessons": [5], "lesson_note": true, "page": 142}
+{"book": "HSK1", "level": 1, "word": "哪", "pinyin": "nǎ", "pos": "pron.", "gloss_en": "which", "lesson": 4, "lessons": [4], "lesson_note": false, "page": 142}
+{"book": "HSK1", "level": 1, "word": "那", "pinyin": "nà", "pos": "pron.", "gloss_en": "that", "lesson": 8, "lessons": [8], "lesson_note": false, "page": 142}
+{"book": "HSK1", "level": 1, "word": "哪儿", "pinyin": "nǎ ér", "pos": "pron.", "gloss_en": "where", "lesson": 9, "lessons": [9], "lesson_note": false, "page": 142}
+{"book": "HSK1", "level": 1, "word": "那儿", "pinyin": "nàr", "pos": "pron.", "gloss_en": "there", "lesson": 9, "lessons": [9], "lesson_note": false, "page": 147, "section": "旧字新词"}
+{"book": "HSK1", "level": 1, "word": "呢", "pinyin": "ne", "pos": "part.", "gloss_en": "used at the end of a question", "lesson": 4, "lessons": [4], "lesson_note": false, "page": 142}
+{"book": "HSK1", "level": 1, "word": "能", "pinyin": "néng", "pos": "mod.", "gloss_en": "can, may", "lesson": 10, "lessons": [10], "lesson_note": false, "page": 142}
+{"book": "HSK1", "level": 1, "word": "你", "pinyin": "nǐ", "pos": "pron.", "gloss_en": "(singular) you", "lesson": 1, "lessons": [1], "lesson_note": false, "page": 142}
+{"book": "HSK1", "level": 1, "word": "年", "pinyin": "nián", "pos": "n.", "gloss_en": "year", "lesson": 15, "lessons": [15], "lesson_note": false, "page": 142}
+{"book": "HSK1", "level": 1, "word": "你们", "pinyin": "nǐmen", "pos": "pron.", "gloss_en": "(plural) you", "lesson": 1, "lessons": [1], "lesson_note": false, "page": 147, "section": "旧字新词"}
+{"book": "HSK1", "level": 1, "word": "您", "pinyin": "nín", "pos": "pron.", "gloss_en": "(polite) you", "lesson": 1, "lessons": [1], "lesson_note": false, "page": 146, "section": "超纲词"}
+{"book": "HSK1", "level": 1, "word": "读", "pinyin": "np", "pos": "v.", "gloss_en": "to read", "lesson": 6, "lessons": [6], "lesson_note": false, "page": 141}
+{"book": "HSK1", "level": 1, "word": "女儿", "pinyin": "nǚ ér", "pos": "n.", "gloss_en": "daughter", "lesson": 5, "lessons": [5], "lesson_note": false, "page": 142}
+{"book": "HSK1", "level": 1, "word": "住", "pinyin": "nuz", "pos": "v.", "gloss_en": "to live, to stay", "lesson": 11, "lessons": [11], "lesson_note": false, "page": 145}
+{"book": "HSK1", "level": 1, "word": "少", "pinyin": "ohas", "pos": "adj.", "gloss_en": "little, few", "lesson": 14, "lessons": [14], "lesson_note": false, "page": 143}
+{"book": "HSK1", "level": 1, "word": "多", "pinyin": "onp", "pos": "adv.", "gloss_en": "indicating degree or extent", "lesson": 5, "lessons": [5], "lesson_note": false, "page": 141}
+{"book": "HSK1", "level": 1, "word": "朋友", "pinyin": "péngyou", "pos": "n.", "gloss_en": "friend", "lesson": 4, "lessons": [4], "lesson_note": false, "page": 142}
+{"book": "HSK1", "level": 1, "word": "朋友们", "pinyin": "péng yǒu men", "pos": "", "gloss_en": "friends", "lesson": null, "lessons": [], "lesson_note": false, "page": 147, "section": "补充"}
+{"book": "HSK1", "level": 1, "word": "漂亮", "pinyin": "piàoliang", "pos": "adj.", "gloss_en": "beautiful, pretty", "lesson": 14, "lessons": [14], "lesson_note": false, "page": 142}
+{"book": "HSK1", "level": 1, "word": "苹果", "pinyin": "píngguǒ", "pos": "n.", "gloss_en": "apple", "lesson": 14, "lessons": [14], "lesson_note": false, "page": 143}
+{"book": "HSK1", "level": 1, "word": "大", "pinyin": "pp", "pos": "adj.", "gloss_en": "(of age) old", "lesson": 5, "lessons": [5], "lesson_note": false, "page": 140}
+{"book": "HSK1", "level": 1, "word": "七", "pinyin": "qī", "pos": "num.", "gloss_en": "seven", "lesson": 5, "lessons": [5], "lesson_note": true, "page": 143}
+{"book": "HSK1", "level": 1, "word": "前", "pinyin": "qián", "pos": "n.", "gloss_en": "before, earlier than", "lesson": 11, "lessons": [11], "lesson_note": false, "page": 147, "section": "旧字新词"}
+{"book": "HSK1", "level": 1, "word": "钱", "pinyin": "qián", "pos": "n.", "gloss_en": "money", "lesson": 8, "lessons": [8], "lesson_note": false, "page": 143}
+{"book": "HSK1", "level": 1, "word": "前面", "pinyin": "qiánmiàn", "pos": "n.", "gloss_en": "front", "lesson": 10, "lessons": [10], "lesson_note": false, "page": 143}
+{"book": "HSK1", "level": 1, "word": "前天", "pinyin": "qián tiān", "pos": "", "gloss_en": "the day before yesterday", "lesson": null, "lessons": [], "lesson_note": false, "page": 147, "section": "补充"}
+{"book": "HSK1", "level": 1, "word": "请", "pinyin": "qǐng", "pos": "v.", "gloss_en": "(polite) please", "lesson": 7, "lessons": [7], "lesson_note": false, "page": 143}
+{"book": "HSK1", "level": 1, "word": "去", "pinyin": "qù", "pos": "v.", "gloss_en": "to go", "lesson": 7, "lessons": [7], "lesson_note": false, "page": 143}
+{"book": "HSK1", "level": 1, "word": "热", "pinyin": "rè", "pos": "adj.", "gloss_en": "hot", "lesson": 12, "lessons": [12], "lesson_note": false, "page": 143}
+{"book": "HSK1", "level": 1, "word": "人", "pinyin": "rén", "pos": "n.", "gloss_en": "human, person", "lesson": 3, "lessons": [3], "lesson_note": false, "page": 143}
+{"book": "HSK1", "level": 1, "word": "认识", "pinyin": "rènshi", "pos": "v.", "gloss_en": "to meet, to know", "lesson": 15, "lessons": [15], "lesson_note": false, "page": 143}
+{"book": "HSK1", "level": 1, "word": "三", "pinyin": "sān", "pos": "num.", "gloss_en": "three", "lesson": 5, "lessons": [5], "lesson_note": true, "page": 143}
+{"book": "HSK1", "level": 1, "word": "上", "pinyin": "shang", "pos": "n.", "gloss_en": "up, above", "lesson": 10, "lessons": [10], "lesson_note": false, "page": 143}
+{"book": "HSK1", "level": 1, "word": "商店", "pinyin": "shāngdiàn", "pos": "n.", "gloss_en": "shop, store", "lesson": 8, "lessons": [8], "lesson_note": false, "page": 143}
+{"book": "HSK1", "level": 1, "word": "上面", "pinyin": "shàng miàn", "pos": "", "gloss_en": "above, on top", "lesson": null, "lessons": [], "lesson_note": false, "page": 147, "section": "补充"}
+{"book": "HSK1", "level": 1, "word": "上午", "pinyin": "shàngwǔ", "pos": "n.", "gloss_en": "morning, before noon", "lesson": 13, "lessons": [13], "lesson_note": false, "page": 143}
+{"book": "HSK1", "level": 1, "word": "谁", "pinyin": "shéi", "pos": "pron.", "gloss_en": "who, whom", "lesson": 4, "lessons": [4], "lesson_note": false, "page": 143}
+{"book": "HSK1", "level": 1, "word": "什么", "pinyin": "shénme", "pos": "pron.", "gloss_en": "what", "lesson": 3, "lessons": [3], "lesson_note": false, "page": 143}
+{"book": "HSK1", "level": 1, "word": "身体", "pinyin": "shēntǐ", "pos": "n.", "gloss_en": "body", "lesson": 12, "lessons": [12], "lesson_note": false, "page": 146, "section": "超纲词"}
+{"book": "HSK1", "level": 1, "word": "十", "pinyin": "shí", "pos": "num.", "gloss_en": "ten", "lesson": 5, "lessons": [5], "lesson_note": true, "page": 143}
+{"book": "HSK1", "level": 1, "word": "是", "pinyin": "shì", "pos": "v.", "gloss_en": "to be", "lesson": 3, "lessons": [3], "lesson_note": false, "page": 143}
+{"book": "HSK1", "level": 1, "word": "时候", "pinyin": "shíhou", "pos": "n.", "gloss_en": "time, moment", "lesson": 11, "lessons": [11], "lesson_note": false, "page": 143}
+{"book": "HSK1", "level": 1, "word": "书", "pinyin": "shū", "pos": "n.", "gloss_en": "book", "lesson": 7, "lessons": [7], "lesson_note": false, "page": 143}
+{"book": "HSK1", "level": 1, "word": "书店", "pinyin": "shū diàn", "pos": "", "gloss_en": "bookstore", "lesson": null, "lessons": [], "lesson_note": false, "page": 147, "section": "补充"}
+{"book": "HSK1", "level": 1, "word": "水", "pinyin": "shuǐ", "pos": "n.", "gloss_en": "water", "lesson": 12, "lessons": [12], "lesson_note": false, "page": 143}
+{"book": "HSK1", "level": 1, "word": "水果", "pinyin": "shuǐguǒ", "pos": "n.", "gloss_en": "fruit", "lesson": 12, "lessons": [12], "lesson_note": false, "page": 143}
+{"book": "HSK1", "level": 1, "word": "睡觉", "pinyin": "shuì jiào", "pos": "v.", "gloss_en": "to sleep", "lesson": 13, "lessons": [13], "lesson_note": false, "page": 143}
+{"book": "HSK1", "level": 1, "word": "说", "pinyin": "shuō", "pos": "v.", "gloss_en": "to speak, to say", "lesson": 6, "lessons": [6], "lesson_note": false, "page": 143}
+{"book": "HSK1", "level": 1, "word": "说话", "pinyin": "shuō huà", "pos": "v.", "gloss_en": "to speak, to talk", "lesson": null, "lessons": [], "lesson_note": false, "page": 147, "section": "补充"}
+{"book": "HSK1", "level": 1, "word": "四", "pinyin": "sì", "pos": "num.", "gloss_en": "four", "lesson": 5, "lessons": [5], "lesson_note": true, "page": 143}
+{"book": "HSK1", "level": 1, "word": "岁", "pinyin": "suì", "pos": "m.", "gloss_en": "year (of age)", "lesson": 5, "lessons": [5], "lesson_note": false, "page": 143}
+{"book": "HSK1", "level": 1, "word": "他", "pinyin": "tā", "pos": "pron.", "gloss_en": "he, him", "lesson": 4, "lessons": [4], "lesson_note": false, "page": 143}
+{"book": "HSK1", "level": 1, "word": "她", "pinyin": "tā", "pos": "pron.", "gloss_en": "she, her", "lesson": 4, "lessons": [4], "lesson_note": false, "page": 143}
+{"book": "HSK1", "level": 1, "word": "太", "pinyin": "tài", "pos": "adv.", "gloss_en": "too, excessively", "lesson": 12, "lessons": [12], "lesson_note": false, "page": 143}
+{"book": "HSK1", "level": 1, "word": "太……了", "pinyin": "tài……le", "pos": "", "gloss_en": "too, excessively", "lesson": 12, "lessons": [12], "lesson_note": false, "page": 147, "section": "旧字新词", "pattern": "太……了"}
+{"book": "HSK1", "level": 1, "word": "他们", "pinyin": "tā men", "pos": "", "gloss_en": "they (masc.)", "lesson": null, "lessons": [], "lesson_note": false, "page": 147, "section": "补充"}
+{"book": "HSK1", "level": 1, "word": "她们", "pinyin": "tā men", "pos": "", "gloss_en": "they (fem.)", "lesson": null, "lessons": [], "lesson_note": false, "page": 147, "section": "补充"}
+{"book": "HSK1", "level": 1, "word": "天气", "pinyin": "tiānqì", "pos": "n.", "gloss_en": "weather", "lesson": 12, "lessons": [12], "lesson_note": false, "page": 143}
+{"book": "HSK1", "level": 1, "word": "听", "pinyin": "tīng", "pos": "v.", "gloss_en": "to listen", "lesson": 15, "lessons": [15], "lesson_note": false, "page": 143}
+{"book": "HSK1", "level": 1, "word": "听见", "pinyin": "tīng jiàn", "pos": "v.", "gloss_en": "to hear", "lesson": null, "lessons": [], "lesson_note": false, "page": 147, "section": "补充"}
+{"book": "HSK1", "level": 1, "word": "同学", "pinyin": "tóngxué", "pos": "n.", "gloss_en": "classmate", "lesson": 4, "lessons": [4], "lesson_note": false, "page": 143}
+{"book": "HSK1", "level": 1, "word": "王方", "pinyin": "wáng fāng", "pos": "", "gloss_en": "Wang Fang, name of a person", "lesson": 10, "lessons": [10], "lesson_note": false, "page": 145}
+{"book": "HSK1", "level": 1, "word": "喂", "pinyin": "wèi", "pos": "int.", "gloss_en": "hello, hey", "lesson": 13, "lessons": [13], "lesson_note": false, "page": 144}
+{"book": "HSK1", "level": 1, "word": "问", "pinyin": "wèn", "pos": "v.", "gloss_en": "to ask, to inquire", "lesson": 7, "lessons": [7], "lesson_note": false, "page": 146, "section": "超纲词"}
+{"book": "HSK1", "level": 1, "word": "我", "pinyin": "wǒ", "pos": "pron.", "gloss_en": "I, me", "lesson": 3, "lessons": [3], "lesson_note": false, "page": 144}
+{"book": "HSK1", "level": 1, "word": "我们", "pinyin": "wǒmen", "pos": "pron.", "gloss_en": "we, us", "lesson": 11, "lessons": [11], "lesson_note": false, "page": 144}
+{"book": "HSK1", "level": 1, "word": "五", "pinyin": "wǔ", "pos": "num.", "gloss_en": "five", "lesson": 5, "lessons": [5], "lesson_note": true, "page": 144}
+{"book": "HSK1", "level": 1, "word": "下面", "pinyin": "xiàmiàn", "pos": "n.", "gloss_en": "under, below", "lesson": 9, "lessons": [9], "lesson_note": false, "page": 147, "section": "旧字新词"}
+{"book": "HSK1", "level": 1, "word": "想", "pinyin": "xiǎng", "pos": "mod.", "gloss_en": "to want, would like", "lesson": 8, "lessons": [8], "lesson_note": false, "page": 144}
+{"book": "HSK1", "level": 1, "word": "先生", "pinyin": "xiānsheng", "pos": "n.", "gloss_en": "Mr., sir", "lesson": 14, "lessons": [14], "lesson_note": false, "page": 144}
+{"book": "HSK1", "level": 1, "word": "现在", "pinyin": "xiàn zài", "pos": "n.", "gloss_en": "now", "lesson": 11, "lessons": [11], "lesson_note": false, "page": 144}
+{"book": "HSK1", "level": 1, "word": "小", "pinyin": "xiǎo", "pos": "adj.", "gloss_en": "small, little", "lesson": 9, "lessons": [9], "lesson_note": false, "page": 144}
+{"book": "HSK1", "level": 1, "word": "小姐", "pinyin": "xiǎojiě", "pos": "n.", "gloss_en": "miss, young lady", "lesson": 12, "lessons": [12], "lesson_note": false, "page": 144}
+{"book": "HSK1", "level": 1, "word": "下午", "pinyin": "xià wǔ", "pos": "n.", "gloss_en": "afternoon", "lesson": 8, "lessons": [8], "lesson_note": false, "page": 144}
+{"book": "HSK1", "level": 1, "word": "些", "pinyin": "xiē", "pos": "m.", "gloss_en": "some, a few", "lesson": 12, "lessons": [12], "lesson_note": false, "page": 144}
+{"book": "HSK1", "level": 1, "word": "写", "pinyin": "xiě", "pos": "v.", "gloss_en": "to write", "lesson": 6, "lessons": [6], "lesson_note": false, "page": 144}
+{"book": "HSK1", "level": 1, "word": "谢朋", "pinyin": "xiè péng", "pos": "", "gloss_en": "Xie Peng, name of a person", "lesson": 10, "lessons": [10], "lesson_note": false, "page": 145}
+{"book": "HSK1", "level": 1, "word": "谢谢", "pinyin": "xièxie", "pos": "v.", "gloss_en": "to thank", "lesson": 2, "lessons": [2], "lesson_note": false, "page": 144}
+{"book": "HSK1", "level": 1, "word": "喜欢", "pinyin": "xǐhuan", "pos": "v.", "gloss_en": "to like, to be fond of", "lesson": 13, "lessons": [13], "lesson_note": false, "page": 144}
+{"book": "HSK1", "level": 1, "word": "星期", "pinyin": "xīngqī", "pos": "n.", "gloss_en": "week", "lesson": 7, "lessons": [7], "lesson_note": false, "page": 144}
+{"book": "HSK1", "level": 1, "word": "下雨", "pinyin": "xi yu", "pos": "", "gloss_en": "to rain", "lesson": 12, "lessons": [12], "lesson_note": false, "page": 144}
+{"book": "HSK1", "level": 1, "word": "学", "pinyin": "xué", "pos": "v.", "gloss_en": "to study, to learn", "lesson": 13, "lessons": [13], "lesson_note": false, "page": 147, "section": "旧字新词"}
+{"book": "HSK1", "level": 1, "word": "学车", "pinyin": "xué chē", "pos": "v.", "gloss_en": "to learn to drive", "lesson": null, "lessons": [], "lesson_note": false, "page": 147, "section": "补充"}
+{"book": "HSK1", "level": 1, "word": "学生", "pinyin": "xuésheng", "pos": "n.", "gloss_en": "student", "lesson": 3, "lessons": [3], "lesson_note": false, "page": 144}
+{"book": "HSK1", "level": 1, "word": "学生们", "pinyin": "xué shēng men", "pos": "", "gloss_en": "students", "lesson": null, "lessons": [], "lesson_note": false, "page": 147, "section": "补充"}
+{"book": "HSK1", "level": 1, "word": "学习", "pinyin": "xuéxí", "pos": "v.", "gloss_en": "to study, to learn", "lesson": 13, "lessons": [13], "lesson_note": false, "page": 144}
+{"book": "HSK1", "level": 1, "word": "学校", "pinyin": "xuéxiào", "pos": "n.", "gloss_en": "school", "lesson": 7, "lessons": [7], "lesson_note": false, "page": 144}
+{"book": "HSK1", "level": 1, "word": "也", "pinyin": "yě", "pos": "adv.", "gloss_en": "also, too", "lesson": 13, "lessons": [13], "lesson_note": false, "page": 146, "section": "超纲词"}
+{"book": "HSK1", "level": 1, "word": "一", "pinyin": "yī", "pos": "num.", "gloss_en": "one", "lesson": 5, "lessons": [5], "lesson_note": true, "page": 144}
+{"book": "HSK1", "level": 1, "word": "一点儿", "pinyin": "yì diǎn ér", "pos": "num.-m.", "gloss_en": "a few, a little", "lesson": 14, "lessons": [14], "lesson_note": false, "page": 144}
+{"book": "HSK1", "level": 1, "word": "衣服", "pinyin": "yīfu", "pos": "n.", "gloss_en": "clothes", "lesson": 14, "lessons": [14], "lesson_note": false, "page": 144}
+{"book": "HSK1", "level": 1, "word": "一起", "pinyin": "yìqǐ", "pos": "adv.", "gloss_en": "together", "lesson": 15, "lessons": [15], "lesson_note": false, "page": 146, "section": "超纲词"}
+{"book": "HSK1", "level": 1, "word": "医生", "pinyin": "yīshēng", "pos": "n.", "gloss_en": "doctor", "lesson": 9, "lessons": [9], "lesson_note": false, "page": 144}
+{"book": "HSK1", "level": 1, "word": "医院", "pinyin": "yīyuàn", "pos": "n.", "gloss_en": "hospital", "lesson": 9, "lessons": [9], "lesson_note": false, "page": 144}
+{"book": "HSK1", "level": 1, "word": "椅子", "pinyin": "yǐzi", "pos": "n.", "gloss_en": "chair", "lesson": 9, "lessons": [9], "lesson_note": false, "page": 144}
+{"book": "HSK1", "level": 1, "word": "有", "pinyin": "yǒu", "pos": "v.", "gloss_en": "to have, there be", "lesson": 5, "lessons": [5], "lesson_note": false, "page": 144}
+{"book": "HSK1", "level": 1, "word": "有点儿", "pinyin": "yǒu diǎn ér", "pos": "", "gloss_en": "a little, a bit", "lesson": null, "lessons": [], "lesson_note": false, "page": 147, "section": "补充"}
+{"book": "HSK1", "level": 1, "word": "雨", "pinyin": "yǔ", "pos": "n.", "gloss_en": "rain", "lesson": 12, "lessons": [12], "lesson_note": false, "page": 147, "section": "旧字新词"}
+{"book": "HSK1", "level": 1, "word": "月", "pinyin": "yuè", "pos": "n.", "gloss_en": "month", "lesson": 7, "lessons": [7], "lesson_note": false, "page": 144}
+{"book": "HSK1", "level": 1, "word": "字", "pinyin": "{z", "pos": "n.", "gloss_en": "character, word", "lesson": 6, "lessons": [6], "lesson_note": false, "page": 145}
+{"book": "HSK1", "level": 1, "word": "在", "pinyin": "zài", "pos": "", "gloss_en": "to be in/on/at; in/on/at", "lesson": 9, "lessons": [9], "lesson_note": false, "page": 144}
+{"book": "HSK1", "level": 1, "word": "再见", "pinyin": "zàijiàn", "pos": "v.", "gloss_en": "to see you around", "lesson": 2, "lessons": [2], "lesson_note": false, "page": 144}
+{"book": "HSK1", "level": 1, "word": "怎么", "pinyin": "zěnme", "pos": "pron.", "gloss_en": "(indicating nature, condition or manner, etc.) how", "lesson": 6, "lessons": [6], "lesson_note": false, "page": 144}
+{"book": "HSK1", "level": 1, "word": "怎么样", "pinyin": "zěnmeyàng", "pos": "pron.", "gloss_en": "(indicating nature, condition or manner) how", "lesson": 12, "lessons": [12], "lesson_note": false, "page": 144}
+{"book": "HSK1", "level": 1, "word": "张", "pinyin": "zhāng", "pos": "", "gloss_en": "Zhang, a Chinese family name", "lesson": 14, "lessons": [14], "lesson_note": false, "page": 145}
+{"book": "HSK1", "level": 1, "word": "这", "pinyin": "zhè", "pos": "pron.", "gloss_en": "this", "lesson": 8, "lessons": [8], "lesson_note": false, "page": 145}
+{"book": "HSK1", "level": 1, "word": "这么", "pinyin": "zhè me", "pos": "", "gloss_en": "so, such", "lesson": null, "lessons": [], "lesson_note": false, "page": 147, "section": "补充"}
+{"book": "HSK1", "level": 1, "word": "这儿", "pinyin": "zhèr", "pos": "pron.", "gloss_en": "here", "lesson": 10, "lessons": [10], "lesson_note": false, "page": 147, "section": "旧字新词"}
+{"book": "HSK1", "level": 1, "word": "这些", "pinyin": "zhèxiē", "pos": "pron.", "gloss_en": "these", "lesson": 14, "lessons": [14], "lesson_note": false, "page": 147, "section": "旧字新词"}
+{"book": "HSK1", "level": 1, "word": "这样", "pinyin": "zhè yàng", "pos": "", "gloss_en": "like this, in this way", "lesson": null, "lessons": [], "lesson_note": false, "page": 147, "section": "补充"}
+{"book": "HSK1", "level": 1, "word": "中国", "pinyin": "zhōngguó", "pos": "", "gloss_en": "", "lesson": 3, "lessons": [3], "lesson_note": false, "page": 145}
+{"book": "HSK1", "level": 1, "word": "中午", "pinyin": "zhōngwǔ", "pos": "n.", "gloss_en": "noon", "lesson": 11, "lessons": [11], "lesson_note": false, "page": 145}
+{"book": "HSK1", "level": 1, "word": "桌子", "pinyin": "zhuōzi", "pos": "n.", "gloss_en": "desk, table", "lesson": 10, "lessons": [10], "lesson_note": false, "page": 145}
+{"book": "HSK1", "level": 1, "word": "做", "pinyin": "zuò", "pos": "v.", "gloss_en": "to make, to produce", "lesson": 6, "lessons": [6], "lesson_note": false, "page": 145}
+{"book": "HSK1", "level": 1, "word": "坐", "pinyin": "zuò", "pos": "v.", "gloss_en": "to sit, to be seated", "lesson": 10, "lessons": [10], "lesson_note": false, "page": 145}
+{"book": "HSK1", "level": 1, "word": "做饭", "pinyin": "zuò fàn", "pos": "v.", "gloss_en": "to cook", "lesson": null, "lessons": [], "lesson_note": false, "page": 147, "section": "补充"}
+{"book": "HSK1", "level": 1, "word": "昨天", "pinyin": "zuótiān", "pos": "n.", "gloss_en": "yesterday", "lesson": 7, "lessons": [7], "lesson_note": false, "page": 145}
+{"book": "HSK2", "level": 2, "word": "吧", "pinyin": "ba", "pos": "part.", "gloss_en": "used at the end of a sentence to indicate consul- tation, suggestion, request or command", "lesson": 5, "lessons": [5], "lesson_note": false, "page": 139}
+{"book": "HSK2", "level": 2, "word": "白", "pinyin": "bái", "pos": "adj.", "gloss_en": "white", "lesson": 8, "lessons": [8], "lesson_note": false, "page": 139}
+{"book": "HSK2", "level": 2, "word": "百", "pinyin": "bǎi", "pos": "num.", "gloss_en": "hundred", "lesson": 14, "lessons": [14], "lesson_note": false, "page": 139}
+{"book": "HSK2", "level": 2, "word": "白色", "pinyin": "bái sè", "pos": "", "gloss_en": "white", "lesson": null, "lessons": [], "lesson_note": false, "page": 146, "section": "补充"}
+{"book": "HSK2", "level": 2, "word": "帮", "pinyin": "bāng", "pos": "v.", "gloss_en": "to help, to assist", "lesson": 4, "lessons": [4], "lesson_note": false, "page": 145, "section": "旧字新词"}
+{"book": "HSK2", "level": 2, "word": "帮助", "pinyin": "bāngzhù", "pos": "v.", "gloss_en": "to help, to assist, to aid", "lesson": 10, "lessons": [10], "lesson_note": false, "page": 139}
+{"book": "HSK2", "level": 2, "word": "报纸", "pinyin": "bàozhǐ", "pos": "n.", "gloss_en": "newspaper", "lesson": 3, "lessons": [3], "lesson_note": false, "page": 139}
+{"book": "HSK2", "level": 2, "word": "比", "pinyin": "bǐ", "pos": "prep.", "gloss_en": "than, (superior or inferior) to", "lesson": 11, "lessons": [11], "lesson_note": false, "page": 139}
+{"book": "HSK2", "level": 2, "word": "别", "pinyin": "bié", "pos": "adv.", "gloss_en": "", "lesson": 10, "lessons": [10], "lesson_note": false, "page": 139}
+{"book": "HSK2", "level": 2, "word": "宾馆", "pinyin": "bīnguǎn", "pos": "n.", "gloss_en": "hotel", "lesson": 13, "lessons": [13], "lesson_note": false, "page": 139}
+{"book": "HSK2", "level": 2, "word": "不错", "pinyin": "búcuò", "pos": "adj.", "gloss_en": "pretty good", "lesson": 5, "lessons": [5], "lesson_note": false, "page": 145, "section": "旧字新词"}
+{"book": "HSK2", "level": 2, "word": "茶馆儿", "pinyin": "chá guǎn ér", "pos": "", "gloss_en": "teahouse", "lesson": null, "lessons": [], "lesson_note": false, "page": 146, "section": "补充"}
+{"book": "HSK2", "level": 2, "word": "长", "pinyin": "cháng", "pos": "adj.", "gloss_en": "long", "lesson": 4, "lessons": [4], "lesson_note": false, "page": 139}
+{"book": "HSK2", "level": 2, "word": "唱歌", "pinyin": "chàng gē", "pos": "v.", "gloss_en": "to sing", "lesson": 11, "lessons": [11], "lesson_note": false, "page": 139}
+{"book": "HSK2", "level": 2, "word": "出", "pinyin": "chū", "pos": "v.", "gloss_en": "to come/go out", "lesson": 2, "lessons": [2], "lesson_note": false, "page": 139}
+{"book": "HSK2", "level": 2, "word": "穿", "pinyin": "chuān", "pos": "v.", "gloss_en": "to wear, to put on", "lesson": 12, "lessons": [12], "lesson_note": false, "page": 139}
+{"book": "HSK2", "level": 2, "word": "出院", "pinyin": "chū yuàn", "pos": "v.", "gloss_en": "to leave hospital, to be discharged from hospital", "lesson": 2, "lessons": [2], "lesson_note": false, "page": 145, "section": "旧字新词"}
+{"book": "HSK2", "level": 2, "word": "次", "pinyin": "cì", "pos": "m.", "gloss_en": "time", "lesson": 14, "lessons": [14], "lesson_note": false, "page": 139}
+{"book": "HSK2", "level": 2, "word": "从", "pinyin": "cóng", "pos": "prep.", "gloss_en": "from", "lesson": 9, "lessons": [9], "lesson_note": false, "page": 140}
+{"book": "HSK2", "level": 2, "word": "错", "pinyin": "cuò", "pos": "adj.", "gloss_en": "wrong, incorrect", "lesson": 9, "lessons": [9], "lesson_note": false, "page": 140}
+{"book": "HSK2", "level": 2, "word": "大家", "pinyin": "dàjiā", "pos": "pron.", "gloss_en": "all, everybody", "lesson": 15, "lessons": [15], "lesson_note": false, "page": 140}
+{"book": "HSK2", "level": 2, "word": "打篮球", "pinyin": "dă lánqiú", "pos": "", "gloss_en": "to play basketball", "lesson": 6, "lessons": [6], "lesson_note": false, "page": 140}
+{"book": "HSK2", "level": 2, "word": "但是", "pinyin": "dànshì", "pos": "conj.", "gloss_en": "but, still, yet", "lesson": 14, "lessons": [14], "lesson_note": false, "page": 140}
+{"book": "HSK2", "level": 2, "word": "到", "pinyin": "dào", "pos": "v.", "gloss_en": "to arrive, to reach", "lesson": 7, "lessons": [7], "lesson_note": false, "page": 140}
+{"book": "HSK2", "level": 2, "word": "得", "pinyin": "de", "pos": "part.", "gloss_en": "used after a verb or an adjective to introduce a complement of result or degree", "lesson": 12, "lessons": [12], "lesson_note": false, "page": 140}
+{"book": "HSK2", "level": 2, "word": "等", "pinyin": "děng", "pos": "v.", "gloss_en": "to wait, to await", "lesson": 8, "lessons": [8], "lesson_note": false, "page": 140}
+{"book": "HSK2", "level": 2, "word": "电视机", "pinyin": "diàn shì jī", "pos": "", "gloss_en": "television set", "lesson": null, "lessons": [], "lesson_note": false, "page": 146, "section": "补充"}
+{"book": "HSK2", "level": 2, "word": "弟弟", "pinyin": "dì di", "pos": "n.", "gloss_en": "young brother", "lesson": 12, "lessons": [12], "lesson_note": false, "page": 140}
+{"book": "HSK2", "level": 2, "word": "第一", "pinyin": "dì yī", "pos": "num.", "gloss_en": "first", "lesson": 9, "lessons": [9], "lesson_note": false, "page": 140}
+{"book": "HSK2", "level": 2, "word": "懂", "pinyin": "dǒng", "pos": "v.", "gloss_en": "to understand, to know", "lesson": 9, "lessons": [9], "lesson_note": false, "page": 140}
+{"book": "HSK2", "level": 2, "word": "度", "pinyin": "dù", "pos": "n.", "gloss_en": "degree", "lesson": 12, "lessons": [12], "lesson_note": false, "page": 144, "section": "超纲词"}
+{"book": "HSK2", "level": 2, "word": "对", "pinyin": "duì", "pos": "prep.", "gloss_en": "(used before a noun or pronoun) to, for", "lesson": 5, "lessons": [5], "lesson_note": false, "page": 140}
+{"book": "HSK2", "level": 2, "word": "房间", "pinyin": "fángjiān", "pos": "n.", "gloss_en": "room", "lesson": 3, "lessons": [3], "lesson_note": false, "page": 140}
+{"book": "HSK2", "level": 2, "word": "房子", "pinyin": "fáng zi", "pos": "", "gloss_en": "house", "lesson": null, "lessons": [], "lesson_note": false, "page": 146, "section": "补充"}
+{"book": "HSK2", "level": 2, "word": "非常", "pinyin": "fēicháng", "pos": "adv.", "gloss_en": "very, extremely", "lesson": 4, "lessons": [4], "lesson_note": false, "page": 140}
+{"book": "HSK2", "level": 2, "word": "粉色", "pinyin": "fěnsè", "pos": "n.", "gloss_en": "pink", "lesson": 3, "lessons": [3], "lesson_note": false, "page": 144, "section": "超纲词"}
+{"book": "HSK2", "level": 2, "word": "服务员", "pinyin": "fúwùyuán", "pos": "n.", "gloss_en": "attendant, waiter/waitress", "lesson": 8, "lessons": [8], "lesson_note": false, "page": 140}
+{"book": "HSK2", "level": 2, "word": "高", "pinyin": "gāo", "pos": "adj.", "gloss_en": "tall, high", "lesson": 2, "lessons": [2], "lesson_note": false, "page": 140}
+{"book": "HSK2", "level": 2, "word": "告诉", "pinyin": "gàosù", "pos": "v.", "gloss_en": "to tell", "lesson": 8, "lessons": [8], "lesson_note": false, "page": 140}
+{"book": "HSK2", "level": 2, "word": "哥哥", "pinyin": "gēge", "pos": "n.", "gloss_en": "elder brother", "lesson": 10, "lessons": [10], "lesson_note": false, "page": 140}
+{"book": "HSK2", "level": 2, "word": "给", "pinyin": "gěi", "pos": "prep.", "gloss_en": "(used after a verb) to, for", "lesson": 4, "lessons": [4], "lesson_note": false, "page": 140}
+{"book": "HSK2", "level": 2, "word": "公共汽车", "pinyin": "gōnggòng qìchē", "pos": "", "gloss_en": "bus", "lesson": 7, "lessons": [7], "lesson_note": false, "page": 140}
+{"book": "HSK2", "level": 2, "word": "公司", "pinyin": "gōngsī", "pos": "n.", "gloss_en": "company, firm", "lesson": 7, "lessons": [7], "lesson_note": false, "page": 140}
+{"book": "HSK2", "level": 2, "word": "贵", "pinyin": "guì", "pos": "adj.", "gloss_en": "expensive", "lesson": 8, "lessons": [8], "lesson_note": false, "page": 140}
+{"book": "HSK2", "level": 2, "word": "还", "pinyin": "hái", "pos": "adv.", "gloss_en": "passably, fairly, rather", "lesson": 5, "lessons": [5], "lesson_note": false, "page": 140}
+{"book": "HSK2", "level": 2, "word": "孩子", "pinyin": "háizi", "pos": "n.", "gloss_en": "child, kid", "lesson": 11, "lessons": [11], "lesson_note": false, "page": 140}
+{"book": "HSK2", "level": 2, "word": "好吃", "pinyin": "hǎochī", "pos": "adj.", "gloss_en": "delicious, yummy", "lesson": 6, "lessons": [6], "lesson_note": false, "page": 140}
+{"book": "HSK2", "level": 2, "word": "黑", "pinyin": "hēi", "pos": "adj.", "gloss_en": "black", "lesson": 8, "lessons": [8], "lesson_note": false, "page": 140}
+{"book": "HSK2", "level": 2, "word": "黑色", "pinyin": "hēi sè", "pos": "", "gloss_en": "black", "lesson": null, "lessons": [], "lesson_note": false, "page": 146, "section": "补充"}
+{"book": "HSK2", "level": 2, "word": "红", "pinyin": "hóng", "pos": "adj.", "gloss_en": "red", "lesson": 3, "lessons": [3], "lesson_note": false, "page": 140}
+{"book": "HSK2", "level": 2, "word": "红色", "pinyin": "hóngsè", "pos": "adj.", "gloss_en": "red", "lesson": 3, "lessons": [3], "lesson_note": false, "page": 145, "section": "旧字新词"}
+{"book": "HSK2", "level": 2, "word": "花花", "pinyin": "huāhua", "pos": "", "gloss_en": "name of a cat", "lesson": 1, "lessons": [1], "lesson_note": false, "page": 144}
+{"book": "HSK2", "level": 2, "word": "火车站", "pinyin": "huǒchēzhàn", "pos": "n.", "gloss_en": "railway station", "lesson": 15, "lessons": [15], "lesson_note": false, "page": 140}
+{"book": "HSK2", "level": 2, "word": "件", "pinyin": "jiàn", "pos": "m.", "gloss_en": "(used for clothes among other items) piece", "lesson": 5, "lessons": [5], "lesson_note": false, "page": 140}
+{"book": "HSK2", "level": 2, "word": "教室", "pinyin": "jiàoshì", "pos": "n.", "gloss_en": "classroom", "lesson": 7, "lessons": [7], "lesson_note": false, "page": 141}
+{"book": "HSK2", "level": 2, "word": "机场", "pinyin": "jīchǎng", "pos": "n.", "gloss_en": "airport", "lesson": 7, "lessons": [7], "lesson_note": false, "page": 140}
+{"book": "HSK2", "level": 2, "word": "鸡蛋", "pinyin": "jīdàn", "pos": "n.", "gloss_en": "(hen's) egg", "lesson": 10, "lessons": [10], "lesson_note": false, "page": 140}
+{"book": "HSK2", "level": 2, "word": "鸡蛋面", "pinyin": "jī dàn miàn", "pos": "", "gloss_en": "egg noodles", "lesson": null, "lessons": [], "lesson_note": false, "page": 146, "section": "补充"}
+{"book": "HSK2", "level": 2, "word": "姐姐", "pinyin": "jiějie", "pos": "n.", "gloss_en": "elder sister", "lesson": 6, "lessons": [6], "lesson_note": false, "page": 141}
+{"book": "HSK2", "level": 2, "word": "介绍", "pinyin": "jièshào", "pos": "v.", "gloss_en": "to introduce, to recommend", "lesson": 4, "lessons": [4], "lesson_note": false, "page": 141}
+{"book": "HSK2", "level": 2, "word": "近", "pinyin": "jìn", "pos": "adj.", "gloss_en": "near, close", "lesson": 12, "lessons": [12], "lesson_note": false, "page": 141}
+{"book": "HSK2", "level": 2, "word": "进", "pinyin": "jìn", "pos": "v.", "gloss_en": "to enter, to come/go in", "lesson": 12, "lessons": [12], "lesson_note": false, "page": 141}
+{"book": "HSK2", "level": 2, "word": "进站", "pinyin": "jìn zhàn", "pos": "v.", "gloss_en": "to enter a station", "lesson": null, "lessons": [], "lesson_note": false, "page": 146, "section": "补充"}
+{"book": "HSK2", "level": 2, "word": "鸡肉", "pinyin": "jī ròu", "pos": "n.", "gloss_en": "chicken meat", "lesson": null, "lessons": [], "lesson_note": false, "page": 146, "section": "补充"}
+{"book": "HSK2", "level": 2, "word": "就", "pinyin": "jiù", "pos": "adv.", "gloss_en": "used to indicate a conclusion or resolution", "lesson": 5, "lessons": [5], "lesson_note": false, "page": 141}
+{"book": "HSK2", "level": 2, "word": "觉得", "pinyin": "juéde", "pos": "v.", "gloss_en": "to think, to feel", "lesson": 1, "lessons": [1], "lesson_note": false, "page": 141}
+{"book": "HSK2", "level": 2, "word": "咖啡", "pinyin": "kāfēi", "pos": "n.", "gloss_en": "cofofte", "lesson": 5, "lessons": [5], "lesson_note": false, "page": 141}
+{"book": "HSK2", "level": 2, "word": "咖啡馆儿", "pinyin": "kā fēi guǎn ér", "pos": "", "gloss_en": "café", "lesson": null, "lessons": [], "lesson_note": false, "page": 146, "section": "补充"}
+{"book": "HSK2", "level": 2, "word": "开始", "pinyin": "kāishǐ", "pos": "v.", "gloss_en": "to begin, to start", "lesson": 4, "lessons": [4], "lesson_note": false, "page": 141}
+{"book": "HSK2", "level": 2, "word": "考试", "pinyin": "kǎoshì", "pos": "n.", "gloss_en": "test, exam", "lesson": 5, "lessons": [5], "lesson_note": false, "page": 141}
+{"book": "HSK2", "level": 2, "word": "课", "pinyin": "kè", "pos": "n.", "gloss_en": "class, lesson", "lesson": 10, "lessons": [10], "lesson_note": false, "page": 141}
+{"book": "HSK2", "level": 2, "word": "可能", "pinyin": "kěnéng", "pos": "aux.", "gloss_en": "maybe, perhaps, probably", "lesson": 11, "lessons": [11], "lesson_note": false, "page": 141}
+{"book": "HSK2", "level": 2, "word": "可以", "pinyin": "kěyǐ", "pos": "", "gloss_en": "", "lesson": 5, "lessons": [5], "lesson_note": false, "page": 141}
+{"book": "HSK2", "level": 2, "word": "快", "pinyin": "kuài", "pos": "adj.", "gloss_en": "quick, fast", "lesson": 7, "lessons": [7], "lesson_note": false, "page": 141}
+{"book": "HSK2", "level": 2, "word": "快乐", "pinyin": "kuàilè", "pos": "adj.", "gloss_en": "happy, glad", "lesson": 4, "lessons": [4], "lesson_note": false, "page": 141}
+{"book": "HSK2", "level": 2, "word": "离", "pinyin": "lí", "pos": "v.", "gloss_en": "to be away from", "lesson": 7, "lessons": [7], "lesson_note": false, "page": 141}
+{"book": "HSK2", "level": 2, "word": "两", "pinyin": "liǎng", "pos": "num.", "gloss_en": "two", "lesson": 4, "lessons": [4], "lesson_note": false, "page": 141}
+{"book": "HSK2", "level": 2, "word": "零", "pinyin": "líng", "pos": "num.", "gloss_en": "zero", "lesson": 12, "lessons": [12], "lesson_note": false, "page": 141}
+{"book": "HSK2", "level": 2, "word": "路", "pinyin": "lù", "pos": "n.", "gloss_en": "road, path, way", "lesson": 7, "lessons": [7], "lesson_note": false, "page": 141}
+{"book": "HSK2", "level": 2, "word": "旅馆", "pinyin": "lǚ guǎn", "pos": "", "gloss_en": "hotel, inn", "lesson": null, "lessons": [], "lesson_note": false, "page": 146, "section": "补充"}
+{"book": "HSK2", "level": 2, "word": "路口", "pinyin": "lùkǒu", "pos": "n.", "gloss_en": "crossing, crossroads", "lesson": 13, "lessons": [13], "lesson_note": false, "page": 145, "section": "旧字新词"}
+{"book": "HSK2", "level": 2, "word": "旅游", "pinyin": "lǚyóu", "pos": "v.", "gloss_en": "to travel, to take a trip", "lesson": 1, "lessons": [1], "lesson_note": false, "page": 141}
+{"book": "HSK2", "level": 2, "word": "慢", "pinyin": "màn", "pos": "adj.", "gloss_en": "slow", "lesson": 7, "lessons": [7], "lesson_note": false, "page": 141}
+{"book": "HSK2", "level": 2, "word": "忙", "pinyin": "máng", "pos": "adj.", "gloss_en": "busy", "lesson": 2, "lessons": [2], "lesson_note": false, "page": 141}
+{"book": "HSK2", "level": 2, "word": "每", "pinyin": "měi", "pos": "pron.", "gloss_en": "every, each", "lesson": 2, "lessons": [2], "lesson_note": false, "page": 141}
+{"book": "HSK2", "level": 2, "word": "妹妹", "pinyin": "mèimei", "pos": "n.", "gloss_en": "younger sister", "lesson": 15, "lessons": [15], "lesson_note": false, "page": 141}
+{"book": "HSK2", "level": 2, "word": "门", "pinyin": "mén", "pos": "n.", "gloss_en": "door, gate", "lesson": 6, "lessons": [6], "lesson_note": false, "page": 141}
+{"book": "HSK2", "level": 2, "word": "面馆儿", "pinyin": "miàn guǎn ér", "pos": "", "gloss_en": "noodle shop", "lesson": null, "lessons": [], "lesson_note": false, "page": 146, "section": "补充"}
+{"book": "HSK2", "level": 2, "word": "面条", "pinyin": "miàntiáo", "pos": "n.", "gloss_en": "noodles", "lesson": 6, "lessons": [6], "lesson_note": false, "page": 141}
+{"book": "HSK2", "level": 2, "word": "哪边", "pinyin": "nǎ biān", "pos": "", "gloss_en": "which side", "lesson": null, "lessons": [], "lesson_note": false, "page": 146, "section": "补充"}
+{"book": "HSK2", "level": 2, "word": "那边", "pinyin": "nà biān", "pos": "", "gloss_en": "over there", "lesson": null, "lessons": [], "lesson_note": false, "page": 146, "section": "补充"}
+{"book": "HSK2", "level": 2, "word": "奶茶", "pinyin": "nǎi chá", "pos": "", "gloss_en": "milk tea", "lesson": null, "lessons": [], "lesson_note": false, "page": 146, "section": "补充"}
+{"book": "HSK2", "level": 2, "word": "男", "pinyin": "nán", "pos": "", "gloss_en": "man, male", "lesson": 11, "lessons": [11], "lesson_note": false, "page": 141}
+{"book": "HSK2", "level": 2, "word": "牛奶", "pinyin": "niúnǎi", "pos": "n.", "gloss_en": "", "lesson": 3, "lessons": [3], "lesson_note": false, "page": 141}
+{"book": "HSK2", "level": 2, "word": "女", "pinyin": "nǔ", "pos": "adj.", "gloss_en": "woman, female", "lesson": 11, "lessons": [11], "lesson_note": false, "page": 141}
+{"book": "HSK2", "level": 2, "word": "女孩儿", "pinyin": "nǚ hái ér", "pos": "", "gloss_en": "girl", "lesson": null, "lessons": [], "lesson_note": false, "page": 146, "section": "补充"}
+{"book": "HSK2", "level": 2, "word": "旁边", "pinyin": "pángbiān", "pos": "n.", "gloss_en": "beside", "lesson": 3, "lessons": [3], "lesson_note": false, "page": 141}
+{"book": "HSK2", "level": 2, "word": "跑步", "pinyin": "pǎo bù", "pos": "v.", "gloss_en": "to run, to jog", "lesson": 2, "lessons": [2], "lesson_note": false, "page": 141}
+{"book": "HSK2", "level": 2, "word": "便宜", "pinyin": "piányi", "pos": "adj.", "gloss_en": "cheap, inexpensive", "lesson": 11, "lessons": [11], "lesson_note": false, "page": 142}
+{"book": "HSK2", "level": 2, "word": "票", "pinyin": "piào", "pos": "n.", "gloss_en": "ticket", "lesson": 15, "lessons": [15], "lesson_note": false, "page": 142}
+{"book": "HSK2", "level": 2, "word": "千", "pinyin": "qiān", "pos": "num.", "gloss_en": "thousand", "lesson": 3, "lessons": [3], "lesson_note": false, "page": 142}
+{"book": "HSK2", "level": 2, "word": "铅笔", "pinyin": "qiānbǐ", "pos": "n.", "gloss_en": "pencil", "lesson": 13, "lessons": [13], "lesson_note": false, "page": 142}
+{"book": "HSK2", "level": 2, "word": "起床", "pinyin": "qǐ chuáng", "pos": "v.", "gloss_en": "to get up, to get out of bed", "lesson": 2, "lessons": [2], "lesson_note": false, "page": 142}
+{"book": "HSK2", "level": 2, "word": "晴", "pinyin": "qíng", "pos": "adj.", "gloss_en": "sunny, fine, clear", "lesson": 14, "lessons": [14], "lesson_note": false, "page": 142}
+{"book": "HSK2", "level": 2, "word": "妻子", "pinyin": "qīzì", "pos": "n.", "gloss_en": "wife", "lesson": 12, "lessons": [12], "lesson_note": false, "page": 142}
+{"book": "HSK2", "level": 2, "word": "去年", "pinyin": "qùnián", "pos": "n.", "gloss_en": "last year", "lesson": 11, "lessons": [11], "lesson_note": false, "page": 142}
+{"book": "HSK2", "level": 2, "word": "让", "pinyin": "ràng", "pos": "v.", "gloss_en": "to let, to allow", "lesson": 8, "lessons": [8], "lesson_note": false, "page": 142}
+{"book": "HSK2", "level": 2, "word": "日", "pinyin": "rì", "pos": "n.", "gloss_en": "day, date", "lesson": 15, "lessons": [15], "lesson_note": false, "page": 142}
+{"book": "HSK2", "level": 2, "word": "上班", "pinyin": "shàng bān", "pos": "v.", "gloss_en": "to work, to do a job", "lesson": 9, "lessons": [9], "lesson_note": false, "page": 142}
+{"book": "HSK2", "level": 2, "word": "生病", "pinyin": "shēng bìng", "pos": "v.", "gloss_en": "to fall ill, to be sick", "lesson": 2, "lessons": [2], "lesson_note": false, "page": 142}
+{"book": "HSK2", "level": 2, "word": "生日", "pinyin": "shēngrì", "pos": "n.", "gloss_en": "birthday", "lesson": 4, "lessons": [4], "lesson_note": false, "page": 142}
+{"book": "HSK2", "level": 2, "word": "身体", "pinyin": "shēntǐ", "pos": "n.", "gloss_en": "body", "lesson": 2, "lessons": [2], "lesson_note": false, "page": 142}
+{"book": "HSK2", "level": 2, "word": "间", "pinyin": "shíjiān", "pos": "n.", "gloss_en": "time", "lesson": 2, "lessons": [2], "lesson_note": false, "page": 142}
+{"book": "HSK2", "level": 2, "word": "事情", "pinyin": "shìqing", "pos": "n.", "gloss_en": "thing, matter, affair", "lesson": 8, "lessons": [8], "lesson_note": false, "page": 142}
+{"book": "HSK2", "level": 2, "word": "手", "pinyin": "shǒu", "pos": "n.", "gloss_en": "hand", "lesson": 13, "lessons": [13], "lesson_note": false, "page": 145, "section": "旧字新词"}
+{"book": "HSK2", "level": 2, "word": "手表", "pinyin": "shǒubiǎo", "pos": "n.", "gloss_en": "watch", "lesson": 3, "lessons": [3], "lesson_note": false, "page": 142}
+{"book": "HSK2", "level": 2, "word": "手机", "pinyin": "shǒujī", "pos": "n.", "gloss_en": "cell phone", "lesson": 10, "lessons": [10], "lesson_note": false, "page": 142}
+{"book": "HSK2", "level": 2, "word": "说话", "pinyin": "shuō huà", "pos": "v.", "gloss_en": "to speak, to say, to talk", "lesson": 11, "lessons": [11], "lesson_note": false, "page": 142}
+{"book": "HSK2", "level": 2, "word": "送", "pinyin": "sòng", "pos": "v.", "gloss_en": "to send, to deliver", "lesson": 3, "lessons": [3], "lesson_note": false, "page": 142}
+{"book": "HSK2", "level": 2, "word": "虽然", "pinyin": "suīrán", "pos": "conj.", "gloss_en": "although, though", "lesson": 14, "lessons": [14], "lesson_note": false, "page": 142}
+{"book": "HSK2", "level": 2, "word": "所以", "pinyin": "suǒyǐ", "pos": "conj.", "gloss_en": "so, therefore", "lesson": 6, "lessons": [6], "lesson_note": false, "page": 142}
+{"book": "HSK2", "level": 2, "word": "它", "pinyin": "tā", "pos": "pron.", "gloss_en": "it", "lesson": 1, "lessons": [1], "lesson_note": false, "page": 142}
+{"book": "HSK2", "level": 2, "word": "题", "pinyin": "tí", "pos": "n.", "gloss_en": "question, problem", "lesson": 9, "lessons": [9], "lesson_note": false, "page": 142}
+{"book": "HSK2", "level": 2, "word": "跳舞", "pinyin": "tiào wǔ", "pos": "v.", "gloss_en": "to dance", "lesson": 9, "lessons": [9], "lesson_note": false, "page": 142}
+{"book": "HSK2", "level": 2, "word": "听歌", "pinyin": "tīng gē", "pos": "v.", "gloss_en": "to listen to songs", "lesson": null, "lessons": [], "lesson_note": false, "page": 146, "section": "补充"}
+{"book": "HSK2", "level": 2, "word": "踢足球", "pinyin": "tī zúqiú", "pos": "", "gloss_en": "to play football", "lesson": 1, "lessons": [1], "lesson_note": false, "page": 142}
+{"book": "HSK2", "level": 2, "word": "外", "pinyin": "wài", "pos": "n.", "gloss_en": "outer, outside", "lesson": 6, "lessons": [6], "lesson_note": false, "page": 142}
+{"book": "HSK2", "level": 2, "word": "外面", "pinyin": "wàimiàn", "pos": "n.", "gloss_en": "outside", "lesson": 5, "lessons": [5], "lesson_note": false, "page": 145, "section": "旧字新词"}
+{"book": "HSK2", "level": 2, "word": "完", "pinyin": "wán", "pos": "v.", "gloss_en": "to finish, to end", "lesson": 9, "lessons": [9], "lesson_note": false, "page": 142}
+{"book": "HSK2", "level": 2, "word": "玩儿", "pinyin": "wán ér", "pos": "v.", "gloss_en": "to play, to have fun", "lesson": 14, "lessons": [14], "lesson_note": false, "page": 142}
+{"book": "HSK2", "level": 2, "word": "往", "pinyin": "wǎng", "pos": "prep.", "gloss_en": "to, towards", "lesson": 13, "lessons": [13], "lesson_note": false, "page": 142}
+{"book": "HSK2", "level": 2, "word": "晚上", "pinyin": "wǎnshang", "pos": "n.", "gloss_en": "evening, night", "lesson": 4, "lessons": [4], "lesson_note": false, "page": 142}
+{"book": "HSK2", "level": 2, "word": "为什么", "pinyin": "wèi shénme", "pos": "", "gloss_en": "why", "lesson": 1, "lessons": [1], "lesson_note": false, "page": 143}
+{"book": "HSK2", "level": 2, "word": "问", "pinyin": "wèn", "pos": "v.", "gloss_en": "to ask", "lesson": 4, "lessons": [4], "lesson_note": false, "page": 143}
+{"book": "HSK2", "level": 2, "word": "问题", "pinyin": "wènti", "pos": "n.", "gloss_en": "question, problem", "lesson": 9, "lessons": [9], "lesson_note": false, "page": 143}
+{"book": "HSK2", "level": 2, "word": "问题", "pinyin": "wèn wèntí", "pos": "", "gloss_en": "to ask question, problem", "lesson": 4, "lessons": [4], "lesson_note": false, "page": 143}
+{"book": "HSK2", "level": 2, "word": "洗", "pinyin": "xǐ", "pos": "", "gloss_en": "to hope, to wish to wash, to bathe", "lesson": 9, "lessons": [9], "lesson_note": false, "page": 143}
+{"book": "HSK2", "level": 2, "word": "下班", "pinyin": "xià bān", "pos": "v.", "gloss_en": "to get off work", "lesson": null, "lessons": [], "lesson_note": false, "page": 146, "section": "补充"}
+{"book": "HSK2", "level": 2, "word": "笑", "pinyin": "xiào", "pos": "v.", "gloss_en": "to smile, to laugh", "lesson": 13, "lessons": [13], "lesson_note": false, "page": 143}
+{"book": "HSK2", "level": 2, "word": "小时", "pinyin": "xiǎoshí", "pos": "n.", "gloss_en": "hour", "lesson": 7, "lessons": [10, 7], "lesson_note": false, "page": 143}
+{"book": "HSK2", "level": 2, "word": "西瓜", "pinyin": "xīguā", "pos": "n.", "gloss_en": "watermelon", "lesson": 10, "lessons": [10], "lesson_note": false, "page": 143}
+{"book": "HSK2", "level": 2, "word": "新", "pinyin": "xīn", "pos": "adj.", "gloss_en": "new", "lesson": 1, "lessons": [1], "lesson_note": false, "page": 143}
+{"book": "HSK2", "level": 2, "word": "姓", "pinyin": "xìng", "pos": "v.", "gloss_en": "family name, surname", "lesson": 11, "lessons": [11], "lesson_note": false, "page": 143}
+{"book": "HSK2", "level": 2, "word": "休息", "pinyin": "xìng ixix", "pos": "", "gloss_en": "family name, surname to have or take a rest", "lesson": 11, "lessons": [11], "lesson_note": false, "page": 143}
+{"book": "HSK2", "level": 2, "word": "新年", "pinyin": "xīnnián", "pos": "n.", "gloss_en": "New Year", "lesson": 15, "lessons": [15], "lesson_note": false, "page": 145, "section": "旧字新词"}
+{"book": "HSK2", "level": 2, "word": "洗手", "pinyin": "xǐ shǒu", "pos": "v.", "gloss_en": "to wash hands", "lesson": null, "lessons": [], "lesson_note": false, "page": 146, "section": "补充"}
+{"book": "HSK2", "level": 2, "word": "希望", "pinyin": "xīwàng", "pos": "v.", "gloss_en": "to hope, to wish", "lesson": 9, "lessons": [9], "lesson_note": false, "page": 143}
+{"book": "HSK2", "level": 2, "word": "雪", "pinyin": "xuě", "pos": "n.", "gloss_en": "snow", "lesson": 12, "lessons": [2, 12], "lesson_note": false, "page": 143}
+{"book": "HSK2", "level": 2, "word": "羊肉", "pinyin": "yángròu", "pos": "n.", "gloss_en": "mutton", "lesson": 6, "lessons": [6], "lesson_note": false, "page": 143}
+{"book": "HSK2", "level": 2, "word": "杨笑笑", "pinyin": "yáng xiàoxiao", "pos": "", "gloss_en": "Yang Xiaoxiao, name of a person", "lesson": 13, "lessons": [13], "lesson_note": false, "page": 144}
+{"book": "HSK2", "level": 2, "word": "眼睛", "pinyin": "yǎnjing", "pos": "n.", "gloss_en": "eye", "lesson": 1, "lessons": [1], "lesson_note": false, "page": 143}
+{"book": "HSK2", "level": 2, "word": "颜色", "pinyin": "yánsè", "pos": "n.", "gloss_en": "color", "lesson": 3, "lessons": [3], "lesson_note": false, "page": 143}
+{"book": "HSK2", "level": 2, "word": "药", "pinyin": "yào", "pos": "n.", "gloss_en": "medicine, drug", "lesson": 2, "lessons": [2], "lesson_note": false, "page": 143}
+{"book": "HSK2", "level": 2, "word": "要", "pinyin": "yào", "pos": "aux.", "gloss_en": "to want to, would like to", "lesson": 1, "lessons": [1], "lesson_note": false, "page": 143}
+{"book": "HSK2", "level": 2, "word": "也", "pinyin": "yě", "pos": "", "gloss_en": "also, too", "lesson": 1, "lessons": [1], "lesson_note": false, "page": 143}
+{"book": "HSK2", "level": 2, "word": "以后", "pinyin": "yǐhòu", "pos": "n.", "gloss_en": "after, afterwards, later", "lesson": 5, "lessons": [5], "lesson_note": false, "page": 145, "section": "超纲词"}
+{"book": "HSK2", "level": 2, "word": "已经", "pinyin": "yǐjīng", "pos": "adv.", "gloss_en": "used after a verb, indicating an act or an attempt already", "lesson": 4, "lessons": [3, 4], "lesson_note": false, "page": 143}
+{"book": "HSK2", "level": 2, "word": "阴", "pinyin": "yīn", "pos": "adj.", "gloss_en": "overcast, cloudy", "lesson": 15, "lessons": [6, 15], "lesson_note": false, "page": 143}
+{"book": "HSK2", "level": 2, "word": "一起", "pinyin": "yìqǐ", "pos": "adv.", "gloss_en": "together", "lesson": 1, "lessons": [1], "lesson_note": false, "page": 143}
+{"book": "HSK2", "level": 2, "word": "意思", "pinyin": "yìsi", "pos": "n.", "gloss_en": "meaning", "lesson": 5, "lessons": [5], "lesson_note": false, "page": 143}
+{"book": "HSK2", "level": 2, "word": "因为", "pinyin": "yìsi yīnwèi", "pos": "", "gloss_en": "meaning because, since", "lesson": 5, "lessons": [5], "lesson_note": false, "page": 143}
+{"book": "HSK2", "level": 2, "word": "一下", "pinyin": "yíxià", "pos": "num.-m.", "gloss_en": "used after a verb, indicating an act or an attempt", "lesson": 3, "lessons": [3], "lesson_note": false, "page": 143}
+{"book": "HSK2", "level": 2, "word": "右边", "pinyin": "yòubian yú", "pos": "", "gloss_en": "right, right side", "lesson": 11, "lessons": [11], "lesson_note": false, "page": 143}
+{"book": "HSK2", "level": 2, "word": "有意思", "pinyin": "yǒu yìsi", "pos": "adj.", "gloss_en": "interesting, fun", "lesson": 14, "lessons": [14], "lesson_note": false, "page": 145, "section": "旧字新词"}
+{"book": "HSK2", "level": 2, "word": "游泳", "pinyin": "yóu yǒng", "pos": "v.", "gloss_en": "to swim", "lesson": 6, "lessons": [6], "lesson_note": false, "page": 143}
+{"book": "HSK2", "level": 2, "word": "游泳馆", "pinyin": "yóu yǒng guǎn", "pos": "", "gloss_en": "swimming pool (indoor)", "lesson": null, "lessons": [], "lesson_note": false, "page": 146, "section": "补充"}
+{"book": "HSK2", "level": 2, "word": "鱼", "pinyin": "yú", "pos": "n.", "gloss_en": "fish", "lesson": 5, "lessons": [5], "lesson_note": false, "page": 143}
+{"book": "HSK2", "level": 2, "word": "远", "pinyin": "yuǎn", "pos": "adj.", "gloss_en": "far, distant", "lesson": 7, "lessons": [5, 7], "lesson_note": false, "page": 143}
+{"book": "HSK2", "level": 2, "word": "运动", "pinyin": "yùndòng", "pos": "n./v.", "gloss_en": "sport; to take physical exercise, to work out", "lesson": 1, "lessons": [1], "lesson_note": false, "page": 143}
+{"book": "HSK2", "level": 2, "word": "再", "pinyin": "zài", "pos": "adv.", "gloss_en": "again, once more", "lesson": 8, "lessons": [8], "lesson_note": false, "page": 143}
+{"book": "HSK2", "level": 2, "word": "早饭", "pinyin": "zǎo fàn", "pos": "", "gloss_en": "breakfast", "lesson": null, "lessons": [], "lesson_note": false, "page": 146, "section": "补充"}
+{"book": "HSK2", "level": 2, "word": "早上", "pinyin": "zǎoshang", "pos": "n.", "gloss_en": "morning", "lesson": 2, "lessons": [2], "lesson_note": false, "page": 143}
+{"book": "HSK2", "level": 2, "word": "丈夫", "pinyin": "zhàngfu", "pos": "n.", "gloss_en": "husband", "lesson": 3, "lessons": [3], "lesson_note": false, "page": 143}
+{"book": "HSK2", "level": 2, "word": "找", "pinyin": "zhǎo", "pos": "v.", "gloss_en": "to look for", "lesson": 8, "lessons": [8], "lesson_note": false, "page": 144}
+{"book": "HSK2", "level": 2, "word": "着", "pinyin": "zhe", "pos": "part.", "gloss_en": "used to indicate a state", "lesson": 13, "lessons": [13], "lesson_note": false, "page": 144}
+{"book": "HSK2", "level": 2, "word": "这边", "pinyin": "zhè biān", "pos": "", "gloss_en": "this side, here", "lesson": null, "lessons": [], "lesson_note": false, "page": 146, "section": "补充"}
+{"book": "HSK2", "level": 2, "word": "真", "pinyin": "zhēn", "pos": "adv.", "gloss_en": "really, indeed", "lesson": 3, "lessons": [3], "lesson_note": false, "page": 144}
+{"book": "HSK2", "level": 2, "word": "正在", "pinyin": "zhèngzài", "pos": "adv.", "gloss_en": "in the process of", "lesson": 10, "lessons": [10], "lesson_note": false, "page": 144}
+{"book": "HSK2", "level": 2, "word": "知道", "pinyin": "zhīdào", "pos": "v.", "gloss_en": "to know", "lesson": 2, "lessons": [2], "lesson_note": false, "page": 144}
+{"book": "HSK2", "level": 2, "word": "准备", "pinyin": "zhǔnbèi", "pos": "v.", "gloss_en": "to intend, to plan", "lesson": 5, "lessons": [5], "lesson_note": false, "page": 144}
+{"book": "HSK2", "level": 2, "word": "走", "pinyin": "zǒu", "pos": "v.", "gloss_en": "to walk", "lesson": 7, "lessons": [7], "lesson_note": false, "page": 144}
+{"book": "HSK2", "level": 2, "word": "最", "pinyin": "zuì", "pos": "adv.", "gloss_en": "most, to the greatest extent", "lesson": 1, "lessons": [1], "lesson_note": false, "page": 144}
+{"book": "HSK2", "level": 2, "word": "左边", "pinyin": "zuǒbian", "pos": "n.", "gloss_en": "left side", "lesson": 3, "lessons": [3], "lesson_note": false, "page": 144}
+{"book": "HSK3", "level": 3, "word": "啊", "pinyin": "a", "pos": "", "gloss_en": "used at the end of a sentence to indicate part. confirmation or defense", "lesson": 1, "lessons": [1], "lesson_note": false, "page": 195}
+{"book": "HSK3", "level": 3, "word": "矮", "pinyin": "ǎi", "pos": "adj.", "gloss_en": "short", "lesson": 10, "lessons": [10], "lesson_note": false, "page": 195}
+{"book": "HSK3", "level": 3, "word": "爱好", "pinyin": "àihào", "pos": "n.", "gloss_en": "hobby, interest", "lesson": 17, "lessons": [17], "lesson_note": false, "page": 195}
+{"book": "HSK3", "level": 3, "word": "安静", "pinyin": "ānjìng", "pos": "adj.", "gloss_en": "quiet", "lesson": 8, "lessons": [8], "lesson_note": false, "page": 195}
+{"book": "HSK3", "level": 3, "word": "阿姨", "pinyin": "āyí", "pos": "n.", "gloss_en": "aunt", "lesson": 14, "lessons": [14], "lesson_note": false, "page": 195}
+{"book": "HSK3", "level": 3, "word": "把", "pinyin": "bǎ", "pos": "m.", "gloss_en": "used for things with a handle", "lesson": 2, "lessons": [2], "lesson_note": false, "page": 195}
+{"book": "HSK3", "level": 3, "word": "半", "pinyin": "bàn", "pos": "num.", "gloss_en": "half", "lesson": 7, "lessons": [7], "lesson_note": false, "page": 195}
+{"book": "HSK3", "level": 3, "word": "搬", "pinyin": "bān", "pos": "", "gloss_en": "to move, to carry V.", "lesson": 1, "lessons": [1], "lesson_note": false, "page": 195}
+{"book": "HSK3", "level": 3, "word": "班", "pinyin": "bān", "pos": "n.", "gloss_en": "class", "lesson": 9, "lessons": [9], "lesson_note": false, "page": 195}
+{"book": "HSK3", "level": 3, "word": "办法", "pinyin": "bànfǎ", "pos": "n.", "gloss_en": "way, approach", "lesson": 17, "lessons": [17], "lesson_note": false, "page": 195}
+{"book": "HSK3", "level": 3, "word": "帮", "pinyin": "bāng", "pos": "v.", "gloss_en": "to help", "lesson": 6, "lessons": [6], "lesson_note": false, "page": 206, "section": "旧字新词"}
+{"book": "HSK3", "level": 3, "word": "帮忙", "pinyin": "bāng máng", "pos": "", "gloss_en": "to help V.", "lesson": 6, "lessons": [6], "lesson_note": false, "page": 195}
+{"book": "HSK3", "level": 3, "word": "办公室", "pinyin": "bàngōngshì", "pos": "n.", "gloss_en": "office", "lesson": 2, "lessons": [2], "lesson_note": false, "page": 195}
+{"book": "HSK3", "level": 3, "word": "办事", "pinyin": "bàn shì", "pos": "v.", "gloss_en": "to handle affairs", "lesson": 2, "lessons": [2], "lesson_note": false, "page": 206, "section": "旧字新词"}
+{"book": "HSK3", "level": 3, "word": "包", "pinyin": "bāo", "pos": "n.", "gloss_en": "bag, sack", "lesson": 12, "lessons": [12], "lesson_note": false, "page": 195}
+{"book": "HSK3", "level": 3, "word": "饱", "pinyin": "bǎo", "pos": "adj.", "gloss_en": "full, having eaten one's fill", "lesson": 17, "lessons": [17], "lesson_note": false, "page": 195}
+{"book": "HSK3", "level": 3, "word": "被", "pinyin": "bèi", "pos": "prep.", "gloss_en": "used to indicate the passive voice", "lesson": 20, "lessons": [20], "lesson_note": false, "page": 196}
+{"book": "HSK3", "level": 3, "word": "北方", "pinyin": "běifāng", "pos": "n.", "gloss_en": "north, northern part", "lesson": 1, "lessons": [1], "lesson_note": false, "page": 196}
+{"book": "HSK3", "level": 3, "word": "变", "pinyin": "biàn", "pos": "v.", "gloss_en": "to change, to become", "lesson": 9, "lessons": [9], "lesson_note": false, "page": 206, "section": "旧字新词"}
+{"book": "HSK3", "level": 3, "word": "变化", "pinyin": "biànhuà", "pos": "", "gloss_en": "to change V.", "lesson": 8, "lessons": [8], "lesson_note": false, "page": 196}
+{"book": "HSK3", "level": 3, "word": "别人", "pinyin": "biérén", "pos": "n.", "gloss_en": "other people", "lesson": 16, "lessons": [16], "lesson_note": false, "page": 196}
+{"book": "HSK3", "level": 3, "word": "比较", "pinyin": "bǐjiào", "pos": "adv.", "gloss_en": "fairly, rather", "lesson": 9, "lessons": [9], "lesson_note": false, "page": 196}
+{"book": "HSK3", "level": 3, "word": "笔记本", "pinyin": "bǐjìběn", "pos": "n.", "gloss_en": "notebook", "lesson": 11, "lessons": [11], "lesson_note": false, "page": 196}
+{"book": "HSK3", "level": 3, "word": "笔记本电脑", "pinyin": "bǐ jì běn diàn nǎo", "pos": "n.", "gloss_en": "notebook, laptop", "lesson": 11, "lessons": [11], "lesson_note": false, "page": 196}
+{"book": "HSK3", "level": 3, "word": "冰箱", "pinyin": "bīngxiāng", "pos": "n.", "gloss_en": "refrigerator", "lesson": 14, "lessons": [14], "lesson_note": false, "page": 196}
+{"book": "HSK3", "level": 3, "word": "比赛", "pinyin": "bǐsài", "pos": "n.", "gloss_en": "match, competition", "lesson": 4, "lessons": [4], "lesson_note": false, "page": 196}
+{"book": "HSK3", "level": 3, "word": "必须", "pinyin": "bìxū", "pos": "adv.", "gloss_en": "must", "lesson": 17, "lessons": [17], "lesson_note": false, "page": 196}
+{"book": "HSK3", "level": 3, "word": "鼻子", "pinyin": "bízi", "pos": "n.", "gloss_en": "nose", "lesson": 16, "lessons": [16], "lesson_note": false, "page": 196}
+{"book": "HSK3", "level": 3, "word": "不但而且", "pinyin": "bù dàn ér qiě", "pos": "conj.", "gloss_en": "not only...but also...", "lesson": 18, "lessons": [18], "lesson_note": false, "page": 196, "pattern": "不但……而且……"}
+{"book": "HSK3", "level": 3, "word": "菜单", "pinyin": "càidān", "pos": "n.", "gloss_en": "menu", "lesson": 14, "lessons": [14], "lesson_note": false, "page": 196}
+{"book": "HSK3", "level": 3, "word": "参加", "pinyin": "cānjiā", "pos": "", "gloss_en": "to participate V.", "lesson": 9, "lessons": [9], "lesson_note": false, "page": 196}
+{"book": "HSK3", "level": 3, "word": "草", "pinyin": "cǎo", "pos": "n.", "gloss_en": "grass", "lesson": 5, "lessons": [5], "lesson_note": false, "page": 196}
+{"book": "HSK3", "level": 3, "word": "层", "pinyin": "céng", "pos": "m.", "gloss_en": "used for floors", "lesson": 8, "lessons": [8], "lesson_note": false, "page": 196}
+{"book": "HSK3", "level": 3, "word": "差", "pinyin": "chà", "pos": "", "gloss_en": "to fall short of V.", "lesson": 7, "lessons": [7], "lesson_note": false, "page": 196}
+{"book": "HSK3", "level": 3, "word": "超市", "pinyin": "chāoshì", "pos": "n.", "gloss_en": "supermarket", "lesson": 4, "lessons": [4], "lesson_note": false, "page": 196}
+{"book": "HSK3", "level": 3, "word": "成绩", "pinyin": "chéngjì", "pos": "n.", "gloss_en": "grade, performance, achievement", "lesson": 20, "lessons": [20], "lesson_note": false, "page": 196}
+{"book": "HSK3", "level": 3, "word": "城市", "pinyin": "chéngshì", "pos": "prep.", "gloss_en": "other than", "lesson": 16, "lessons": [16], "lesson_note": false, "page": 196}
+{"book": "HSK3", "level": 3, "word": "衬衫", "pinyin": "chènshān", "pos": "n.", "gloss_en": "shirt", "lesson": 3, "lessons": [3], "lesson_note": false, "page": 196}
+{"book": "HSK3", "level": 3, "word": "迟到", "pinyin": "chídào", "pos": "", "gloss_en": "to be late V.", "lesson": 7, "lessons": [7], "lesson_note": false, "page": 196}
+{"book": "HSK3", "level": 3, "word": "船", "pinyin": "chuán", "pos": "n.", "gloss_en": "boat, ship", "lesson": 19, "lessons": [19], "lesson_note": false, "page": 196}
+{"book": "HSK3", "level": 3, "word": "除了", "pinyin": "chúle", "pos": "prep.", "gloss_en": "other than", "lesson": 15, "lessons": [15], "lesson_note": false, "page": 196}
+{"book": "HSK3", "level": 3, "word": "春", "pinyin": "chūn", "pos": "n.", "gloss_en": "spring", "lesson": 5, "lessons": [5], "lesson_note": false, "page": 196}
+{"book": "HSK3", "level": 3, "word": "春节", "pinyin": "Chūnjié", "pos": "n.", "gloss_en": "Spring Festival", "lesson": 15, "lessons": [15], "lesson_note": false, "page": 206, "section": "旧字新词"}
+{"book": "HSK3", "level": 3, "word": "春天", "pinyin": "chūn (tiān)", "pos": "n.", "gloss_en": "spring", "lesson": 5, "lessons": [5], "lesson_note": false, "page": 196}
+{"book": "HSK3", "level": 3, "word": "词典", "pinyin": "cídiǎn", "pos": "n.", "gloss_en": "dictionary", "lesson": 11, "lessons": [11], "lesson_note": false, "page": 196}
+{"book": "HSK3", "level": 3, "word": "聪明", "pinyin": "cōngming", "pos": "adj.", "gloss_en": "clever, smart", "lesson": 4, "lessons": [4], "lesson_note": false, "page": 196}
+{"book": "HSK3", "level": 3, "word": "打", "pinyin": "dǎ", "pos": "v.", "gloss_en": "to send, to remit", "lesson": 18, "lessons": [18], "lesson_note": false, "page": 206, "section": "旧字新词"}
+{"book": "HSK3", "level": 3, "word": "带", "pinyin": "dài", "pos": "", "gloss_en": "to take along, to bring V.", "lesson": 1, "lessons": [1], "lesson_note": false, "page": 196}
+{"book": "HSK3", "level": 3, "word": "蛋糕", "pinyin": "dàngão", "pos": "n.", "gloss_en": "cake", "lesson": 4, "lessons": [4], "lesson_note": false, "page": 196}
+{"book": "HSK3", "level": 3, "word": "当然", "pinyin": "dāngrán", "pos": "adv.", "gloss_en": "of course", "lesson": 5, "lessons": [5], "lesson_note": false, "page": 196}
+{"book": "HSK3", "level": 3, "word": "担心", "pinyin": "dān xīn", "pos": "", "gloss_en": "to worry V.", "lesson": 9, "lessons": [9], "lesson_note": false, "page": 196}
+{"book": "HSK3", "level": 3, "word": "到时候", "pinyin": "dào shíhou", "pos": "", "gloss_en": "then, at that time", "lesson": 7, "lessons": [7], "lesson_note": false, "page": 206, "section": "旧字新词"}
+{"book": "HSK3", "level": 3, "word": "打扫", "pinyin": "dǎ sǎo", "pos": "", "gloss_en": "to clean, to sweep V.", "lesson": 14, "lessons": [14], "lesson_note": false, "page": 196}
+{"book": "HSK3", "level": 3, "word": "大山", "pinyin": "dàshān", "pos": "", "gloss_en": "Dashan, name of a person", "lesson": 9, "lessons": [9], "lesson_note": false, "page": 204}
+{"book": "HSK3", "level": 3, "word": "打算", "pinyin": "dǎ suàn", "pos": "", "gloss_en": "plan; to intend n./v.", "lesson": 1, "lessons": [1], "lesson_note": false, "page": 196}
+{"book": "HSK3", "level": 3, "word": "地", "pinyin": "de", "pos": "", "gloss_en": "used to connect an adverbial modifier and part. the verb it modifies", "lesson": 18, "lessons": [18], "lesson_note": false, "page": 197}
+{"book": "HSK3", "level": 3, "word": "灯", "pinyin": "dēng", "pos": "n.", "gloss_en": "light, lamp", "lesson": 11, "lessons": [11], "lesson_note": false, "page": 197}
+{"book": "HSK3", "level": 3, "word": "电梯", "pinyin": "diàn tī", "pos": "n.", "gloss_en": "elevator", "lesson": 8, "lessons": [8], "lesson_note": false, "page": 197}
+{"book": "HSK3", "level": 3, "word": "电子词典", "pinyin": "diàn zǐ cí diǎn", "pos": "", "gloss_en": "electronic dictionary", "lesson": null, "lessons": [], "lesson_note": false, "page": 208, "section": "补充"}
+{"book": "HSK3", "level": 3, "word": "电子邮件", "pinyin": "diànzǐ yóujiàn", "pos": "", "gloss_en": "e-mail", "lesson": 11, "lessons": [11], "lesson_note": false, "page": 197}
+{"book": "HSK3", "level": 3, "word": "电子游戏", "pinyin": "diàn zǐ yóu xì", "pos": "", "gloss_en": "electronic game", "lesson": null, "lessons": [], "lesson_note": false, "page": 208, "section": "补充"}
+{"book": "HSK3", "level": 3, "word": "地方", "pinyin": "difang", "pos": "n.", "gloss_en": "place", "lesson": 10, "lessons": [10], "lesson_note": false, "page": 197}
+{"book": "HSK3", "level": 3, "word": "地铁", "pinyin": "ditie", "pos": "n.", "gloss_en": "subway", "lesson": 11, "lessons": [11], "lesson_note": false, "page": 197}
+{"book": "HSK3", "level": 3, "word": "地图", "pinyin": "dì tú", "pos": "n.", "gloss_en": "map", "lesson": 1, "lessons": [1], "lesson_note": false, "page": 197}
+{"book": "HSK3", "level": 3, "word": "东", "pinyin": "dōng", "pos": "n.", "gloss_en": "east", "lesson": 20, "lessons": [20], "lesson_note": false, "page": 197}
+{"book": "HSK3", "level": 3, "word": "冬", "pinyin": "dōng", "pos": "n.", "gloss_en": "winter", "lesson": 17, "lessons": [17], "lesson_note": false, "page": 197}
+{"book": "HSK3", "level": 3, "word": "冬天", "pinyin": "dōng (tiān)", "pos": "n.", "gloss_en": "winter", "lesson": 17, "lessons": [17], "lesson_note": false, "page": 197}
+{"book": "HSK3", "level": 3, "word": "动物", "pinyin": "dòngwù", "pos": "n.", "gloss_en": "animal", "lesson": 18, "lessons": [18], "lesson_note": false, "page": 197}
+{"book": "HSK3", "level": 3, "word": "段", "pinyin": "duàn", "pos": "m.", "gloss_en": "used for sections or periods", "lesson": 18, "lessons": [18], "lesson_note": false, "page": 197}
+{"book": "HSK3", "level": 3, "word": "锻炼", "pinyin": "duànliàn", "pos": "", "gloss_en": "to do physical exercise V.", "lesson": 6, "lessons": [6], "lesson_note": false, "page": 197}
+{"book": "HSK3", "level": 3, "word": "多么", "pinyin": "duō me", "pos": "adv.", "gloss_en": "very, to a great extent", "lesson": 20, "lessons": [20], "lesson_note": false, "page": 197}
+{"book": "HSK3", "level": 3, "word": "饿", "pinyin": "è", "pos": "adj.", "gloss_en": "hungry", "lesson": 4, "lessons": [4], "lesson_note": false, "page": 197}
+{"book": "HSK3", "level": 3, "word": "耳朵", "pinyin": "ěr duǒ", "pos": "n.", "gloss_en": "ear", "lesson": 19, "lessons": [19], "lesson_note": false, "page": 197}
+{"book": "HSK3", "level": 3, "word": "发", "pinyin": "fā", "pos": "", "gloss_en": "to send V.", "lesson": 15, "lessons": [15], "lesson_note": false, "page": 197}
+{"book": "HSK3", "level": 3, "word": "放", "pinyin": "fàng", "pos": "", "gloss_en": "to put, to place V.", "lesson": 3, "lessons": [3], "lesson_note": false, "page": 197}
+{"book": "HSK3", "level": 3, "word": "方便", "pinyin": "fāngbiàn", "pos": "adj.", "gloss_en": "convenient", "lesson": 10, "lessons": [10], "lesson_note": false, "page": 197}
+{"book": "HSK3", "level": 3, "word": "放心", "pinyin": "fàng xīn", "pos": "", "gloss_en": "to ease one's mind, to rest assured V.", "lesson": 9, "lessons": [9], "lesson_note": false, "page": 197}
+{"book": "HSK3", "level": 3, "word": "房子", "pinyin": "fángzi", "pos": "n.", "gloss_en": "house, building", "lesson": 8, "lessons": [8], "lesson_note": false, "page": 206, "section": "旧字新词"}
+{"book": "HSK3", "level": 3, "word": "发烧", "pinyin": "fā shāo", "pos": "", "gloss_en": "to have a fever V.", "lesson": 5, "lessons": [5], "lesson_note": false, "page": 197}
+{"book": "HSK3", "level": 3, "word": "发现", "pinyin": "fāxiàn", "pos": "", "gloss_en": "todicsover V.", "lesson": 12, "lessons": [12], "lesson_note": false, "page": 197}
+{"book": "HSK3", "level": 3, "word": "分", "pinyin": "fēn", "pos": "m.", "gloss_en": "fen, a unit of money (=1/10 jiao)", "lesson": 4, "lessons": [4], "lesson_note": false, "page": 197}
+{"book": "HSK3", "level": 3, "word": "分辨", "pinyin": "fēnbiàn", "pos": "", "gloss_en": "to distinguish V.", "lesson": 20, "lessons": [20], "lesson_note": false, "page": 197}
+{"book": "HSK3", "level": 3, "word": "附近", "pinyin": "fùjìn", "pos": "n.", "gloss_en": "nearby, vicinity", "lesson": 10, "lessons": [10], "lesson_note": false, "page": 197}
+{"book": "HSK3", "level": 3, "word": "复习", "pinyin": "fù xí", "pos": "", "gloss_en": "to review V.", "lesson": 1, "lessons": [1], "lesson_note": false, "page": 197}
+{"book": "HSK3", "level": 3, "word": "刚", "pinyin": "gāng", "pos": "adv.", "gloss_en": "just, only a short while ago", "lesson": 6, "lessons": [6], "lesson_note": false, "page": 206, "section": "旧字新词"}
+{"book": "HSK3", "level": 3, "word": "刚才", "pinyin": "gāngcái", "pos": "n.", "gloss_en": "just now", "lesson": 6, "lessons": [6], "lesson_note": false, "page": 197}
+{"book": "HSK3", "level": 3, "word": "干净", "pinyin": "gānjìng", "pos": "adj.", "gloss_en": "clean", "lesson": 14, "lessons": [14], "lesson_note": false, "page": 197}
+{"book": "HSK3", "level": 3, "word": "感冒", "pinyin": "gǎn mào", "pos": "", "gloss_en": "to catch a cold V.", "lesson": 5, "lessons": [5], "lesson_note": false, "page": 197}
+{"book": "HSK3", "level": 3, "word": "感兴趣", "pinyin": "gǎn xìngqù", "pos": "", "gloss_en": "to be interested in", "lesson": 7, "lessons": [7], "lesson_note": false, "page": 197}
+{"book": "HSK3", "level": 3, "word": "跟", "pinyin": "gēn", "pos": "prep.", "gloss_en": "with", "lesson": 1, "lessons": [1], "lesson_note": false, "page": 198}
+{"book": "HSK3", "level": 3, "word": "更", "pinyin": "gèng", "pos": "adv.", "gloss_en": "more, even more", "lesson": 6, "lessons": [6], "lesson_note": false, "page": 198}
+{"book": "HSK3", "level": 3, "word": "根据", "pinyin": "gēnjù", "pos": "prep.", "gloss_en": "according to, based on", "lesson": 17, "lessons": [17], "lesson_note": false, "page": 197}
+{"book": "HSK3", "level": 3, "word": "歌舞", "pinyin": "gēwǔ", "pos": "v.", "gloss_en": "to sing and dance", "lesson": 15, "lessons": [15], "lesson_note": false, "page": 206, "section": "旧字新词"}
+{"book": "HSK3", "level": 3, "word": "个子", "pinyin": "gèzi", "pos": "n.", "gloss_en": "height, stature", "lesson": 10, "lessons": [10], "lesson_note": false, "page": 197}
+{"book": "HSK3", "level": 3, "word": "公斤", "pinyin": "gōngjīn", "pos": "n.", "gloss_en": "kilogramme", "lesson": 16, "lessons": [16], "lesson_note": false, "page": 198}
+{"book": "HSK3", "level": 3, "word": "公园", "pinyin": "gōngyuán", "pos": "n.", "gloss_en": "park", "lesson": 6, "lessons": [6], "lesson_note": false, "page": 198}
+{"book": "HSK3", "level": 3, "word": "刮风", "pinyin": "guā fēng", "pos": "", "gloss_en": "to be windy V.", "lesson": 14, "lessons": [14], "lesson_note": false, "page": 198}
+{"book": "HSK3", "level": 3, "word": "关", "pinyin": "guān", "pos": "", "gloss_en": "to turn off, to close V.", "lesson": 11, "lessons": [11], "lesson_note": false, "page": 198}
+{"book": "HSK3", "level": 3, "word": "关系", "pinyin": "guānxì", "pos": "n.", "gloss_en": "relationship", "lesson": 16, "lessons": [16], "lesson_note": false, "page": 198}
+{"book": "HSK3", "level": 3, "word": "关心", "pinyin": "guānxīn", "pos": "", "gloss_en": "to care for, to be interested in V.", "lesson": 20, "lessons": [20], "lesson_note": false, "page": 198}
+{"book": "HSK3", "level": 3, "word": "关于", "pinyin": "guānyú", "pos": "prep.", "gloss_en": "about, regarding", "lesson": 18, "lessons": [18], "lesson_note": false, "page": 198}
+{"book": "HSK3", "level": 3, "word": "过", "pinyin": "guò", "pos": "", "gloss_en": "to spend, to pass V.", "lesson": 19, "lessons": [19], "lesson_note": false, "page": 198}
+{"book": "HSK3", "level": 3, "word": "国家", "pinyin": "guójiā", "pos": "n.", "gloss_en": "country, nation", "lesson": 18, "lessons": [18], "lesson_note": false, "page": 198}
+{"book": "HSK3", "level": 3, "word": "过去", "pinyin": "guò qù", "pos": "n.", "gloss_en": "past", "lesson": 13, "lessons": [13], "lesson_note": false, "page": 198}
+{"book": "HSK3", "level": 3, "word": "故事", "pinyin": "gù shì", "pos": "n.", "gloss_en": "story", "lesson": 14, "lessons": [14], "lesson_note": false, "page": 198}
+{"book": "HSK3", "level": 3, "word": "害怕", "pinyin": "hài pà", "pos": "", "gloss_en": "to be afraid, to be scared V.", "lesson": 8, "lessons": [8], "lesson_note": false, "page": 198}
+{"book": "HSK3", "level": 3, "word": "还是", "pinyin": "háishi", "pos": "", "gloss_en": "conj. or", "lesson": 3, "lessons": [3], "lesson_note": false, "page": 198}
+{"book": "HSK3", "level": 3, "word": "黑板", "pinyin": "hēibǎn", "pos": "n.", "gloss_en": "blackboard", "lesson": 12, "lessons": [12], "lesson_note": false, "page": 198}
+{"book": "HSK3", "level": 3, "word": "红酒", "pinyin": "hóng jiǔ", "pos": "n.", "gloss_en": "red wine", "lesson": 13, "lessons": [13], "lesson_note": false, "page": 206, "section": "旧字新词"}
+{"book": "HSK3", "level": 3, "word": "后来", "pinyin": "hòulái", "pos": "n.", "gloss_en": "later, afterwards", "lesson": 17, "lessons": [17], "lesson_note": false, "page": 198}
+{"book": "HSK3", "level": 3, "word": "画", "pinyin": "huà", "pos": "", "gloss_en": "to draw, to paint; drawing, painting v./n.", "lesson": 12, "lessons": [12], "lesson_note": false, "page": 198}
+{"book": "HSK3", "level": 3, "word": "花", "pinyin": "huā", "pos": "n.", "gloss_en": "flower", "lesson": 3, "lessons": [3], "lesson_note": false, "page": 198}
+{"book": "HSK3", "level": 3, "word": "花", "pinyin": "huā", "pos": "", "gloss_en": "to spend V.", "lesson": 15, "lessons": [15], "lesson_note": false, "page": 198}
+{"book": "HSK3", "level": 3, "word": "坏", "pinyin": "huài", "pos": "adj.", "gloss_en": "broken, ruined", "lesson": 13, "lessons": [13], "lesson_note": false, "page": 198}
+{"book": "HSK3", "level": 3, "word": "换", "pinyin": "huàn", "pos": "", "gloss_en": "to change, to substitute V.", "lesson": 10, "lessons": [10], "lesson_note": false, "page": 198}
+{"book": "HSK3", "level": 3, "word": "还", "pinyin": "huán", "pos": "", "gloss_en": "to return V.", "lesson": 11, "lessons": [11], "lesson_note": false, "page": 198}
+{"book": "HSK3", "level": 3, "word": "黄河", "pinyin": "huáng hé", "pos": "", "gloss_en": "Yellow River, the second longest river in China", "lesson": 19, "lessons": [19], "lesson_note": false, "page": 205}
+{"book": "HSK3", "level": 3, "word": "环境", "pinyin": "huánjìng", "pos": "n.", "gloss_en": "environment", "lesson": 10, "lessons": [10], "lesson_note": false, "page": 198}
+{"book": "HSK3", "level": 3, "word": "欢迎", "pinyin": "huānyíng", "pos": "", "gloss_en": "to welcome V.", "lesson": 7, "lessons": [7], "lesson_note": false, "page": 198}
+{"book": "HSK3", "level": 3, "word": "花瓶", "pinyin": "huā píng", "pos": "", "gloss_en": "vase", "lesson": null, "lessons": [], "lesson_note": false, "page": 208, "section": "补充"}
+{"book": "HSK3", "level": 3, "word": "回答", "pinyin": "huídá", "pos": "", "gloss_en": "to answer V.", "lesson": 4, "lessons": [4], "lesson_note": false, "page": 198}
+{"book": "HSK3", "level": 3, "word": "会议", "pinyin": "huìyì", "pos": "n.", "gloss_en": "meeting, conference", "lesson": 11, "lessons": [11], "lesson_note": false, "page": 198}
+{"book": "HSK3", "level": 3, "word": "或者", "pinyin": "huò zhě", "pos": "", "gloss_en": "conj. or", "lesson": 3, "lessons": [3], "lesson_note": false, "page": 198}
+{"book": "HSK3", "level": 3, "word": "护照", "pinyin": "hùzhào", "pos": "n.", "gloss_en": "passport", "lesson": 12, "lessons": [12], "lesson_note": false, "page": 198}
+{"book": "HSK3", "level": 3, "word": "检查", "pinyin": "jiǎnchá", "pos": "", "gloss_en": "to check, to examine V.", "lesson": 16, "lessons": [16], "lesson_note": false, "page": 199}
+{"book": "HSK3", "level": 3, "word": "简单", "pinyin": "jiǎndān", "pos": "adj.", "gloss_en": "simple", "lesson": 14, "lessons": [14], "lesson_note": false, "page": 199}
+{"book": "HSK3", "level": 3, "word": "讲", "pinyin": "jiǎng", "pos": "", "gloss_en": "to explain V.", "lesson": 6, "lessons": [6], "lesson_note": false, "page": 199}
+{"book": "HSK3", "level": 3, "word": "健康", "pinyin": "jiànkāng", "pos": "adj.", "gloss_en": "healthy", "lesson": 8, "lessons": [8], "lesson_note": false, "page": 199}
+{"book": "HSK3", "level": 3, "word": "见面", "pinyin": "jiàn miàn", "pos": "", "gloss_en": "to meet V.", "lesson": 8, "lessons": [8], "lesson_note": false, "page": 199}
+{"book": "HSK3", "level": 3, "word": "教", "pinyin": "jiāo", "pos": "", "gloss_en": "to teach V.", "lesson": 12, "lessons": [12], "lesson_note": false, "page": 199}
+{"book": "HSK3", "level": 3, "word": "脚", "pinyin": "jiǎo", "pos": "n.", "gloss_en": "foot", "lesson": 2, "lessons": [2], "lesson_note": false, "page": 199}
+{"book": "HSK3", "level": 3, "word": "角", "pinyin": "jiǎo", "pos": "m.", "gloss_en": "jiao, a unit of money (=1/10 yuan)", "lesson": 4, "lessons": [4], "lesson_note": false, "page": 199}
+{"book": "HSK3", "level": 3, "word": "记得", "pinyin": "jide", "pos": "", "gloss_en": "to remember V.", "lesson": 3, "lessons": [3], "lesson_note": false, "page": 198}
+{"book": "HSK3", "level": 3, "word": "借", "pinyin": "jiè", "pos": "", "gloss_en": "to borrow, to lend V.", "lesson": 11, "lessons": [11], "lesson_note": false, "page": 199}
+{"book": "HSK3", "level": 3, "word": "接", "pinyin": "jiē", "pos": "", "gloss_en": "to meet (sb.), to pick up (sb.) V.", "lesson": 7, "lessons": [7], "lesson_note": false, "page": 199}
+{"book": "HSK3", "level": 3, "word": "街道", "pinyin": "jiēdào", "pos": "n.", "gloss_en": "street", "lesson": 15, "lessons": [15], "lesson_note": false, "page": 199}
+{"book": "HSK3", "level": 3, "word": "结婚", "pinyin": "jié hūn", "pos": "", "gloss_en": "to marry, to get married V.", "lesson": 7, "lessons": [7], "lesson_note": false, "page": 199}
+{"book": "HSK3", "level": 3, "word": "解决", "pinyin": "jiějué", "pos": "", "gloss_en": "to solve V.", "lesson": 20, "lessons": [20], "lesson_note": false, "page": 199}
+{"book": "HSK3", "level": 3, "word": "节目", "pinyin": "jiémù", "pos": "n.", "gloss_en": "programme", "lesson": 14, "lessons": [14], "lesson_note": false, "page": 199}
+{"book": "HSK3", "level": 3, "word": "节日", "pinyin": "jiérì", "pos": "n.", "gloss_en": "festival", "lesson": 15, "lessons": [15], "lesson_note": false, "page": 199}
+{"book": "HSK3", "level": 3, "word": "结束", "pinyin": "jiéshù", "pos": "", "gloss_en": "to end, to finish V.", "lesson": 11, "lessons": [11], "lesson_note": false, "page": 199}
+{"book": "HSK3", "level": 3, "word": "几乎", "pinyin": "jīhū", "pos": "adv.", "gloss_en": "almost", "lesson": 8, "lessons": [8], "lesson_note": false, "page": 198}
+{"book": "HSK3", "level": 3, "word": "机会", "pinyin": "jīhuì", "pos": "n.", "gloss_en": "opportunity", "lesson": 18, "lessons": [18], "lesson_note": false, "page": 198}
+{"book": "HSK3", "level": 3, "word": "季节", "pinyin": "jì jié", "pos": "n.", "gloss_en": "season", "lesson": 5, "lessons": [5], "lesson_note": false, "page": 199}
+{"book": "HSK3", "level": 3, "word": "极了", "pinyin": "jí (le)", "pos": "adv.", "gloss_en": "extremely", "lesson": 15, "lessons": [15], "lesson_note": false, "page": 198}
+{"book": "HSK3", "level": 3, "word": "经常", "pinyin": "jīngcháng", "pos": "adv.", "gloss_en": "often", "lesson": 13, "lessons": [13], "lesson_note": false, "page": 199}
+{"book": "HSK3", "level": 3, "word": "经过", "pinyin": "jīngguò", "pos": "", "gloss_en": "to pass by V.", "lesson": 19, "lessons": [19], "lesson_note": false, "page": 199}
+{"book": "HSK3", "level": 3, "word": "经理", "pinyin": "jīnglǐ", "pos": "n.", "gloss_en": "manager", "lesson": 2, "lessons": [2], "lesson_note": false, "page": 199}
+{"book": "HSK3", "level": 3, "word": "久", "pinyin": "jiǔ", "pos": "adj.", "gloss_en": "for a long time, long", "lesson": 7, "lessons": [7], "lesson_note": false, "page": 199}
+{"book": "HSK3", "level": 3, "word": "旧", "pinyin": "jiù", "pos": "adj.", "gloss_en": "old, used, worn", "lesson": 10, "lessons": [10], "lesson_note": false, "page": 199}
+{"book": "HSK3", "level": 3, "word": "句", "pinyin": "jù", "pos": "m.", "gloss_en": "a measure word for sentences", "lesson": 17, "lessons": [17], "lesson_note": false, "page": 206, "section": "旧字新词"}
+{"book": "HSK3", "level": 3, "word": "决定", "pinyin": "juéding", "pos": "", "gloss_en": "to decide V.", "lesson": 17, "lessons": [17], "lesson_note": false, "page": 199}
+{"book": "HSK3", "level": 3, "word": "句子", "pinyin": "jù zi", "pos": "n.", "gloss_en": "sentence", "lesson": 15, "lessons": [15], "lesson_note": false, "page": 199}
+{"book": "HSK3", "level": 3, "word": "刻", "pinyin": "kè", "pos": "m.", "gloss_en": "quarter", "lesson": 7, "lessons": [7], "lesson_note": false, "page": 199}
+{"book": "HSK3", "level": 3, "word": "渴", "pinyin": "kě", "pos": "adj.", "gloss_en": "thirsty", "lesson": 17, "lessons": [17], "lesson_note": false, "page": 199}
+{"book": "HSK3", "level": 3, "word": "可爱", "pinyin": "kě'ài", "pos": "adj.", "gloss_en": "lovely, adorable", "lesson": 16, "lessons": [16], "lesson_note": false, "page": 199}
+{"book": "HSK3", "level": 3, "word": "客人", "pinyin": "kèrén", "pos": "n.", "gloss_en": "customer, guest", "lesson": 4, "lessons": [4], "lesson_note": false, "page": 199}
+{"book": "HSK3", "level": 3, "word": "空调", "pinyin": "kōngtiáo", "pos": "n.", "gloss_en": "air conditioner", "lesson": 11, "lessons": [11], "lesson_note": false, "page": 199}
+{"book": "HSK3", "level": 3, "word": "口", "pinyin": "kǒu", "pos": "m.", "gloss_en": "mouthful", "lesson": 11, "lessons": [11], "lesson_note": false, "page": 199}
+{"book": "HSK3", "level": 3, "word": "口", "pinyin": "kǒu", "pos": "n.", "gloss_en": "mouth", "lesson": 17, "lessons": [17], "lesson_note": false, "page": 199}
+{"book": "HSK3", "level": 3, "word": "哭", "pinyin": "kū", "pos": "", "gloss_en": "to cry V.", "lesson": 19, "lessons": [19], "lesson_note": false, "page": 199}
+{"book": "HSK3", "level": 3, "word": "筷子", "pinyin": "kuài zi", "pos": "n.", "gloss_en": "chopsticks", "lesson": 11, "lessons": [11], "lesson_note": false, "page": 199}
+{"book": "HSK3", "level": 3, "word": "裤子", "pinyin": "kù zi", "pos": "n.", "gloss_en": "pants", "lesson": 3, "lessons": [3], "lesson_note": false, "page": 199}
+{"book": "HSK3", "level": 3, "word": "蓝", "pinyin": "lán", "pos": "adj.", "gloss_en": "blue", "lesson": 19, "lessons": [19], "lesson_note": false, "page": 200}
+{"book": "HSK3", "level": 3, "word": "老", "pinyin": "lǎo", "pos": "", "gloss_en": "old adi", "lesson": 8, "lessons": [8], "lesson_note": false, "page": 200}
+{"book": "HSK3", "level": 3, "word": "脸", "pinyin": "liǎn", "pos": "n.", "gloss_en": "face", "lesson": 19, "lessons": [19], "lesson_note": false, "page": 200}
+{"book": "HSK3", "level": 3, "word": "辆", "pinyin": "liàng", "pos": "m.", "gloss_en": "used for vehicles", "lesson": 2, "lessons": [2], "lesson_note": false, "page": 200}
+{"book": "HSK3", "level": 3, "word": "练习", "pinyin": "liàn xí", "pos": "n.", "gloss_en": "exercise", "lesson": 15, "lessons": [15], "lesson_note": false, "page": 200}
+{"book": "HSK3", "level": 3, "word": "了解", "pinyin": "liǎojiě", "pos": "", "gloss_en": "to know V.", "lesson": 9, "lessons": [9], "lesson_note": false, "page": 200}
+{"book": "HSK3", "level": 3, "word": "聊天儿", "pinyin": "liáo tiān ér", "pos": "", "gloss_en": "to chat V.", "lesson": 6, "lessons": [6], "lesson_note": false, "page": 200}
+{"book": "HSK3", "level": 3, "word": "李静", "pinyin": "lǐ jing", "pos": "", "gloss_en": "Li Jing, name of a person", "lesson": 9, "lessons": [9], "lesson_note": false, "page": 205}
+{"book": "HSK3", "level": 3, "word": "离开", "pinyin": "lí kāi", "pos": "", "gloss_en": "to leave, to part with V.", "lesson": 6, "lessons": [6], "lesson_note": false, "page": 200}
+{"book": "HSK3", "level": 3, "word": "邻居", "pinyin": "línjū", "pos": "n.", "gloss_en": "neighbour", "lesson": 17, "lessons": [17], "lesson_note": false, "page": 200}
+{"book": "HSK3", "level": 3, "word": "历史", "pinyin": "lishǐ", "pos": "n.", "gloss_en": "history", "lesson": 10, "lessons": [10], "lesson_note": false, "page": 200}
+{"book": "HSK3", "level": 3, "word": "留学", "pinyin": "liú xué", "pos": "", "gloss_en": "to study abroad V.", "lesson": 15, "lessons": [15], "lesson_note": false, "page": 200}
+{"book": "HSK3", "level": 3, "word": "礼物", "pinyin": "lǐwù", "pos": "n.", "gloss_en": "gift, present", "lesson": 13, "lessons": [13], "lesson_note": false, "page": 200}
+{"book": "HSK3", "level": 3, "word": "李小美", "pinyin": "lǐ xiǎoměi", "pos": "", "gloss_en": "Li Xiaomei, name of a person", "lesson": 4, "lessons": [4], "lesson_note": false, "page": 205}
+{"book": "HSK3", "level": 3, "word": "楼", "pinyin": "lóu", "pos": "n.", "gloss_en": "building", "lesson": 2, "lessons": [2], "lesson_note": false, "page": 200}
+{"book": "HSK3", "level": 3, "word": "绿", "pinyin": "lù", "pos": "adj.", "gloss_en": "green", "lesson": 3, "lessons": [3], "lesson_note": false, "page": 200}
+{"book": "HSK3", "level": 3, "word": "马可", "pinyin": "măkě", "pos": "", "gloss_en": "", "lesson": 4, "lessons": [4], "lesson_note": false, "page": 205}
+{"book": "HSK3", "level": 3, "word": "满意", "pinyin": "mǎnyì", "pos": "", "gloss_en": "to be satisfied V.", "lesson": 8, "lessons": [8], "lesson_note": false, "page": 200}
+{"book": "HSK3", "level": 3, "word": "帽子", "pinyin": "mào zi", "pos": "n.", "gloss_en": "hat, cap", "lesson": 16, "lessons": [16], "lesson_note": false, "page": 200}
+{"book": "HSK3", "level": 3, "word": "马上", "pinyin": "mǎshàng", "pos": "adv.", "gloss_en": "immediately, at once", "lesson": 8, "lessons": [8], "lesson_note": false, "page": 200}
+{"book": "HSK3", "level": 3, "word": "每天", "pinyin": "měi tiān", "pos": "adv.", "gloss_en": "every day", "lesson": 2, "lessons": [2], "lesson_note": false, "page": 207, "section": "旧字新词"}
+{"book": "HSK3", "level": 3, "word": "米", "pinyin": "mǐ", "pos": "n.", "gloss_en": "metre", "lesson": 16, "lessons": [16], "lesson_note": false, "page": 200}
+{"book": "HSK3", "level": 3, "word": "面包", "pinyin": "miànbāo", "pos": "n.", "gloss_en": "bread", "lesson": 1, "lessons": [1], "lesson_note": false, "page": 200}
+{"book": "HSK3", "level": 3, "word": "明白", "pinyin": "míngbai", "pos": "adj.", "gloss_en": "clear", "lesson": 6, "lessons": [6], "lesson_note": false, "page": 200}
+{"book": "HSK3", "level": 3, "word": "马", "pinyin": "mm", "pos": "n.", "gloss_en": "horse", "lesson": 19, "lessons": [19], "lesson_note": false, "page": 200}
+{"book": "HSK3", "level": 3, "word": "拿", "pinyin": "ná", "pos": "", "gloss_en": "to take, to fetch V.", "lesson": 2, "lessons": [2], "lesson_note": false, "page": 200}
+{"book": "HSK3", "level": 3, "word": "奶奶", "pinyin": "nǎinai", "pos": "n.", "gloss_en": "grandmother", "lesson": 13, "lessons": [13], "lesson_note": false, "page": 200}
+{"book": "HSK3", "level": 3, "word": "奶瓶", "pinyin": "nǎi píng", "pos": "", "gloss_en": "baby bottle", "lesson": null, "lessons": [], "lesson_note": false, "page": 208, "section": "补充"}
+{"book": "HSK3", "level": 3, "word": "哪里", "pinyin": "nǎli", "pos": "pron.", "gloss_en": "(self-depreciatory expression) not at all", "lesson": 9, "lessons": [9], "lesson_note": false, "page": 207, "section": "旧字新词"}
+{"book": "HSK3", "level": 3, "word": "难", "pinyin": "nán", "pos": "adj.", "gloss_en": "difficult", "lesson": 2, "lessons": [2], "lesson_note": false, "page": 200}
+{"book": "HSK3", "level": 3, "word": "南方", "pinyin": "nán (fāng)", "pos": "n.", "gloss_en": "south, southern part", "lesson": 1, "lessons": [1], "lesson_note": false, "page": 200}
+{"book": "HSK3", "level": 3, "word": "难过", "pinyin": "nánguò", "pos": "adj.", "gloss_en": "sad", "lesson": 20, "lessons": [20], "lesson_note": false, "page": 200}
+{"book": "HSK3", "level": 3, "word": "年级", "pinyin": "niánjí", "pos": "n.", "gloss_en": "grade", "lesson": 4, "lessons": [4], "lesson_note": false, "page": 200}
+{"book": "HSK3", "level": 3, "word": "年轻", "pinyin": "niánqīng", "pos": "adj.", "gloss_en": "young", "lesson": 4, "lessons": [4], "lesson_note": false, "page": 200}
+{"book": "HSK3", "level": 3, "word": "鸟", "pinyin": "niǎo", "pos": "n.", "gloss_en": "bird", "lesson": 19, "lessons": [19], "lesson_note": false, "page": 200}
+{"book": "HSK3", "level": 3, "word": "女孩儿", "pinyin": "nǚháir", "pos": "n.", "gloss_en": "girl", "lesson": 4, "lessons": [4], "lesson_note": false, "page": 207, "section": "旧字新词"}
+{"book": "HSK3", "level": 3, "word": "努力", "pinyin": "nǔ lì", "pos": "adj.", "gloss_en": "hard-working", "lesson": 4, "lessons": [4], "lesson_note": false, "page": 200}
+{"book": "HSK3", "level": 3, "word": "洗澡", "pinyin": "opz 1x", "pos": "", "gloss_en": "to take a bath/shower V.", "lesson": 14, "lessons": [14], "lesson_note": false, "page": 202}
+{"book": "HSK3", "level": 3, "word": "胖", "pinyin": "pàng", "pos": "adj.", "gloss_en": "fat", "lesson": 2, "lessons": [2], "lesson_note": false, "page": 201}
+{"book": "HSK3", "level": 3, "word": "盘子", "pinyin": "pánzi", "pos": "n.", "gloss_en": "plate", "lesson": 14, "lessons": [14], "lesson_note": false, "page": 200}
+{"book": "HSK3", "level": 3, "word": "爬山", "pinyin": "pá shān", "pos": "", "gloss_en": "to climb a mountain V.", "lesson": 3, "lessons": [3], "lesson_note": false, "page": 200}
+{"book": "HSK3", "level": 3, "word": "啤酒", "pinyin": "píjiǔ", "pos": "n.", "gloss_en": "beer", "lesson": 11, "lessons": [11], "lesson_note": false, "page": 201}
+{"book": "HSK3", "level": 3, "word": "瓶子", "pinyin": "píngzi", "pos": "n.", "gloss_en": "bottle", "lesson": 11, "lessons": [11], "lesson_note": false, "page": 201}
+{"book": "HSK3", "level": 3, "word": "皮鞋", "pinyin": "píxié", "pos": "n.", "gloss_en": "leather shoes", "lesson": 16, "lessons": [16], "lesson_note": false, "page": 201}
+{"book": "HSK3", "level": 3, "word": "骑", "pinyin": "qí", "pos": "", "gloss_en": "to ride V.", "lesson": 10, "lessons": [10], "lesson_note": false, "page": 201}
+{"book": "HSK3", "level": 3, "word": "钱包", "pinyin": "qiánbāo", "pos": "n.", "gloss_en": "purse, wallet", "lesson": 12, "lessons": [12], "lesson_note": false, "page": 207, "section": "旧字新词"}
+{"book": "HSK3", "level": 3, "word": "起飞", "pinyin": "qǐfēi", "pos": "", "gloss_en": "(of an aircraft) to take off V.", "lesson": 12, "lessons": [12], "lesson_note": false, "page": 201}
+{"book": "HSK3", "level": 3, "word": "奇怪", "pinyin": "qí guài", "pos": "adj.", "gloss_en": "strange, odd", "lesson": 18, "lessons": [18], "lesson_note": false, "page": 201}
+{"book": "HSK3", "level": 3, "word": "起来", "pinyin": "qǐlai", "pos": "", "gloss_en": "(indicating an upward movement) to rise V.", "lesson": 13, "lessons": [13], "lesson_note": false, "page": 201}
+{"book": "HSK3", "level": 3, "word": "清楚", "pinyin": "qīngchu", "pos": "adj.", "gloss_en": "clear, distinct", "lesson": 6, "lessons": [6], "lesson_note": false, "page": 201}
+{"book": "HSK3", "level": 3, "word": "请假", "pinyin": "qǐng jià", "pos": "", "gloss_en": "to ask for leave V.", "lesson": 17, "lessons": [17], "lesson_note": false, "page": 201}
+{"book": "HSK3", "level": 3, "word": "其实", "pinyin": "qíshí", "pos": "adv.", "gloss_en": "actually", "lesson": 2, "lessons": [2], "lesson_note": false, "page": 201}
+{"book": "HSK3", "level": 3, "word": "其他", "pinyin": "qítā", "pos": "pron.", "gloss_en": "the rest", "lesson": 15, "lessons": [15], "lesson_note": false, "page": 201}
+{"book": "HSK3", "level": 3, "word": "秋天", "pinyin": "qiū (tiān)", "pos": "n.", "gloss_en": "autumn, fall", "lesson": 19, "lessons": [19], "lesson_note": false, "page": 201}
+{"book": "HSK3", "level": 3, "word": "裙子", "pinyin": "qúnzi", "pos": "n.", "gloss_en": "dress, skirt", "lesson": 5, "lessons": [5], "lesson_note": false, "page": 201}
+{"book": "HSK3", "level": 3, "word": "然后", "pinyin": "ránhòu", "pos": "conj.", "gloss_en": "then, after that", "lesson": 14, "lessons": [14], "lesson_note": false, "page": 201}
+{"book": "HSK3", "level": 3, "word": "认", "pinyin": "rèn", "pos": "v.", "gloss_en": "to recognise, to identify", "lesson": 20, "lessons": [20], "lesson_note": false, "page": 207, "section": "旧字新词"}
+{"book": "HSK3", "level": 3, "word": "人名", "pinyin": "rén míng", "pos": "n.", "gloss_en": "name (of a person)", "lesson": 18, "lessons": [18], "lesson_note": false, "page": 207, "section": "旧字新词"}
+{"book": "HSK3", "level": 3, "word": "认为", "pinyin": "rènwéi", "pos": "", "gloss_en": "to think, to believe V.", "lesson": 16, "lessons": [16], "lesson_note": false, "page": 201}
+{"book": "HSK3", "level": 3, "word": "认真", "pinyin": "rènzhēn", "pos": "adj.", "gloss_en": "serious, earnest", "lesson": 4, "lessons": [4], "lesson_note": false, "page": 201}
+{"book": "HSK3", "level": 3, "word": "热情", "pinyin": "rèqíng", "pos": "adj.", "gloss_en": "warm, enthusiastic", "lesson": 4, "lessons": [4], "lesson_note": false, "page": 201}
+{"book": "HSK3", "level": 3, "word": "容易", "pinyin": "róngyì", "pos": "adj.", "gloss_en": "easy", "lesson": 2, "lessons": [2], "lesson_note": false, "page": 201}
+{"book": "HSK3", "level": 3, "word": "如果", "pinyin": "rúguǒ", "pos": "conj.", "gloss_en": "if, in case", "lesson": 16, "lessons": [16], "lesson_note": false, "page": 201}
+{"book": "HSK3", "level": 3, "word": "伞", "pinyin": "sǎn", "pos": "n.", "gloss_en": "umbrella", "lesson": 2, "lessons": [2], "lesson_note": false, "page": 201}
+{"book": "HSK3", "level": 3, "word": "上网", "pinyin": "shàng wǎng", "pos": "", "gloss_en": "to surf the Internet V.", "lesson": 15, "lessons": [15], "lesson_note": false, "page": 201}
+{"book": "HSK3", "level": 3, "word": "生气", "pinyin": "shēng qì", "pos": "", "gloss_en": "V. angry", "lesson": 12, "lessons": [12], "lesson_note": false, "page": 201}
+{"book": "HSK3", "level": 3, "word": "声音", "pinyin": "shēngyīn", "pos": "n.", "gloss_en": "sound, voice", "lesson": 14, "lessons": [14], "lesson_note": false, "page": 201}
+{"book": "HSK3", "level": 3, "word": "试", "pinyin": "shì", "pos": "", "gloss_en": "V. to try", "lesson": 20, "lessons": [20], "lesson_note": false, "page": 201}
+{"book": "HSK3", "level": 3, "word": "世界", "pinyin": "shijiè", "pos": "n.", "gloss_en": "world", "lesson": 15, "lessons": [15], "lesson_note": false, "page": 201}
+{"book": "HSK3", "level": 3, "word": "瘦", "pinyin": "shòu", "pos": "", "gloss_en": "thin adi", "lesson": 2, "lessons": [2], "lesson_note": false, "page": 201}
+{"book": "HSK3", "level": 3, "word": "树", "pinyin": "shù", "pos": "n.", "gloss_en": "tree", "lesson": 2, "lessons": [2], "lesson_note": false, "page": 201}
+{"book": "HSK3", "level": 3, "word": "双", "pinyin": "shuāng", "pos": "m.", "gloss_en": "pair", "lesson": 11, "lessons": [11], "lesson_note": false, "page": 202}
+{"book": "HSK3", "level": 3, "word": "刷牙", "pinyin": "shuā yá", "pos": "", "gloss_en": "to brush the teeth V.", "lesson": 16, "lessons": [16], "lesson_note": false, "page": 201}
+{"book": "HSK3", "level": 3, "word": "舒服", "pinyin": "shū fú", "pos": "", "gloss_en": "comfortable adi", "lesson": 3, "lessons": [3], "lesson_note": false, "page": 201}
+{"book": "HSK3", "level": 3, "word": "水平", "pinyin": "shuǐpíng", "pos": "n.", "gloss_en": "level, standard", "lesson": 15, "lessons": [15], "lesson_note": false, "page": 202}
+{"book": "HSK3", "level": 3, "word": "叔叔", "pinyin": "shūshu", "pos": "n.", "gloss_en": "uncle", "lesson": 14, "lessons": [14], "lesson_note": false, "page": 201}
+{"book": "HSK3", "level": 3, "word": "数学", "pinyin": "shùxué", "pos": "n.", "gloss_en": "maths", "lesson": 10, "lessons": [10], "lesson_note": false, "page": 201}
+{"book": "HSK3", "level": 3, "word": "司机", "pinyin": "sījī", "pos": "n.", "gloss_en": "driver", "lesson": 12, "lessons": [12], "lesson_note": false, "page": 202}
+{"book": "HSK3", "level": 3, "word": "太太", "pinyin": "tàitai", "pos": "n.", "gloss_en": "Mrs., madam", "lesson": 2, "lessons": [2], "lesson_note": false, "page": 206, "section": "旧字新词"}
+{"book": "HSK3", "level": 3, "word": "太阳", "pinyin": "tàiyáng", "pos": "n.", "gloss_en": "sun", "lesson": 12, "lessons": [12], "lesson_note": false, "page": 202}
+{"book": "HSK3", "level": 3, "word": "特别", "pinyin": "tèbié", "pos": "adv.", "gloss_en": "extraordinarily", "lesson": 6, "lessons": [6], "lesson_note": false, "page": 202}
+{"book": "HSK3", "level": 3, "word": "特点", "pinyin": "tèdiǎn", "pos": "n.", "gloss_en": "feature", "lesson": 18, "lessons": [18], "lesson_note": false, "page": 206, "section": "旧字新词"}
+{"book": "HSK3", "level": 3, "word": "疼", "pinyin": "téng", "pos": "adj.", "gloss_en": "hurt, painful", "lesson": 2, "lessons": [2], "lesson_note": false, "page": 202}
+{"book": "HSK3", "level": 3, "word": "甜", "pinyin": "tián", "pos": "adj.", "gloss_en": "sweet", "lesson": 3, "lessons": [3], "lesson_note": false, "page": 202}
+{"book": "HSK3", "level": 3, "word": "条", "pinyin": "tiáo", "pos": "m.", "gloss_en": "used for pants, dresses, etc.", "lesson": 3, "lessons": [3], "lesson_note": false, "page": 202}
+{"book": "HSK3", "level": 3, "word": "提高", "pinyin": "tí gāo", "pos": "", "gloss_en": "to improve V.", "lesson": 15, "lessons": [15], "lesson_note": false, "page": 202}
+{"book": "HSK3", "level": 3, "word": "听说", "pinyin": "tīngshuō", "pos": "v.", "gloss_en": "to hear about, to be told", "lesson": 5, "lessons": [5], "lesson_note": false, "page": 207, "section": "旧字新词"}
+{"book": "HSK3", "level": 3, "word": "体育", "pinyin": "tǐyù", "pos": "n.", "gloss_en": "P.E., sports", "lesson": 10, "lessons": [10], "lesson_note": false, "page": 202}
+{"book": "HSK3", "level": 3, "word": "同事", "pinyin": "tóngshì", "pos": "n.", "gloss_en": "colleague", "lesson": 7, "lessons": [7], "lesson_note": false, "page": 202}
+{"book": "HSK3", "level": 3, "word": "同意", "pinyin": "tóngyì", "pos": "", "gloss_en": "to agree V.", "lesson": 18, "lessons": [18], "lesson_note": false, "page": 202}
+{"book": "HSK3", "level": 3, "word": "头发", "pinyin": "tóufa", "pos": "n.", "gloss_en": "hair", "lesson": 16, "lessons": [16], "lesson_note": false, "page": 202}
+{"book": "HSK3", "level": 3, "word": "腿", "pinyin": "tu", "pos": "n.", "gloss_en": "leg", "lesson": 2, "lessons": [2], "lesson_note": false, "page": 202}
+{"book": "HSK3", "level": 3, "word": "突然", "pinyin": "tūrán", "pos": "adv.", "gloss_en": "suddenly", "lesson": 6, "lessons": [6], "lesson_note": false, "page": 202}
+{"book": "HSK3", "level": 3, "word": "图书馆", "pinyin": "túshūguǎn", "pos": "n.", "gloss_en": "library", "lesson": 11, "lessons": [11], "lesson_note": false, "page": 202}
+{"book": "HSK3", "level": 3, "word": "短", "pinyin": "upnp", "pos": "adj.", "gloss_en": "short", "lesson": 19, "lessons": [19], "lesson_note": false, "page": 197}
+{"book": "HSK3", "level": 3, "word": "外地", "pinyin": "wàidì", "pos": "n.", "gloss_en": "other places", "lesson": 18, "lessons": [18], "lesson_note": false, "page": 207, "section": "旧字新词"}
+{"book": "HSK3", "level": 3, "word": "万", "pinyin": "wàn", "pos": "num.", "gloss_en": "ten thousand", "lesson": 18, "lessons": [18], "lesson_note": false, "page": 202}
+{"book": "HSK3", "level": 3, "word": "碗", "pinyin": "wǎn", "pos": "n.", "gloss_en": "bowl", "lesson": 20, "lessons": [20], "lesson_note": false, "page": 202}
+{"book": "HSK3", "level": 3, "word": "完成", "pinyin": "wán chéng", "pos": "", "gloss_en": "to complete V.", "lesson": 15, "lessons": [15], "lesson_note": false, "page": 202}
+{"book": "HSK3", "level": 3, "word": "忘记", "pinyin": "wàngjì", "pos": "", "gloss_en": "to forget V.", "lesson": 11, "lessons": [11], "lesson_note": false, "page": 202}
+{"book": "HSK3", "level": 3, "word": "为", "pinyin": "wèi", "pos": "prep.", "gloss_en": "for", "lesson": 5, "lessons": [5], "lesson_note": false, "page": 202}
+{"book": "HSK3", "level": 3, "word": "位", "pinyin": "wèi", "pos": "m.", "gloss_en": "a respectful measure word for people", "lesson": 19, "lessons": [19], "lesson_note": false, "page": 202}
+{"book": "HSK3", "level": 3, "word": "为了", "pinyin": "wèile", "pos": "prep.", "gloss_en": "for the sake of", "lesson": 17, "lessons": [17], "lesson_note": false, "page": 202}
+{"book": "HSK3", "level": 3, "word": "文化", "pinyin": "wénhuà", "pos": "n.", "gloss_en": "culture", "lesson": 15, "lessons": [15], "lesson_note": false, "page": 202}
+{"book": "HSK3", "level": 3, "word": "西", "pinyin": "xī", "pos": "n.", "gloss_en": "west", "lesson": 12, "lessons": [12], "lesson_note": false, "page": 202}
+{"book": "HSK3", "level": 3, "word": "先", "pinyin": "xiān", "pos": "adv.", "gloss_en": "first, in advance", "lesson": 9, "lessons": [9], "lesson_note": false, "page": 202}
+{"book": "HSK3", "level": 3, "word": "像", "pinyin": "xiàng", "pos": "", "gloss_en": "to be like V.", "lesson": 14, "lessons": [14], "lesson_note": false, "page": 203}
+{"book": "HSK3", "level": 3, "word": "向", "pinyin": "xiàng", "pos": "prep.", "gloss_en": "towards", "lesson": 18, "lessons": [18], "lesson_note": false, "page": 203}
+{"book": "HSK3", "level": 3, "word": "香瓜", "pinyin": "xiāngguā", "pos": "n.", "gloss_en": "muskmelon, cantaloupe", "lesson": 15, "lessons": [15], "lesson_note": false, "page": 207, "section": "旧字新词"}
+{"book": "HSK3", "level": 3, "word": "香蕉", "pinyin": "xiāngjiāo", "pos": "n.", "gloss_en": "banana", "lesson": 14, "lessons": [14], "lesson_note": false, "page": 202}
+{"book": "HSK3", "level": 3, "word": "相信", "pinyin": "xiāngxìn", "pos": "", "gloss_en": "to believe V.", "lesson": 18, "lessons": [18], "lesson_note": false, "page": 202}
+{"book": "HSK3", "level": 3, "word": "鲜花", "pinyin": "xiānhuā", "pos": "n.", "gloss_en": "fresh flowers", "lesson": 4, "lessons": [4], "lesson_note": false, "page": 207, "section": "旧字新词"}
+{"book": "HSK3", "level": 3, "word": "小刚", "pinyin": "xiǎogāng", "pos": "", "gloss_en": "Xiaogang, name of a person", "lesson": 1, "lessons": [1], "lesson_note": false, "page": 205}
+{"book": "HSK3", "level": 3, "word": "小丽", "pinyin": "xiǎolì", "pos": "", "gloss_en": "Xiaoli, name of a person", "lesson": 1, "lessons": [1], "lesson_note": false, "page": 205}
+{"book": "HSK3", "level": 3, "word": "小明", "pinyin": "xiǎomíng", "pos": "", "gloss_en": "Xiaoming, name of a person", "lesson": 4, "lessons": [4], "lesson_note": false, "page": 205}
+{"book": "HSK3", "level": 3, "word": "小心", "pinyin": "xiǎo xīn", "pos": "adj.", "gloss_en": "careful", "lesson": 3, "lessons": [3], "lesson_note": false, "page": 203}
+{"book": "HSK3", "level": 3, "word": "小云", "pinyin": "xiǎoyún", "pos": "", "gloss_en": "Xiaoyun, name of a person", "lesson": 15, "lessons": [15], "lesson_note": false, "page": 205}
+{"book": "HSK3", "level": 3, "word": "校长", "pinyin": "xiào zhǎng", "pos": "n.", "gloss_en": "headmaster", "lesson": 13, "lessons": [13], "lesson_note": false, "page": 203}
+{"book": "HSK3", "level": 3, "word": "夏天", "pinyin": "xià (tiān)", "pos": "n.", "gloss_en": "summer", "lesson": 5, "lessons": [5], "lesson_note": false, "page": 202}
+{"book": "HSK3", "level": 3, "word": "习惯", "pinyin": "xíguàn", "pos": "", "gloss_en": "to be used to; habit v./n.", "lesson": 11, "lessons": [11], "lesson_note": false, "page": 202}
+{"book": "HSK3", "level": 3, "word": "行李箱", "pinyin": "xínglixiāng", "pos": "n.", "gloss_en": "luggage, suitcase", "lesson": 12, "lessons": [12], "lesson_note": false, "page": 203}
+{"book": "HSK3", "level": 3, "word": "新闻", "pinyin": "xīnwén", "pos": "n.", "gloss_en": "news", "lesson": 15, "lessons": [15], "lesson_note": false, "page": 203}
+{"book": "HSK3", "level": 3, "word": "新鲜", "pinyin": "xīn xiān", "pos": "adj.", "gloss_en": "fresh", "lesson": 3, "lessons": [3], "lesson_note": false, "page": 203}
+{"book": "HSK3", "level": 3, "word": "信用卡", "pinyin": "xìnyòngkǎ", "pos": "n.", "gloss_en": "credit card", "lesson": 20, "lessons": [20], "lesson_note": false, "page": 203}
+{"book": "HSK3", "level": 3, "word": "熊猫", "pinyin": "xióngmāo", "pos": "n.", "gloss_en": "panda", "lesson": 8, "lessons": [8], "lesson_note": false, "page": 203}
+{"book": "HSK3", "level": 3, "word": "洗手间", "pinyin": "xǐshǒujiān", "pos": "n.", "gloss_en": "bathroom, restroom", "lesson": 8, "lessons": [8], "lesson_note": false, "page": 202}
+{"book": "HSK3", "level": 3, "word": "选择", "pinyin": "xuǎn zé", "pos": "", "gloss_en": "to choose V.", "lesson": 17, "lessons": [17], "lesson_note": false, "page": 203}
+{"book": "HSK3", "level": 3, "word": "需要", "pinyin": "xūyào", "pos": "", "gloss_en": "to need V.", "lesson": 12, "lessons": [12], "lesson_note": false, "page": 203}
+{"book": "HSK3", "level": 3, "word": "眼镜", "pinyin": "yǎnjìng", "pos": "n.", "gloss_en": "glasses, spectacles", "lesson": 6, "lessons": [6], "lesson_note": false, "page": 206, "section": "旧字新词"}
+{"book": "HSK3", "level": 3, "word": "要求", "pinyin": "yāoqiú", "pos": "n.", "gloss_en": "requirement", "lesson": 15, "lessons": [15], "lesson_note": false, "page": 203}
+{"book": "HSK3", "level": 3, "word": "爷爷", "pinyin": "yéye", "pos": "n.", "gloss_en": "grandfather", "lesson": 13, "lessons": [13], "lesson_note": false, "page": 203}
+{"book": "HSK3", "level": 3, "word": "一般", "pinyin": "yibān", "pos": "adj.", "gloss_en": "general, usual", "lesson": 13, "lessons": [13], "lesson_note": false, "page": 203}
+{"book": "HSK3", "level": 3, "word": "一般来说", "pinyin": "yìbān láishuō", "pos": "", "gloss_en": "generally speaking", "lesson": 17, "lessons": [17], "lesson_note": false, "page": 207, "section": "旧字新词"}
+{"book": "HSK3", "level": 3, "word": "一边", "pinyin": "yibiān", "pos": "", "gloss_en": "indicating two actions taking place at the adv. same time", "lesson": 13, "lessons": [13], "lesson_note": false, "page": 203}
+{"book": "HSK3", "level": 3, "word": "一定", "pinyin": "yídìng", "pos": "adv.", "gloss_en": "definitely, certainly", "lesson": 9, "lessons": [9], "lesson_note": false, "page": 203}
+{"book": "HSK3", "level": 3, "word": "一共", "pinyin": "yígòng", "pos": "adv.", "gloss_en": "in total", "lesson": 17, "lessons": [17], "lesson_note": false, "page": 203}
+{"book": "HSK3", "level": 3, "word": "以后", "pinyin": "yǐhòu", "pos": "n.", "gloss_en": "after, later", "lesson": 7, "lessons": [7], "lesson_note": false, "page": 207, "section": "旧字新词"}
+{"book": "HSK3", "level": 3, "word": "一会儿", "pinyin": "yī huì er", "pos": "n.", "gloss_en": "a moment", "lesson": 8, "lessons": [8], "lesson_note": false, "page": 203}
+{"book": "HSK3", "level": 3, "word": "应该", "pinyin": "yīnggāi", "pos": "", "gloss_en": "should V.", "lesson": 13, "lessons": [13], "lesson_note": false, "page": 203}
+{"book": "HSK3", "level": 3, "word": "影响", "pinyin": "yǐngxiǎng", "pos": "n.", "gloss_en": "influence", "lesson": 9, "lessons": [9], "lesson_note": false, "page": 203}
+{"book": "HSK3", "level": 3, "word": "银行", "pinyin": "yínháng", "pos": "n.", "gloss_en": "bank", "lesson": 7, "lessons": [7], "lesson_note": false, "page": 203}
+{"book": "HSK3", "level": 3, "word": "饮料", "pinyin": "yǐnliào", "pos": "n.", "gloss_en": "drink, beverage", "lesson": 3, "lessons": [3], "lesson_note": false, "page": 203}
+{"book": "HSK3", "level": 3, "word": "音乐", "pinyin": "yīnyuè", "pos": "n.", "gloss_en": "music", "lesson": 6, "lessons": [6], "lesson_note": false, "page": 203}
+{"book": "HSK3", "level": 3, "word": "音乐会", "pinyin": "yīnyuèhuì", "pos": "n.", "gloss_en": "concert", "lesson": 6, "lessons": [6], "lesson_note": false, "page": 207, "section": "旧字新词"}
+{"book": "HSK3", "level": 3, "word": "以前", "pinyin": "yǐqián", "pos": "n.", "gloss_en": "before, ago", "lesson": 7, "lessons": [7], "lesson_note": false, "page": 203}
+{"book": "HSK3", "level": 3, "word": "以上", "pinyin": "yǐ shàng", "pos": "", "gloss_en": "above, more than", "lesson": null, "lessons": [], "lesson_note": false, "page": 208, "section": "补充"}
+{"book": "HSK3", "level": 3, "word": "一样", "pinyin": "yíyàng", "pos": "adj.", "gloss_en": "same, as...as...", "lesson": 9, "lessons": [9], "lesson_note": false, "page": 203}
+{"book": "HSK3", "level": 3, "word": "一直", "pinyin": "yìzhí", "pos": "adv.", "gloss_en": "all the time", "lesson": 1, "lessons": [1], "lesson_note": false, "page": 203}
+{"book": "HSK3", "level": 3, "word": "用", "pinyin": "yòng", "pos": "", "gloss_en": "to need V.", "lesson": 5, "lessons": [5], "lesson_note": false, "page": 203}
+{"book": "HSK3", "level": 3, "word": "又", "pinyin": "yòu", "pos": "", "gloss_en": "and adv. again", "lesson": 8, "lessons": [4, 8], "lesson_note": false, "page": 203}
+{"book": "HSK3", "level": 3, "word": "有点儿", "pinyin": "yǒudiǎnr", "pos": "adv.", "gloss_en": "a little, a bit", "lesson": 5, "lessons": [5], "lesson_note": false, "page": 207, "section": "旧字新词"}
+{"book": "HSK3", "level": 3, "word": "有名", "pinyin": "yǒumíng", "pos": "adj.", "gloss_en": "famous", "lesson": 18, "lessons": [18], "lesson_note": false, "page": 203}
+{"book": "HSK3", "level": 3, "word": "游戏", "pinyin": "yóuxì", "pos": "n.", "gloss_en": "game", "lesson": 1, "lessons": [1], "lesson_note": false, "page": 203}
+{"book": "HSK3", "level": 3, "word": "元", "pinyin": "yuán", "pos": "m.", "gloss_en": "unit of money", "lesson": 3, "lessons": [3], "lesson_note": false, "page": 203}
+{"book": "HSK3", "level": 3, "word": "愿意", "pinyin": "yuànyì", "pos": "", "gloss_en": "would like to V.", "lesson": 13, "lessons": [13], "lesson_note": false, "page": 203}
+{"book": "HSK3", "level": 3, "word": "遇到", "pinyin": "yùdào", "pos": "", "gloss_en": "to come across, to run into V.", "lesson": 13, "lessons": [13], "lesson_note": false, "page": 203}
+{"book": "HSK3", "level": 3, "word": "越", "pinyin": "yuè", "pos": "adv.", "gloss_en": "more, to a greater degree", "lesson": 5, "lessons": [5], "lesson_note": false, "page": 204}
+{"book": "HSK3", "level": 3, "word": "月亮", "pinyin": "yuèliang", "pos": "n.", "gloss_en": "moon", "lesson": 14, "lessons": [14], "lesson_note": false, "page": 204}
+{"book": "HSK3", "level": 3, "word": "只", "pinyin": "14z", "pos": "adv.", "gloss_en": "only, solely", "lesson": 3, "lessons": [3], "lesson_note": false, "page": 204}
+{"book": "HSK3", "level": 3, "word": "早", "pinyin": "zǎo", "pos": "adj.", "gloss_en": "early", "lesson": 10, "lessons": [10], "lesson_note": false, "page": 207, "section": "补充"}
+{"book": "HSK3", "level": 3, "word": "怎么办", "pinyin": "zěnme bàn", "pos": "", "gloss_en": "what to do (used to ask for a solution)", "lesson": 7, "lessons": [7], "lesson_note": false, "page": 207, "section": "旧字新词"}
+{"book": "HSK3", "level": 3, "word": "站", "pinyin": "zhàn", "pos": "", "gloss_en": "to stand V.", "lesson": 4, "lessons": [4], "lesson_note": false, "page": 204}
+{"book": "HSK3", "level": 3, "word": "张", "pinyin": "zhāng", "pos": "", "gloss_en": "", "lesson": 5, "lessons": [5], "lesson_note": false, "page": 205}
+{"book": "HSK3", "level": 3, "word": "张", "pinyin": "zhāng", "pos": "", "gloss_en": "used for flat objects such as paper, photos, m. etc.", "lesson": 19, "lessons": [19], "lesson_note": false, "page": 204}
+{"book": "HSK3", "level": 3, "word": "长", "pinyin": "zhǎng", "pos": "", "gloss_en": "to grow, to develop V.", "lesson": 16, "lessons": [16], "lesson_note": false, "page": 204}
+{"book": "HSK3", "level": 3, "word": "照", "pinyin": "zhào", "pos": "v.", "gloss_en": "to photograph", "lesson": 4, "lessons": [4], "lesson_note": false, "page": 207, "section": "旧字新词"}
+{"book": "HSK3", "level": 3, "word": "照顾", "pinyin": "zhàogù", "pos": "", "gloss_en": "to take care of V.", "lesson": 5, "lessons": [5], "lesson_note": false, "page": 204}
+{"book": "HSK3", "level": 3, "word": "着急", "pinyin": "zháojí", "pos": "adj.", "gloss_en": "worried, anxious", "lesson": 1, "lessons": [1], "lesson_note": false, "page": 204}
+{"book": "HSK3", "level": 3, "word": "照片", "pinyin": "zhàopiàn", "pos": "n.", "gloss_en": "photo", "lesson": 4, "lessons": [4], "lesson_note": false, "page": 204}
+{"book": "HSK3", "level": 3, "word": "照相机", "pinyin": "zhàoxiàngjī", "pos": "n.", "gloss_en": "camera", "lesson": 20, "lessons": [20], "lesson_note": false, "page": 204}
+{"book": "HSK3", "level": 3, "word": "真正", "pinyin": "zhēnzhèng", "pos": "adv.", "gloss_en": "really, truly", "lesson": 20, "lessons": [20], "lesson_note": false, "page": 206, "section": "旧字新词"}
+{"book": "HSK3", "level": 3, "word": "只", "pinyin": "zhī", "pos": "m.", "gloss_en": "used for certain animals", "lesson": 18, "lessons": [18], "lesson_note": false, "page": 204}
+{"book": "HSK3", "level": 3, "word": "只有", "pinyin": "zhǐyǒu…… cái.", "pos": "conj.", "gloss_en": "only...that/can...)", "lesson": 20, "lessons": [20], "lesson_note": false, "page": 204, "pattern": "只有……才……"}
+{"book": "HSK3", "level": 3, "word": "种", "pinyin": "zhǒng", "pos": "m.", "gloss_en": "kind, type", "lesson": 18, "lessons": [18], "lesson_note": false, "page": 204}
+{"book": "HSK3", "level": 3, "word": "中间", "pinyin": "zhōngjiān", "pos": "n.", "gloss_en": "mde", "lesson": 9, "lessons": [9], "lesson_note": false, "page": 204}
+{"book": "HSK3", "level": 3, "word": "中介", "pinyin": "zhōngjiè", "pos": "n.", "gloss_en": "intermediary, agent", "lesson": 10, "lessons": [10], "lesson_note": false, "page": 206, "section": "旧字新词"}
+{"book": "HSK3", "level": 3, "word": "中秋节", "pinyin": "Zhōngqiū Jié", "pos": "n.", "gloss_en": "Mid-Autumn Festival", "lesson": 15, "lessons": [15], "lesson_note": false, "page": 207, "section": "旧字新词"}
+{"book": "HSK3", "level": 3, "word": "中文", "pinyin": "zhōngwén", "pos": "", "gloss_en": "", "lesson": 9, "lessons": [9], "lesson_note": false, "page": 205}
+{"book": "HSK3", "level": 3, "word": "重要", "pinyin": "zhòngyào", "pos": "adj.", "gloss_en": "important", "lesson": 8, "lessons": [8], "lesson_note": false, "page": 204}
+{"book": "HSK3", "level": 3, "word": "终于", "pinyin": "zhōngyú", "pos": "adv.", "gloss_en": "finally", "lesson": 13, "lessons": [13], "lesson_note": false, "page": 204}
+{"book": "HSK3", "level": 3, "word": "周", "pinyin": "zhōu", "pos": "", "gloss_en": "", "lesson": 2, "lessons": [2], "lesson_note": false, "page": 205}
+{"book": "HSK3", "level": 3, "word": "周明", "pinyin": "zhōu míng", "pos": "", "gloss_en": "Zhou Ming, name of a person", "lesson": 2, "lessons": [2], "lesson_note": false, "page": 205}
+{"book": "HSK3", "level": 3, "word": "周末", "pinyin": "zhōumò", "pos": "n.", "gloss_en": "weekend", "lesson": 1, "lessons": [1], "lesson_note": false, "page": 204}
+{"book": "HSK3", "level": 3, "word": "主要", "pinyin": "zhǔyào", "pos": "adj.", "gloss_en": "main", "lesson": 10, "lessons": [10], "lesson_note": false, "page": 204}
+{"book": "HSK3", "level": 3, "word": "注意", "pinyin": "zhù yì", "pos": "", "gloss_en": "to pay attention to V.", "lesson": 15, "lessons": [15], "lesson_note": false, "page": 204}
+{"book": "HSK3", "level": 3, "word": "自己", "pinyin": "zì jǐ", "pos": "pron.", "gloss_en": "self", "lesson": 12, "lessons": [12], "lesson_note": false, "page": 204}
+{"book": "HSK3", "level": 3, "word": "自行车", "pinyin": "zìxíngchē", "pos": "n.", "gloss_en": "bicycle", "lesson": 10, "lessons": [10], "lesson_note": false, "page": 204}
+{"book": "HSK3", "level": 3, "word": "总是", "pinyin": "zǒngshì", "pos": "adv.", "gloss_en": "always", "lesson": 4, "lessons": [4], "lesson_note": false, "page": 204}
+{"book": "HSK3", "level": 3, "word": "嘴", "pinyin": "zuǐ", "pos": "n.", "gloss_en": "mouth", "lesson": 18, "lessons": [18], "lesson_note": false, "page": 204}
+{"book": "HSK3", "level": 3, "word": "最后", "pinyin": "zuìhòu", "pos": "n.", "gloss_en": "the last one", "lesson": 9, "lessons": [9], "lesson_note": false, "page": 204}
+{"book": "HSK3", "level": 3, "word": "最近", "pinyin": "zuìjin", "pos": "adv.", "gloss_en": "lately, recently", "lesson": 5, "lessons": [5], "lesson_note": false, "page": 204}
+{"book": "HSK3", "level": 3, "word": "作业", "pinyin": "zuòyè", "pos": "n.", "gloss_en": "homework", "lesson": 1, "lessons": [1], "lesson_note": false, "page": 204}

@@ -24,7 +24,7 @@ Til o‘rganuvchilar va tarjimonlar uchun parallel (ikkala yo‘nalishda ham ish
 | `data/corpus.csv` / `data/corpus.xlsx` | Excelda ochiladigan nusxalar (avtomatik yasaladi) |
 | `data/coverage.csv` | Har so‘z nechta gapda qatnashgani |
 | `audio/` | Har gapga mp3 (10 000 fayl) |
-| `site/` | **Veb-sayt**: `index.html` — qidiruv, HSK/soha filtrlari, pinyin/o‘zbekcha ko‘rsatish tugmalari, ovoz ijrosi |
+| `site/` | **Veb-sayt**: `index.html` — qidiruv, HSK/dars filtrlari, pinyin/o‘zbekcha ko‘rsatish tugmalari, ovoz ijrosi |
 | `scripts/build_site.py` | `site/data.json` ni korpusdan yangilaydi |
 
 ## Buyruqlar
@@ -63,7 +63,7 @@ Pinyin avtomatik yasaladi: ko‘p ma’noli belgilar (多音字) kamdan-kam noto
 
 ## Sayt (MVP)
 
-- **Qidiruv:** so‘z/ibora bo‘yicha (xitoycha, o‘zbekcha, pinyin), yo‘nalish tanlash (Xitoycha→O‘zbekcha / aksincha), «butun so‘z» rejimi, topilgan so‘zni ikkala tomonda belgilash (`<mark>`). Natija kartasi: chapda X, o‘ngda Y (yo‘nalishga qarab almashadi), pastda manba, janr, HSK daraja va ovoz tugmasi. Pinyin xitoycha matn ostida ko‘rsatiladi.
+- **Qidiruv:** so‘z/ibora bo‘yicha (xitoycha, o‘zbekcha, pinyin), yo‘nalish tanlash (Xitoycha→O‘zbekcha / aksincha), «butun so‘z» rejimi, 《HSK标准教程》1–3 darslari (mavzulari) bo‘yicha filtr (`?lesson=1-3`…; ma’lumot: `data/hsk-textbook-words.jsonl` → `lib/hsk_lessons.json`), topilgan so‘zni ikkala tomonda belgilash (`<mark>`). Natija kartasi: chapda X, o‘ngda Y (yo‘nalishga qarab almashadi), pastda manba, janr, HSK daraja va ovoz tugmasi. Pinyin xitoycha matn ostida ko‘rsatiladi.
 - **Statistika:** gaplar soni, noyob HSK so‘zlar, ovozli/tekshirilgan gaplar, daraja va sohalar bo‘yicha taqsimot, eng ko‘p uchraydigan o‘zbekcha so‘zlar va xitoycha belgilar diagrammalari.
 - **Gap qo‘shish:** X gap, Y tarjima, manba (majburiy), soha — `POST /api/pairs` orqali yozuv `data/pending.jsonl` ga tushadi (korpusga kirmaydi). Admin `site/admin.html` panelda (token: `data/.admin_token`, gitignored) **Tasdiqlash** bosgach yozuv `data/additions.jsonl` ga o‘tadi va sayt korpusiga qo‘shiladi; **Rad etish** — `data/rejected.jsonl` ga yoziladi.
 - **Korpus haqida:** model tushuntirishi, manba/litsenziya, yuklab olish — JSON (`data.json`), TSV, TMX.

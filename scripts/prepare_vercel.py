@@ -31,13 +31,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_site  # noqa: E402
+import build_hsk_lessons  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DEST = ROOT / "vercel-deploy"
 # admin.html/admin.js (token form) are LOCAL-server-only recovery tools and are
 # deliberately not shipped to production — the in-app admin view is the panel.
 SITE_FILES = ("index.html", "style.css", "app.js",
-              "data.json", "config.js", "hsk_words.json", "supabase.min.js", "robots.txt",
+              "data.json", "config.js", "hsk_words.json", "hsk_lessons.json", "supabase.min.js", "robots.txt",
               "google6a2723a0782190db.html")
 API_DIRS = ("api", "lib")
 
@@ -103,6 +104,7 @@ def main(argv=None):
 
     build_site.write_data()
     write_hsk_words()
+    build_hsk_lessons.build()
     write_config(url, key)
 
     if root_mode:

@@ -49,12 +49,39 @@ const gated = () => AUTH_ON() && !currentUser;
 const $ = id => document.getElementById(id);
 const els = {};
 function grabEls() {
-  els.q = $("q"); els.level = $("level"); els.genre = $("genre"); els.direction = $("direction");
+  els.q = $("q"); els.level = $("level"); els.lesson = $("lesson"); els.direction = $("direction");
   els.whole = $("whole"); els.onlyChecked = $("onlyChecked"); els.showPinyin = $("showPinyin"); els.kwic = $("kwic"); els.syntax = $("showSyntax");
   els.list = $("list"); els.stats = $("stats"); els.pageInfo = $("pageInfo");
   els.prev = $("prev"); els.next = $("next");
 }
 grabEls();
+let lessonWordsById = new Map(); // lesson id -> Set of textbook words (offline filter)
+async function loadLessons() {
+  try {
+    const resp = await fetch("hsk_lessons.json");
+    if (!resp.ok) return;
+    const lessons = await resp.json();
+    if (!Array.isArray(lessons) || !lessons.length || !els.lesson) return;
+    const byBook = new Map();
+    for (const les of lessons) {
+      lessonWordsById.set(les.id, new Set(les.words || []));
+      if (!byBook.has(les.book)) byBook.set(les.book, []);
+      byBook.get(les.book).push(les);
+    }
+    let html = '<option value="">Barcha darslar</option>';
+    for (const book of [...byBook.keys()].sort((a, b) => a - b)) {
+      html += `<optgroup label="HSK ${book} (《HSK标准教程${book}》)">`;
+      for (const les of byBook.get(book)) {
+        const name = les.lesson ? `${les.lesson}-dars: ${les.title}` : "Qo'shimcha so'zlar (补充)";
+        html += `<option value="${escAttr(les.id)}">${esc(name)} (${(les.words || []).length})</option>`;
+      }
+      html += "</optgroup>";
+    }
+    els.lesson.innerHTML = html;
+    render();
+  } catch { /* filter stays with the default option only */ }
+}
+loadLessons();
 /* Shareable search links: /?q=<so'z>&whole=1 opens search pre-filled
  * (used by the crawlable /soz/<word> pages' "batafsil qidirish" links). */
 const initialParams = new URLSearchParams(window.location.search);
@@ -406,7 +433,7 @@ function filtered() {
   return DATA.filter(r =>
     (!els.onlyChecked.checked || r.checked) &&
     (!els.level.value || r.hsk === +els.level.value) &&
-    (!els.genre.value || r.domain === els.genre.value) &&
+    (!els.lesson?.value || lessonWordsById.get(els.lesson.value)?.has(r.target_word)) &&
     matches(r, q, els.whole.checked));
 }
 
@@ -479,7 +506,7 @@ function apiSearchParams() {
   if (els.whole.checked) params.set("whole", "1");
   if (els.onlyChecked.checked) params.set("checked", "1");
   if (els.level.value) params.set("hsk", els.level.value);
-  if (els.genre.value) params.set("domain", els.genre.value);
+  if (els.lesson?.value) params.set("lesson", els.lesson.value);
   return params;
 }
 function skeletonCards(n = 3) {
@@ -487,7 +514,7 @@ function skeletonCards(n = 3) {
     `<div class="skel-card" aria-hidden="true"><div class="skel-line tiny"></div><div class="skel-line"></div><div class="skel-line short"></div></div>`).join("");
 }
 function resetSearch() {
-  els.q.value = ""; els.level.value = ""; els.genre.value = "";
+  els.q.value = ""; els.level.value = ""; if (els.lesson) els.lesson.value = "";
   els.whole.checked = false; els.onlyChecked.checked = false;
   page = 0;
   if (productionApi) { apiRows = null; apiSearchKey = ""; }
@@ -848,13 +875,8 @@ function renderHomeStats(s) {
   if (chips) {
     const entries = Object.entries(s.by_domain || {}).sort((a, b) => b[1] - a[1]);
     chips.innerHTML = entries.length
-      ? entries.map(([domain, n]) => `<button type="button" class="chip" data-domain="${escAttr(domain)}">${esc(domain)} · <b>${Number(n).toLocaleString()}</b></button>`).join("")
+      ? entries.map(([domain, n]) => `<span class="chip">${esc(domain)} · <b>${Number(n).toLocaleString()}</b></span>`).join("")
       : '<span class="hint">Sohalar statistikasi hozircha mavjud emas.</span>';
-    chips.querySelectorAll("[data-domain]").forEach(btn => btn.addEventListener("click", () => {
-      els.genre.value = btn.dataset.domain;
-      page = 0;
-      showView("search");
-    }));
   }
   const statsLine = $("stats");
   if (statsLine && s.total_approved != null) {
@@ -881,8 +903,6 @@ async function loadData(force = false) {
     dataError = "";
     DATA = [];
     dataLoaded = true;
-    els.genre.innerHTML = '<option value="">Barcha sohalar</option>'
-      + [...$("fGenre").options].map(option => `<option value="${esc(option.value)}">${esc(option.textContent)}</option>`).join("");
     loadPublicStats(force);
     render();
     return;
@@ -918,9 +938,6 @@ async function loadData(force = false) {
   }
   DATA.forEach((r, i) => { if (!r.uid || String(r.uid).startsWith("local")) r.id = i + 1; });
   dataLoaded = true;
-  const genres = [...new Set(DATA.map(r => r.domain).filter(Boolean))].sort();
-  els.genre.innerHTML = '<option value="">Barcha sohalar</option>'
-    + genres.map(g => `<option>${esc(g)}</option>`).join("");
   render(); renderStats();
 }
 
@@ -1748,7 +1765,7 @@ els.q.addEventListener("input", () => {
   searchDebounce = setTimeout(render, 250);
 });
 els.q.addEventListener("change", () => { page = 0; render(); });
-for (const el of [els.level, els.genre]) {
+for (const el of [els.level, els.lesson]) {
   el.addEventListener("input", () => { page = 0; render(); });
   el.addEventListener("change", () => { page = 0; render(); });
 }
