@@ -2361,7 +2361,7 @@ function renderLearnCard() {
   const entry = currentLearnEntry();
   if (!entry) { learnIdx++; renderLearnCard(); return; }
   const ex = entry.examples[0] || { zh: "", uz: "", pinyin: "", audio: "" };
-  let inner = learnProgressHtml() + `<div class="learn-card">`;
+  let inner = learnProgressHtml() + `<div class="learn-card${learnMode === "flash" && learnFlipped ? " flip-in" : ""}">`;
   if (learnMode === "flash") {
     inner += `<span class="tag">HSK ${learnLevel}</span> <span class="tag">${esc(q.kind)}</span>
       <p class="learn-word zh-text">${esc(q.word)}</p>`;
@@ -2660,6 +2660,110 @@ fetch("hsk_words.json").then(r => r.json()).then(words => {
   }
 })();
 
+/* ---------------- ambient generative music (Ink & Silk) ----------------
+ * A quiet pentatonic pluck melody (gong-shang-jue-zhi-yu) synthesized live
+ * with WebAudio — no audio file, no licensing. Browsers block sound before
+ * the first user gesture, so playback starts on the first pointer/key
+ * interaction (and the header ♪ toggle controls/persists it). */
+let ambientCtx = null, ambientMaster = null, ambientTimer = null, ambientDucked = false;
+let ambientOn = true;
+try { ambientOn = localStorage.getItem("corpus_ambient") !== "off"; } catch {}
+const AMBIENT_BASE = .14, AMBIENT_DUCK = .045;
+function ambientPluck(freq) {
+  const t = ambientCtx.currentTime + .03;
+  const osc = ambientCtx.createOscillator();
+  osc.type = "triangle";
+  osc.frequency.setValueAtTime(freq, t);
+  osc.frequency.exponentialRampToValueAtTime(freq * .996, t + .8);
+  const g = ambientCtx.createGain();
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(.5, t + .012);
+  g.gain.exponentialRampToValueAtTime(.0001, t + 1.15);
+  osc.connect(g); g.connect(ambientMaster);
+  const sparkle = ambientCtx.createOscillator();
+  sparkle.type = "sine";
+  sparkle.frequency.setValueAtTime(freq * 2, t);
+  const sg = ambientCtx.createGain();
+  sg.gain.setValueAtTime(.09, t);
+  sg.gain.exponentialRampToValueAtTime(.0001, t + .5);
+  sparkle.connect(sg); sg.connect(ambientMaster);
+  osc.start(t); osc.stop(t + 1.2);
+  sparkle.start(t); sparkle.stop(t + .55);
+}
+function ambientStart() {
+  if (!ambientOn) return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  if (!ambientCtx) {
+    ambientCtx = new AC();
+    const filter = ambientCtx.createBiquadFilter();
+    filter.type = "lowpass"; filter.frequency.value = 1900; filter.Q.value = .4;
+    ambientMaster = ambientCtx.createGain();
+    ambientMaster.gain.value = 0;
+    ambientMaster.connect(filter); filter.connect(ambientCtx.destination);
+    const delay = ambientCtx.createDelay(1); delay.delayTime.value = .38;
+    const fb = ambientCtx.createGain(); fb.gain.value = .3;
+    const wet = ambientCtx.createGain(); wet.gain.value = .45;
+    filter.connect(delay); delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(ambientCtx.destination);
+    const padGain = ambientCtx.createGain(); padGain.gain.value = .035;
+    padGain.connect(ambientMaster);
+    for (const f of [146.83, 220]) {
+      const o = ambientCtx.createOscillator(); o.type = "triangle"; o.frequency.value = f;
+      o.connect(padGain); o.start();
+    }
+    const SCALE = [293.66, 329.63, 369.99, 440, 493.88, 587.33, 659.25, 739.99, 880];
+    const pluck = () => { if (Math.random() < .85) ambientPluck(SCALE[(Math.random() * SCALE.length) | 0]); };
+    pluck();
+    ambientTimer = setInterval(pluck, 1900);
+  }
+  ambientCtx.resume().catch(() => {});
+  ambientMaster.gain.setTargetAtTime(ambientDucked ? AMBIENT_DUCK : AMBIENT_BASE, ambientCtx.currentTime, 1.1);
+}
+function ambientStop() {
+  if (ambientTimer) { clearInterval(ambientTimer); ambientTimer = null; }
+  if (ambientCtx && ambientMaster) {
+    ambientMaster.gain.setTargetAtTime(0, ambientCtx.currentTime, .25);
+    const ctx = ambientCtx;
+    setTimeout(() => ctx.close().catch(() => {}), 700);
+    ambientCtx = null; ambientMaster = null;
+  }
+}
+function ambientSetDuck(on) {
+  ambientDucked = on;
+  if (ambientCtx && ambientMaster) {
+    ambientMaster.gain.setTargetAtTime(on ? AMBIENT_DUCK : AMBIENT_BASE, ambientCtx.currentTime, .35);
+  }
+}
+function paintMusicBtn() {
+  const btn = $("musicToggle");
+  if (btn) { btn.setAttribute("aria-pressed", String(ambientOn)); btn.classList.toggle("is-on", ambientOn); }
+}
+$("musicToggle")?.addEventListener("click", () => {
+  ambientOn = !ambientOn;
+  try { localStorage.setItem("corpus_ambient", ambientOn ? "on" : "off"); } catch {}
+  paintMusicBtn();
+  if (ambientOn) ambientStart(); else ambientStop();
+});
+paintMusicBtn();
+if (ambientOn) {
+  ambientStart(); // may stay suspended until the first gesture (autoplay policy)
+  const kick = () => { if (ambientOn) ambientStart(); };
+  window.addEventListener("pointerdown", kick);
+  window.addEventListener("keydown", kick);
+}
+document.addEventListener("visibilitychange", () => {
+  if (!ambientCtx) return;
+  if (document.hidden) ambientCtx.suspend().catch(() => {});
+  else if (ambientOn) ambientCtx.resume().catch(() => {});
+});
+document.addEventListener("play", () => ambientSetDuck(true), true);
+const ambientUnduck = () => setTimeout(() => {
+  if (![...document.querySelectorAll("audio")].some(a => !a.paused)) ambientSetDuck(false);
+}, 350);
+document.addEventListener("ended", ambientUnduck, true);
+document.addEventListener("pause", ambientUnduck, true);
+window.__corpusAmbientState = () => ambientCtx ? ambientCtx.state : "none";
+
 /* ---------------- visual FX (pure decoration, no data logic) ---------------- */
 (function visualFx() {
   const root = document.documentElement;
@@ -2856,5 +2960,52 @@ fetch("hsk_words.json").then(r => r.json()).then(words => {
       glyphUz.textContent = g.uz;
       glyphEl.style.animation = "";
     }, 3600);
+  }
+
+  /* hero: drifting ink motes (lightweight canvas, pauses off-home) */
+  const inkCanvas = $("inkCanvas");
+  const heroEl = document.querySelector(".hero");
+  if (inkCanvas && heroEl && !reducedMotion) {
+    const ctx = inkCanvas.getContext("2d");
+    const COLORS = ["188,59,42", "201,138,27", "18,115,106"];
+    let W = 0, H = 0, motes = [];
+    const resizeInk = () => {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      W = heroEl.clientWidth; H = heroEl.clientHeight;
+      inkCanvas.width = W * dpr; inkCanvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    const spawn = (anywhere) => ({
+      x: Math.random() * W,
+      y: anywhere ? Math.random() * H : H + 6,
+      r: 1 + Math.random() * 2.4,
+      vy: .18 + Math.random() * .35,
+      phase: Math.random() * Math.PI * 2,
+      sway: 8 + Math.random() * 18,
+      color: COLORS[(Math.random() * COLORS.length) | 0],
+      alpha: .18 + Math.random() * .38,
+    });
+    const seedInk = () => {
+      const n = Math.max(16, Math.min(44, Math.round(W / 28)));
+      motes = Array.from({ length: n }, () => spawn(true));
+    };
+    resizeInk(); seedInk();
+    window.addEventListener("resize", () => { resizeInk(); seedInk(); });
+    window.addEventListener("load", () => { resizeInk(); seedInk(); });
+    const tickInk = (t) => {
+      requestAnimationFrame(tickInk);
+      if (document.hidden || currentView !== "home" || !W) return;
+      ctx.clearRect(0, 0, W, H);
+      for (const m of motes) {
+        m.y -= m.vy;
+        const x = m.x + Math.sin(t / 1600 + m.phase) * m.sway * .14;
+        if (m.y < -8) Object.assign(m, spawn(false));
+        ctx.beginPath();
+        ctx.fillStyle = `rgba(${m.color},${m.alpha})`;
+        ctx.arc(x, m.y, m.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    };
+    requestAnimationFrame(tickInk);
   }
 })();

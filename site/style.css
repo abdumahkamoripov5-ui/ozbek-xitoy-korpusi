@@ -129,6 +129,10 @@ main { flex: 1; width: 100%; position: relative; z-index: 1; }
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23bc3b2a' stroke-opacity='0.13' stroke-width='1'%3E%3Cpath d='M60 8L71.5 32.3L96.8 23.2L87.7 48.5L112 60L87.7 71.5L96.8 96.8L71.5 87.7L60 112L48.5 87.7L23.2 96.8L32.3 71.5L8 60L32.3 48.5L23.2 23.2L48.5 32.3Z'/%3E%3Ccircle cx='60' cy='60' r='7'/%3E%3Ccircle cx='0' cy='0' r='26'/%3E%3Ccircle cx='120' cy='0' r='26'/%3E%3Ccircle cx='0' cy='120' r='26'/%3E%3Ccircle cx='120' cy='120' r='26'/%3E%3C/g%3E%3C/svg%3E");
   background-size: 144px 144px;
 }
+:root[data-theme="dark"] .ambient {
+  /* same lattice, gilded for the night-ink mode */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23c98a1b' stroke-opacity='0.22' stroke-width='1'%3E%3Cpath d='M60 8L71.5 32.3L96.8 23.2L87.7 48.5L112 60L87.7 71.5L96.8 96.8L71.5 87.7L60 112L48.5 87.7L23.2 96.8L32.3 71.5L8 60L32.3 48.5L23.2 23.2L48.5 32.3Z'/%3E%3Ccircle cx='60' cy='60' r='7'/%3E%3Ccircle cx='0' cy='0' r='26'/%3E%3Ccircle cx='120' cy='0' r='26'/%3E%3Ccircle cx='0' cy='120' r='26'/%3E%3Ccircle cx='120' cy='120' r='26'/%3E%3C/g%3E%3C/svg%3E");
+}
 .ambient .orb { position: absolute; border-radius: 50%; filter: blur(72px); opacity: var(--orb-opacity); will-change: transform; }
 .orb-a { width: 440px; height: 440px; left: -130px; top: -110px; background: #e2703a; animation: drift-a 19s ease-in-out infinite alternate, orb-morph 16s ease-in-out infinite; }
 .orb-b { width: 380px; height: 380px; right: -110px; top: 6%; background: #12736a; animation: drift-b 23s ease-in-out infinite alternate, orb-morph 19s ease-in-out infinite; }
@@ -266,6 +270,18 @@ main { flex: 1; width: 100%; position: relative; z-index: 1; }
 .page-head { max-width: 860px; margin: 34px auto 6px; }
 .page-head h2 { margin: 0 0 4px; font-family: var(--font-display); font-size: clamp(23px, 3vw, 31px); font-weight: 700; letter-spacing: -.015em; position: relative; }
 .page-head p { margin: 0; color: var(--muted); }
+.page-head h2::after {
+  content: ""; display: block; width: 54px; height: 3px; margin-top: 8px; border-radius: 3px;
+  background: var(--grad-gold); transform-origin: 0 50%;
+}
+.view:not([hidden]) .page-head h2::after { animation: rule-grow .8s var(--ease-out) both; }
+@keyframes rule-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.learn-card.flip-in { animation: flip-in .45s var(--ease-out) both; }
+@keyframes flip-in {
+  from { opacity: 0; transform: perspective(820px) rotateY(7deg) translateY(10px); }
+  to { opacity: 1; transform: perspective(820px) rotateY(0deg) translateY(0); }
+}
+.ink-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
 .page-head.left { margin-left: 0; }
 .section-title { margin: 26px 0 0; font-size: 22px; }
 
@@ -287,7 +303,7 @@ main { flex: 1; width: 100%; position: relative; z-index: 1; }
 .glyph-field span:nth-child(4) { font-size: 52px; left: 14%; bottom: 10%; color: var(--teal); opacity: .08; animation-delay: -1.2s; }
 .glyph-field span:nth-child(5) { font-size: 70px; left: 44%; top: -4%; opacity: .06; animation-delay: -3s; }
 @keyframes floaty { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-16px) rotate(2.5deg); } }
-.hero > *:not(.glyph-field):not(.hero-glyph) { position: relative; z-index: 1; }
+.hero > *:not(.glyph-field):not(.hero-glyph):not(.ink-canvas) { position: relative; z-index: 1; }
 .hero-badge {
   display: inline-flex; align-items: center; gap: 8px;
   margin: 0 0 18px; padding: 7px 16px;
@@ -440,6 +456,17 @@ main { flex: 1; width: 100%; position: relative; z-index: 1; }
 }
 .pair:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); border-color: var(--line-strong); }
 .pair:hover::before { transform: scaleX(1); }
+/* signature rotating ink border on the hero example card */
+@property --ink-a { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+.example-pair::after {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px;
+  background: conic-gradient(from var(--ink-a), transparent 0deg, var(--accent) 70deg, var(--gold) 130deg, transparent 200deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: 0; transition: opacity .3s ease; pointer-events: none;
+}
+.example-pair:hover::after { opacity: 1; animation: ink-spin 2.6s linear infinite; }
+@keyframes ink-spin { to { --ink-a: 360deg; } }
 #list .pair, .admin-list .pair { animation: card-in .55s var(--ease-out) both; animation-delay: var(--d, 0ms); }
 .admin-list .pair:nth-of-type(2) { animation-delay: 40ms; }
 .admin-list .pair:nth-of-type(3) { animation-delay: 80ms; }
@@ -987,6 +1014,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @keyframes ink-fly {
   to { transform: translate(var(--tx), var(--ty)) rotate(45deg) scale(.25); opacity: 0; }
 }
+
+.music-btn svg { width: 18px; height: 18px; }
+.music-btn.is-on { color: var(--accent); border-color: var(--accent); }
+.music-btn.is-on svg { animation: music-pulse 2.2s ease-in-out infinite; }
+@keyframes music-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.14); } }
 
 @media print {
   .site-header, .site-footer, .controls, .pager, .play, .toasts, #toTop, #scrollProgress, .ambient, .marquee, .hero-actions, .authbar { display: none !important; }
