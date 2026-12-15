@@ -637,7 +637,7 @@ function showView(name) {
   if (name === "home" || name === "favorites") {
     // Search renders overwrite the brand stats line — restore the corpus total.
     if (publicStats?.total_approved != null) {
-      els.stats.textContent = `${Number(publicStats.total_approved).toLocaleString()} tasdiqlangan juftlik · HSK 3.0 (2021) · pinyin va ovoz`;
+      els.stats.textContent = `${Number(publicStats.total_approved).toLocaleString()} juftlik · HSK 3.0 (2021) · pinyin va ovoz`;
     } else if (DATA.length) {
       els.stats.textContent = `${DATA.length.toLocaleString()} gap juftligi · HSK 3.0 (2021) · pinyin va ovoz`;
     }
@@ -743,7 +743,7 @@ function render() {
 async function renderApiSearch() {
   const key = apiSearchParams().toString();
   if (key === apiSearchKey && apiRows !== null) {
-    els.stats.textContent = `Tasdiqlangan korpus · ${apiSearchTotal.toLocaleString()} ta natija`;
+    els.stats.textContent = `Korpus · ${apiSearchTotal.toLocaleString()} ta natija`;
     els.pageInfo.textContent = `Sahifa ${page + 1} / ${apiSearchPages}`;
     els.prev.disabled = page <= 0;
     els.next.disabled = page >= apiSearchPages - 1;
@@ -779,7 +779,7 @@ async function renderApiSearch() {
     apiSearchTotal = Number(pagination.total) || 0;
     apiSearchPages = Math.max(1, Number(pagination.total_pages) || 1);
     page = Math.min(Math.max(0, (Number(pagination.page) || 1) - 1), apiSearchPages - 1);
-    els.stats.textContent = `Tasdiqlangan korpus · ${apiSearchTotal.toLocaleString()} ta natija`;
+    els.stats.textContent = `Korpus · ${apiSearchTotal.toLocaleString()} ta natija`;
     els.pageInfo.textContent = `Sahifa ${page + 1} / ${apiSearchPages}`;
     els.prev.disabled = page <= 0;
     els.next.disabled = page >= apiSearchPages - 1;
@@ -1046,7 +1046,7 @@ async function loadPublicStats(force = false) {
     if (msg) {
       msg.textContent = (statsFilter.hsk || statsFilter.domain)
         ? "Filtrlangan statistika: ko‘rsatkichlar tanlangan kesimda hisoblandi."
-        : "Serverdagi tasdiqlangan korpus bo‘yicha yangilangan statistika.";
+        : "Serverdagi korpus bo‘yicha yangilangan statistika.";
       msg.className = "form-msg ok";
     }
   } catch (error) {
@@ -1060,7 +1060,7 @@ function renderPublicStats() {
   const unchecked = s.total_unchecked != null ? s.total_unchecked
     : (s.total_approved != null && s.checked != null ? s.total_approved - s.checked : null);
   $("statCards").innerHTML = [
-    [s.total_approved, "tasdiqlangan juftliklar"],
+    [s.total_approved, "korpus juftliklari"],
     [s.unique_words, "noyob so‘zlar"],
     [s.checked, "tekshirilgan"],
     [unchecked, "tekshirilmagan"],
@@ -1104,7 +1104,7 @@ function renderHomeStats(s) {
   }
   const statsLine = $("stats");
   if (statsLine && s.total_approved != null) {
-    statsLine.textContent = `${Number(s.total_approved).toLocaleString()} tasdiqlangan juftlik · HSK 3.0 (2021) · pinyin va ovoz`;
+    statsLine.textContent = `${Number(s.total_approved).toLocaleString()} juftlik · HSK 3.0 (2021) · pinyin va ovoz`;
   }
 }
 
@@ -1147,6 +1147,17 @@ async function loadData(force = false) {
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const rows = await response.json();
       if (!Array.isArray(rows)) throw new Error("Noto‘g‘ri ma’lumot formati");
+      // scripts/build_site.py omits fields that equal these on every corpus row.
+      const SITE_DEFAULTS = {
+        source: "AI sintetik (HSK 3.0 so‘zlari asosida)",
+        license: "AI sintetik matn (so‘zlar ro‘yxati: HSK University, CC BY 4.0)",
+        status: "approved",
+        year: null,
+      };
+      for (const r of rows) {
+        for (const [k, v] of Object.entries(SITE_DEFAULTS)) if (!(k in r)) r[k] = v;
+        if (!("audio" in r) && String(r.uid || "").startsWith("uzhz-")) r.audio = `audio/${r.uid}.mp3`;
+      }
       DATA = rows;
     } catch {
       DATA = [];
@@ -2042,7 +2053,7 @@ async function exportRows() {
     const pages = await Promise.all(Array.from({ length: end - start + 1 }, (_, index) =>
       apiRequest(`/api/pairs?page=${start + index}&limit=100`)));
     pages.forEach(response => all.push(...(response.data || [])));
-    setMsg("downloadMsg", `Tasdiqlangan gaplar olinmoqda: ${all.length.toLocaleString()} / ${Number(first.pagination?.total || 0).toLocaleString()}`);
+    setMsg("downloadMsg", `Gaplar olinmoqda:${all.length.toLocaleString()} / ${Number(first.pagination?.total || 0).toLocaleString()}`);
   }
   return all;
 }
@@ -2063,7 +2074,7 @@ function buildTmx(rows) {
 async function runExport(button, format) {
   const exportBtns = ["dlJson", "dlTsv", "dlTmx"].map(id => $(id)).filter(Boolean);
   exportBtns.forEach(b => { b.disabled = true; });
-  setMsg("downloadMsg", "Yuklab olish uchun tasdiqlangan gaplar olinmoqda…");
+  setMsg("downloadMsg", "Yuklab olish uchun gaplar olinmoqda…");
   try {
     const rows = await exportRows();
     if (format === "json") {
@@ -2076,7 +2087,7 @@ async function runExport(button, format) {
     } else {
       download("corpus.tmx", buildTmx(rows), "text/xml;charset=utf-8");
     }
-    setMsg("downloadMsg", `${rows.length.toLocaleString()} ta tasdiqlangan gap tayyor.`, "ok");
+    setMsg("downloadMsg", `${rows.length.toLocaleString()} ta gap tayyor.`, "ok");
     toast(`${rows.length.toLocaleString()} ta gap yuklab olishga tayyor.`, "ok");
   } catch (error) {
     setMsg("downloadMsg", `Yuklab olish bajarilmadi: ${error.message}`, "err");
@@ -2626,6 +2637,11 @@ fetch("hsk_words.json").then(r => r.json()).then(words => {
 }).catch(() => {});
 
 (async function init() {
+  // Web fonts are added from script (not <link>) so they do not block first paint.
+  const fontLink = document.createElement("link");
+  fontLink.rel = "stylesheet";
+  fontLink.href = "https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Serif+SC:wght@600;900&display=swap";
+  document.head.append(fontLink);
   // Render the landing view immediately; auth resolution upgrades it.
   showView("home");
   try {
@@ -2702,7 +2718,7 @@ fetch("hsk_words.json").then(r => r.json()).then(words => {
     $("authNotice").hidden = false;
     $("authNotice").textContent = "Autentifikatsiya sozlanmagan. Tizimga kirish uchun Supabase URL va public anon kalit kerak.";
     fillProfile();
-    await loadData();
+    loadData(); // search and stats come from /api; do not hold up the landing view on the corpus download
   } else {
     const demo = demoSessionUser();
     if (demo) currentUser = { email: demo.email, name: demo.name, occupation: demo.occupation, role: demo.role || "user" };
