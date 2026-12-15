@@ -26,8 +26,8 @@ out = ROOT / "supabase" / "seed_pairs.csv"
 out.parent.mkdir(exist_ok=True)
 with out.open("w", encoding="utf-8-sig", newline="") as f:
     w = csv.writer(f)
-    w.writerow(["zh", "zh_seg", "pinyin", "uz", "hsk", "domain", "source", "license", "status"])
+    w.writerow(["zh", "zh_seg", "pinyin", "uz", "hsk", "source", "license", "status"])
     for r in records:
         w.writerow([r["zh_hans"], segment(r["zh_hans"]), r["pinyin"], r["uz"],
-                    sentence_hsk(r["zh_hans"]), r["domain"], SOURCE, LICENSE, "approved"])
+                    sentence_hsk(r["zh_hans"]), SOURCE, LICENSE, "approved"])
 print(f"seed rows={len(records)} -> {out}")

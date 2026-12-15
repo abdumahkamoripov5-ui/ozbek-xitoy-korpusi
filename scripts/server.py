@@ -50,11 +50,6 @@ TOKEN_FILE = DATA / ".admin_token"
 PRIVATE_DATA_FILES = {"users.json", "sessions.json", ".admin_token", "pending.jsonl", "rejected.jsonl", "additions.jsonl"}
 MAX_REQUEST_BYTES = 64 * 1024
 AUTH_ATTEMPTS = {}
-DOMAINS = {
-    "kundalik", "oila_shaxsiy", "talim", "ish_kasb", "biznes_savdo",
-    "qurilish_texnika", "sogliq", "sayohat_transport", "qishloq_xojaligi",
-    "madaniyat_jamiyat", "ovqat_uy", "tabiat_obhavo",
-}
 _token = None
 
 
@@ -282,17 +277,17 @@ class Handler(SimpleHTTPRequestHandler):
             for r in read_jsonl(PENDING):
                 if r.get("submitted_by") == u["id"]:
                     out.append({"zh": r["zh_hans"], "uz": r["uz"], "pinyin": r.get("pinyin", ""),
-                                "domain": r.get("domain", ""), "source": r.get("source_text", ""),
+                                "source": r.get("source_text", ""),
                                 "status": "pending", "created_at": r.get("submitted_at")})
             for r in read_jsonl(ADDITIONS):
                 if r.get("submitted_by") == u["id"]:
                     out.append({"zh": r["zh_hans"], "uz": r["uz"], "pinyin": r.get("pinyin", ""),
-                                "domain": r.get("domain", ""), "source": r.get("source_text", ""),
+                                "source": r.get("source_text", ""),
                                 "status": "approved", "created_at": r.get("submitted_at")})
             for r in read_jsonl(REJECTED):
                 if r.get("submitted_by") == u["id"]:
                     out.append({"zh": r["zh_hans"], "uz": r["uz"], "pinyin": r.get("pinyin", ""),
-                                "domain": r.get("domain", ""), "source": r.get("source_text", ""),
+                                "source": r.get("source_text", ""),
                                 "status": "rejected", "reject_reason": r.get("reject_reason", ""),
                                 "created_at": r.get("submitted_at")})
             self._json(200, {"ok": True, "contributions": out})
@@ -449,12 +444,9 @@ class Handler(SimpleHTTPRequestHandler):
             zh = (data.get("text_x") or data.get("zh_hans") or "").strip()
             uz = (data.get("text_y") or data.get("uz") or "").strip()
             source = (data.get("source") or "").strip()
-            genre = (data.get("genre") or "kundalik").strip()
             if not zh or not uz or not source:
                 self._json(400, {"ok": False, "error": "text_x, text_y va source majburiy"})
                 return
-            if genre not in DOMAINS:
-                genre = "kundalik"
             if not re.search(r"[一-鿿]", zh):
                 self._json(400, {"ok": False, "error": "Xitoycha gapda iyeroglif topilmadi"})
                 return
@@ -475,7 +467,7 @@ class Handler(SimpleHTTPRequestHandler):
                 "zh_hans": zh, "uz": uz,
                 "pinyin": (data.get("pinyin") or "").strip() or make_pinyin(zh),
                 "zh_seg": segment(zh), "hsk": sentence_hsk(zh),
-                "domain": genre, "source_text": source,
+                "source_text": source,
                 "hsk_level": None, "target_word": "", "audio": None,
                 "status": "pending",
             }
@@ -508,7 +500,7 @@ class Handler(SimpleHTTPRequestHandler):
                     "zh_hans": r["zh_hans"], "uz": r["uz"], "pinyin": r["pinyin"],
                     "zh_seg": r.get("zh_seg", ""), "hsk": r.get("hsk"),
                     "submitted_by": r.get("submitted_by"), "submitted_email": r.get("submitted_email"),
-                    "domain": r["domain"], "source_text": r["source_text"],
+                    "source_text": r["source_text"],
                     "hsk_level": None, "target_word": "", "audio": None,
                     "status": "draft_ai",
                 }, {"reviewed_at": now})

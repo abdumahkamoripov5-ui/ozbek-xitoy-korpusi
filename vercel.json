@@ -2,36 +2,137 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "node scripts/write_config.mjs --strict",
   "rewrites": [
-    { "source": "/", "destination": "/site/index.html" },
-    { "source": "/index.html", "destination": "/site/index.html" },
-    { "source": "/app.js", "destination": "/site/app.js" },
-    { "source": "/style.css", "destination": "/site/style.css" },
-    { "source": "/config.js", "destination": "/site/config.js" },
-    { "source": "/data.json", "destination": "/site/data.json" },
-    { "source": "/hsk_words.json", "destination": "/site/hsk_words.json" },
-    { "source": "/hsk_lessons.json", "destination": "/site/hsk_lessons.json" },
-    { "source": "/admin", "destination": "/site/index.html?view=admin" },
-    { "source": "/supabase.min.js", "destination": "/site/supabase.min.js" },
-    { "source": "/robots.txt", "destination": "/site/robots.txt" },
-    { "source": "/api/:seg/:rest+", "destination": "/api/:seg?route=:seg/:rest+" },
-    { "source": "/sitemap.xml", "destination": "/api/sitemap" },
-    { "source": "/soz/:word", "destination": "/api/word?word=:word" },
-    { "source": "/google6a2723a0782190db.html", "destination": "/site/google6a2723a0782190db.html" }
+    {
+      "source": "/",
+      "destination": "/site/index.html"
+    },
+    {
+      "source": "/index.html",
+      "destination": "/site/index.html"
+    },
+    {
+      "source": "/app.js",
+      "destination": "/site/app.js"
+    },
+    {
+      "source": "/style.css",
+      "destination": "/site/style.css"
+    },
+    {
+      "source": "/config.js",
+      "destination": "/site/config.js"
+    },
+    {
+      "source": "/data.json",
+      "destination": "/site/data.json"
+    },
+    {
+      "source": "/hsk_words.json",
+      "destination": "/site/hsk_words.json"
+    },
+    {
+      "source": "/hsk_lessons.json",
+      "destination": "/site/hsk_lessons.json"
+    },
+    {
+      "source": "/admin",
+      "destination": "/site/index.html?view=admin"
+    },
+    {
+      "source": "/supabase.min.js",
+      "destination": "/site/supabase.min.js"
+    },
+    {
+      "source": "/robots.txt",
+      "destination": "/site/robots.txt"
+    },
+    {
+      "source": "/api/:seg/:rest+",
+      "destination": "/api/:seg?route=:seg/:rest+"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
+    },
+    {
+      "source": "/soz/:word",
+      "destination": "/api/word?word=:word"
+    },
+    {
+      "source": "/google6a2723a0782190db.html",
+      "destination": "/site/google6a2723a0782190db.html"
+    }
   ],
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options", "value": "DENY" },
-        { "key": "Referrer-Policy", "value": "no-referrer" },
-        { "key": "Permissions-Policy", "value": "geolocation=(), microphone=(), camera=()" },
-        { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data:; media-src 'self' https://raw.githubusercontent.com blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; font-src 'self' data: https://fonts.gstatic.com;" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "geolocation=(), microphone=(), camera=()"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data:; media-src 'self' https://raw.githubusercontent.com blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; font-src 'self' data: https://fonts.gstatic.com;"
+        }
       ]
     },
     {
       "source": "/data.json",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=300, stale-while-revalidate=60" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300, stale-while-revalidate=60"
+        }
+      ]
+    },
+    {
+      "source": "/app.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300, stale-while-revalidate=86400"
+        }
+      ]
+    },
+    {
+      "source": "/style.css",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300, stale-while-revalidate=86400"
+        }
+      ]
+    },
+    {
+      "source": "/supabase.min.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300, stale-while-revalidate=86400"
+        }
+      ]
+    },
+    {
+      "source": "/config.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300, stale-while-revalidate=86400"
+        }
+      ]
     }
   ]
 }

@@ -2,12 +2,13 @@
 
 Unified pair model (see supabase/schema.sql):
   {"id": int, "uid": str, "zh": str, "zh_seg": str, "pinyin": str, "uz": str,
-   "hsk": int, "domain": str, "source": str, "license": str, "year": None,
+   "hsk": int, "source": str, "license": str, "year": None,
    "status": "approved", "checked": bool, "audio": str|None, "target_word": str}
 Imported corpus: approved but checked=false (not human-verified yet).
 Admin-approved additions (local server workflow): checked=true.
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -15,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from segment import segment, sentence_hsk  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-FIELDS = ["id", "uid", "zh", "zh_seg", "pinyin", "uz", "hsk", "domain", "source",
+FIELDS = ["id", "uid", "zh", "zh_seg", "pinyin", "uz", "hsk", "source",
           "license", "year", "status", "checked", "audio", "target_word"]
 
 CORPUS_LICENSE = "AI sintetik matn (so‘zlar ro‘yxati: HSK University, CC BY 4.0)"
@@ -34,8 +35,10 @@ def _transform(r, num_id, uid, origin):
         source = r.get("source_text") or "Foydalanuvchi qo‘shdi"
         license_, checked = USER_LICENSE, True
     else:
-        source = "AI sintetik (HSK 3.0 so‘zlari asosida)"
-        license_, checked = CORPUS_LICENSE, False
+        # Corpus rows carry their own source/license (book sentences vs AI sentences).
+        source = r.get("source") or "AI sintetik (HSK 3.0 so‘zlari asosida)"
+        license_ = r.get("license") or CORPUS_LICENSE
+        checked = bool(r.get("checked", False))
     return {
         "id": num_id,
         "uid": uid,
@@ -44,7 +47,6 @@ def _transform(r, num_id, uid, origin):
         "pinyin": r.get("pinyin", ""),
         "uz": r.get("uz", ""),
         "hsk": r.get("hsk") or r.get("hsk_level") or sentence_hsk(zh),
-        "domain": r.get("domain", ""),
         "source": source,
         "license": license_,
         "year": None,
@@ -79,7 +81,7 @@ def compact(records):
     out = []
     for r in records:
         c = {k: v for k, v in r.items() if not (k in SITE_DEFAULTS and v == SITE_DEFAULTS[k])}
-        if str(r.get("uid", "")).startswith("uzhz-") and r.get("audio") == f"audio/{r['uid']}.mp3":
+        if re.match(r"(uzhz|book)-", str(r.get("uid", ""))) and r.get("audio") == f"audio/{r['uid']}.mp3":
             del c["audio"]
         out.append(c)
     return out

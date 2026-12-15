@@ -1,4 +1,4 @@
-# O‘zbekcha ↔ Xitoycha korpus
+# O‘zbek-xitoy o‘quv parallel korpusi
 
 Til o‘rganuvchilar va tarjimonlar uchun parallel (ikkala yo‘nalishda ham ishlaydigan) gaplar korpusi.
 
@@ -6,9 +6,6 @@ Til o‘rganuvchilar va tarjimonlar uchun parallel (ikkala yo‘nalishda ham ish
 
 - **Manba darajasi:** Yangi HSK 3.0 — 2021-yil standarti (GF 0025-2021) 1–3-bandi, jami 2 245 so‘z (2 194 noyobi).
 - **Hajm:** 10 000 gap. Har noyob so‘zga kamida 4 gap, qolgani teng taqsimlanadi (`data/plan-10000.csv`).
-- **Sohalar (12):** kundalik, oila_shaxsiy, talim, ish_kasb, biznes_savdo,
-  qurilish_texnika, sogliq, sayohat_transport, qishloq_xojaligi,
-  madaniyat_jamiyat, ovqat_uy, tabiat_obhavo.
 - **Har gapda:** xitoycha (soddalashtirilgan) + pinyin (ohang belgili, avtomatik yasaladi) + o‘zbekcha + mp3 ovoz.
 - **Ovoz:** edge-tts, `zh-CN-XiaoxiaoNeural` ovozi, har gapga alohida `audio/uzhz-XXXXXX.mp3`.
 
@@ -18,7 +15,7 @@ Til o‘rganuvchilar va tarjimonlar uchun parallel (ikkala yo‘nalishda ham ish
 |---|---|
 | `data/hsk30-band1..3.csv` | Yuklab olingan HSK 3.0 so‘zlar ro‘yxati (manba pastda) |
 | `data/hsk30-words-1-3.csv/.jsonl` | Birlashtirilgan ro‘yxat (2 245 qator) |
-| `data/plan-10000.csv` | 10 000 gaplik ishlab chiqarish rejasi (88 partiya, har biriga so‘z+soha) |
+| `data/plan-10000.csv` | 10 000 gaplik ishlab chiqarish rejasi (88 partiya; eski, soha ustuni bilan — hozirgi korpusda ishlatilmaydi) |
 | `data/fragments/batch-*.jsonl` | AI yozgan xom partiyalar (tekshirilmagan) |
 | `data/corpus.jsonl` | **Asosiy korpus** — tekshirilgan, pinyin qo‘shilgan yakuniy fayl |
 | `data/corpus.csv` / `data/corpus.xlsx` | Excelda ochiladigan nusxalar (avtomatik yasaladi) |
@@ -66,10 +63,10 @@ Pinyin avtomatik yasaladi: ko‘p ma’noli belgilar (多音字) kamdan-kam noto
 ## Sayt (MVP)
 
 - **Qidiruv:** so‘z/ibora bo‘yicha (xitoycha, o‘zbekcha, pinyin), yo‘nalish tanlash (Xitoycha→O‘zbekcha / aksincha), «butun so‘z» rejimi, 《HSK标准教程》1–3 darslari (mavzulari) bo‘yicha filtr (`?lesson=1-3`…; ma’lumot: `data/hsk-textbook-words.jsonl` → `lib/hsk_lessons.json`), sevimlilar/to‘plamlar (☆ tugmasi; lokal yoki sinxron `?/api/favorites`), xato-xabar tugmasi (⚑ → admin navbati), topilgan so‘zni ikkala tomonda belgilash (`<mark>`). Natija kartasi: chapda X, o‘ngda Y (yo‘nalishga qarab almashadi), pastda manba, janr, HSK daraja va ovoz tugmasi. Pinyin xitoycha matn ostida ko‘rsatiladi.
-- **Statistika:** gaplar soni, noyob HSK so‘zlar, ovozli/tekshirilgan gaplar, daraja va sohalar bo‘yicha taqsimot, eng ko‘p uchraydigan o‘zbekcha so‘zlar va xitoycha belgilar diagrammalari.
-- **Gap qo‘shish:** X gap, Y tarjima, manba (majburiy), soha — `POST /api/pairs` orqali yozuv `data/pending.jsonl` ga tushadi (korpusga kirmaydi). Admin `site/admin.html` panelda (token: `data/.admin_token`, gitignored) **Tasdiqlash** bosgach yozuv `data/additions.jsonl` ga o‘tadi va sayt korpusiga qo‘shiladi; **Rad etish** — `data/rejected.jsonl` ga yoziladi.
+- **Statistika:** gaplar soni, noyob HSK so‘zlar, ovozli/tekshirilgan gaplar, daraja bo‘yicha taqsimot, eng ko‘p uchraydigan o‘zbekcha so‘zlar va xitoycha belgilar diagrammalari.
+- **Gap qo‘shish:** X gap, Y tarjima, manba (majburiy) — `POST /api/pairs` orqali yozuv `data/pending.jsonl` ga tushadi (korpusga kirmaydi). Admin `site/admin.html` panelda (token: `data/.admin_token`, gitignored) **Tasdiqlash** bosgach yozuv `data/additions.jsonl` ga o‘tadi va sayt korpusiga qo‘shiladi; **Rad etish** — `data/rejected.jsonl` ga yoziladi.
 - **Korpus haqida:** model tushuntirishi, manba/litsenziya, yuklab olish — JSON (`data.json`), TSV, TMX.
-- **Ma’lumot modeli** (`site/data.json`): `id` (son), `uid`, `zh` (xitoycha), `zh_seg` (so‘zlarga bo‘lingan), `pinyin`, `uz` (o‘zbekcha), `hsk` (1–3), `domain` (soha), `checked` (odam tekshiruvi), `target_word`. `source`, `license`, `status`, `year` va `audio` (`audio/<uid>.mp3`) ko‘pchilik yozuvda bir xil bo‘lgani uchun faylda saqlanmaydi — `site/app.js` `loadData()` ularni qayta tiklaydi (`scripts/build_site.py` `SITE_DEFAULTS` bilan sinxron).
+- **Ma’lumot modeli** (`site/data.json`): `id` (son), `uid`, `zh` (xitoycha), `zh_seg` (so‘zlarga bo‘lingan), `pinyin`, `uz` (o‘zbekcha), `hsk` (1–3), `source` (manba), `checked` (odam tekshiruvi), `target_word`. `source`, `license`, `status`, `year` va `audio` (`audio/<uid>.mp3`) ko‘pchilik yozuvda bir xil bo‘lgani uchun faylda saqlanmaydi — `site/app.js` `loadData()` ularni qayta tiklaydi (`scripts/build_site.py` `SITE_DEFAULTS` bilan sinxron).
 
 ## Vercelga joylash (production backend bilan)
 
@@ -123,11 +120,11 @@ Testlar: `npm test` (API, mock Supabase bilan) va `python -m unittest tests.test
 
 ## Holat
 
-- **Korpus: 10 110 gap** — 10 000 AI sintetik gap (reja bo‘yicha) + 110 HSK darslik gapi.
+- **Korpus: 11 633 gap** (production bazada 11 629: 1 629 kitob + 10 000 AI; lokal 4 ta takror) — 1 633 HSK 1–3 darslik gapi (skaner qilingan kitoblardan OCR orqali ajratilgan, o‘zbekchasi AI tarjima, `checked=false`) + 10 000 eski AI sintetik gap (qo‘shimcha manba). Sohalar (`domain`) korpusdan olib tashlangan.
 - HSK 1–3 so‘zlarining 2 190/2 194 tasi gapda qatnashadi; qolgan 4 ta (`称1`, `面1`, `面2`, `…极了`) ro‘yxatdagi raqamli/shablon yozuvlar.
 - Ikki xil xitoycha gapga bir xil o‘zbekcha tarjima yozilgan 6 juftlik 2026-12-15 da tuzatildi; o‘zbekcha apostroflar (`‘`) bir xil ko‘rinishga keltirildi.
 - Ovoz: **10 000/10 000 mp3** (jami ~155 MB).
-- `data/corpus.csv`, `data/corpus.xlsx` va `site/data.json` (10 110 yozuv) yangilangan.
+- `data/corpus.csv`, `data/corpus.xlsx` va `site/data.json` (11 633 yozuv) yangilangan. Qayta qurish: `python scripts/build_book_corpus.py`, so‘ng `build_site.py` va `export_corpus.py`.
 
 ## Manba
 
