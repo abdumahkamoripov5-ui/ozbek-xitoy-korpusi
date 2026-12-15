@@ -120,7 +120,7 @@ Testlar: `npm test` (API, mock Supabase bilan) va `python -m unittest tests.test
 
 ## Holat
 
-- **Korpus: 11 633 gap** — 1 633 HSK 1–3 darslik gapi (skaner qilingan kitoblardan OCR orqali ajratilgan, o‘zbekchasi AI tarjima, `checked=false`) + 10 000 eski AI sintetik gap (qo‘shimcha manba). Sohalar (`domain`) korpusdan olib tashlangan.
+- **Korpus: 11 633 gap** (production bazada 11 629: 1 629 kitob + 10 000 AI; lokal 4 ta takror) — 1 633 HSK 1–3 darslik gapi (skaner qilingan kitoblardan OCR orqali ajratilgan, o‘zbekchasi AI tarjima, `checked=false`) + 10 000 eski AI sintetik gap (qo‘shimcha manba). Sohalar (`domain`) korpusdan olib tashlangan.
 - HSK 1–3 so‘zlarining 2 190/2 194 tasi gapda qatnashadi; qolgan 4 ta (`称1`, `面1`, `面2`, `…极了`) ro‘yxatdagi raqamli/shablon yozuvlar.
 - Ikki xil xitoycha gapga bir xil o‘zbekcha tarjima yozilgan 6 juftlik 2026-12-15 da tuzatildi; o‘zbekcha apostroflar (`‘`) bir xil ko‘rinishga keltirildi.
 - Ovoz: **10 000/10 000 mp3** (jami ~155 MB).
