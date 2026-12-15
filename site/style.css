@@ -1037,3 +1037,17 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   body { background: #fff; }
   .pair, .prose-card, .stat-card, .stat-block { box-shadow: none; break-inside: avoid; }
 }
+
+/* ---------- phone layout: keep text and decorations inside the screen ---------- */
+@media (max-width: 640px) {
+  .hero { overflow: hidden; max-width: 100%; }
+  .hero h2 { font-size: clamp(26px, 8.4vw, 34px); overflow-wrap: anywhere; }
+  .hero-lead { font-size: 15.5px; padding: 0 4px; overflow-wrap: anywhere; }
+  .hero-badge { white-space: normal; max-width: 100%; text-align: center; line-height: 1.4; font-size: 11px; }
+  .glyph-field { display: none; }
+  .brand h1 { font-size: 19px; overflow-wrap: anywhere; }
+  .brand-kicker { white-space: normal; line-height: 1.35; }
+  .brand-stats { font-size: 12px; }
+  .orb-a, .orb-b, .orb-c { display: none; }
+  .example-pair, .prose-card, .stat-block { max-width: 100%; }
+}
