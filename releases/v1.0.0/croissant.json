@@ -1,0 +1,92 @@
+{
+  "@context": {
+    "@vocab": "https://schema.org/",
+    "cr": "http://mlcommons.org/croissant/"
+  },
+  "@type": "Dataset",
+  "name": "uzbek-chinese-parallel-corpus",
+  "description": "Parallel Chinese–Uzbek sentence pairs (HSK 1–3) with pinyin and audio.",
+  "version": "1.0.0",
+  "datePublished": "2026-12-15",
+  "inLanguage": [
+    "zh",
+    "uz"
+  ],
+  "numberOfRecords": 11633,
+  "license": [
+    "Kitob matni: HSK标准教程 (manba); tarjima: AI, tekshirilmagan"
+  ],
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "name": "corpus.jsonl",
+      "encodingFormat": "application/jsonl"
+    },
+    {
+      "@type": "cr:FileObject",
+      "name": "corpus.csv",
+      "encodingFormat": "text/csv"
+    },
+    {
+      "@type": "cr:FileObject",
+      "name": "corpus.tmx",
+      "encodingFormat": "application/x-tmx+xml"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "name": "pairs",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "name": "id"
+        },
+        {
+          "@type": "cr:Field",
+          "name": "zh_hans"
+        },
+        {
+          "@type": "cr:Field",
+          "name": "pinyin"
+        },
+        {
+          "@type": "cr:Field",
+          "name": "uz"
+        },
+        {
+          "@type": "cr:Field",
+          "name": "hsk_level"
+        },
+        {
+          "@type": "cr:Field",
+          "name": "target_word"
+        },
+        {
+          "@type": "cr:Field",
+          "name": "origin"
+        },
+        {
+          "@type": "cr:Field",
+          "name": "status"
+        },
+        {
+          "@type": "cr:Field",
+          "name": "checked"
+        },
+        {
+          "@type": "cr:Field",
+          "name": "source"
+        },
+        {
+          "@type": "cr:Field",
+          "name": "license"
+        },
+        {
+          "@type": "cr:Field",
+          "name": "audio"
+        }
+      ]
+    }
+  ]
+}

@@ -616,6 +616,12 @@ function syntaxBlock(r) {
   if (!s.items.length) return "";
   return `<div class="syntax-strip">${s.html}</div><div class="syntax-scheme">Sxema: ${esc(s.scheme)}${s.badges.length ? ` · ${esc(s.badges.join(", "))}` : ""} (taxminiy)</div>`;
 }
+/* Hero badge count comes from the loaded data (never hard-coded in HTML). */
+function syncHeroCount() {
+  const el = $("heroBadgeCount");
+  const n = publicStats?.total_approved ?? (DATA.length || null);
+  if (el && n != null) el.textContent = Number(n).toLocaleString();
+}
 function renderHeroSyntax() {
   const el = $("heroSyntax"), zh = $("heroExZh");
   if (!el || !zh) return;
@@ -648,6 +654,7 @@ function showView(name) {
   });
   document.querySelectorAll(".view").forEach(v => { v.hidden = v.id !== "view-" + name; });
   if (name === "search") { render(); syncControlsSticky(); }
+  if (name === "home") syncHeroCount();
   if (name === "home" || name === "favorites") {
     // Search renders overwrite the brand stats line — restore the corpus total.
     if (publicStats?.total_approved != null) {
@@ -1075,6 +1082,7 @@ async function loadPublicStats(force = false) {
     const qs = params.toString();
     const response = await apiRequest(`/api/stats${qs ? `?${qs}` : ""}`, { auth: false });
     publicStats = response.stats || {};
+    syncHeroCount();
     renderPublicStats();
     if (msg) {
       msg.textContent = (statsFilter.hsk)
@@ -2714,7 +2722,7 @@ fetch("hsk_words.json").then(r => r.json()).then(words => {
     $("authNotice").hidden = false;
     $("authNotice").textContent = "Autentifikatsiya sozlanmagan. Tizimga kirish uchun Supabase URL va public anon kalit kerak.";
     fillProfile();
-    loadData(); // search and stats come from /api; do not hold up the landing view on the corpus download
+    loadData().then(syncHeroCount); // search and stats come from /api; do not hold up the landing view on the corpus download
   } else {
     const demo = demoSessionUser();
     if (demo) currentUser = { email: demo.email, name: demo.name, occupation: demo.occupation, role: demo.role || "user" };
