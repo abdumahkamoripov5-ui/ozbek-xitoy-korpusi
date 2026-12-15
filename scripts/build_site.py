@@ -64,12 +64,33 @@ def load_site_records():
     return out
 
 
+# Values that are identical on every corpus row are omitted from data.json to
+# shrink the file the browser downloads on every visit. site/app.js restores
+# them in loadData() (keep the two in sync: SITE_DEFAULTS there).
+SITE_DEFAULTS = {
+    "source": "AI sintetik (HSK 3.0 so‘zlari asosida)",
+    "license": CORPUS_LICENSE,
+    "status": "approved",
+    "year": None,
+}
+
+
+def compact(records):
+    out = []
+    for r in records:
+        c = {k: v for k, v in r.items() if not (k in SITE_DEFAULTS and v == SITE_DEFAULTS[k])}
+        if str(r.get("uid", "")).startswith("uzhz-") and r.get("audio") == f"audio/{r['uid']}.mp3":
+            del c["audio"]
+        out.append(c)
+    return out
+
+
 def write_data():
     records = load_site_records()
     site = ROOT / "site"
     site.mkdir(exist_ok=True)
     (site / "data.json").write_text(
-        json.dumps(records, ensure_ascii=False), encoding="utf-8")
+        json.dumps(compact(records), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"site/data.json records={len(records)}")
     return records
 
