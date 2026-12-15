@@ -1153,7 +1153,7 @@ async function loadData(force = false) {
     for (const rec of localAdditions()) {
       DATA.push({
         id: DATA.length + 1, uid: "local", zh: rec.text_x, zh_seg: segmentZh(rec.text_x || ""),
-        pinyin: rec.pinyin || "", uz: rec.text_y, hsk: rec.hsk ?? null, domain: rec.genre, source: rec.source,
+        pinyin: rec.pinyin || "", uz: rec.text_y, hsk: rec.hsk ?? null, source: rec.source,
         license: "Foydalanuvchi qo‘shgan (brauzerda)", checked: false, audio: null,
         target_word: "", local_pending: true,
       });
@@ -1209,7 +1209,6 @@ function renderContributionItems(list, items) {
     $("fPin").value = record.pinyin || "";
     $("fUz").value = record.uz || "";
     $("fHsk").value = record.hsk ? String(record.hsk) : "";
-    $("fGenre").value = record.domain || "";
     $("fSource").value = record.source || "";
     showView("add");
     updatePreview();
@@ -1250,7 +1249,7 @@ async function renderMine() {
     const items = localAdditions();
     setMsg("mineMsg", items.length ? "Demo rejim: bu yozuvlar faqat shu brauzerda (admin ularni ko‘rmaydi)." : "");
     list.innerHTML = items.length
-      ? items.map(rec => pairCard({ zh: rec.text_x, uz: rec.text_y, pinyin: "", domain: rec.genre, source: rec.source, status: "pending" })).join("")
+      ? items.map(rec => pairCard({ zh: rec.text_x, uz: rec.text_y, pinyin: "", source: rec.source, status: "pending" })).join("")
       : '<div class="empty">Hali hissa yubormagansiz.</div>';
   }
 }
@@ -1297,7 +1296,7 @@ async function renderAdmin() {
     const items = d.pending || [];
     if (!items.length) { list.innerHTML = '<div class="empty">Kutilayotgan hissalar yo‘q.</div>'; return; }
     list.innerHTML = items.map(rec =>
-      pairCard({ zh: rec.zh_hans, uz: rec.uz, pinyin: rec.pinyin, domain: rec.domain, source: rec.source_text, status: "pending", created_at: rec.submitted_at })
+      pairCard({ zh: rec.zh_hans, uz: rec.uz, pinyin: rec.pinyin, source: rec.source_text, status: "pending", created_at: rec.submitted_at })
       + `<div class="admin-act" data-id="${escAttr(rec.pending_id)}"><input class="reject-reason-in" aria-label="Rad etish sababi" placeholder="Rad etish sababi"><button type="button" class="approve">✓ Tasdiqlash</button><button type="button" class="reject">Rad etish</button></div>`).join("");
     list.querySelectorAll(".admin-act").forEach(box => {
       const id = box.dataset.id;
@@ -1361,7 +1360,6 @@ async function renderProductionAdmin() {
       if ($("adminStatus").value) params.set("status", $("adminStatus").value);
       if ($("adminQuery").value.trim()) params.set("q", $("adminQuery").value.trim());
       if ($("adminHsk")?.value) params.set("hsk", $("adminHsk").value);
-      if ($("adminDomain")?.value) params.set("domain", $("adminDomain").value);
       const response = await apiRequest(`/api/admin/pairs?${params}`);
       updatePager("pairsPrev", "pairsNext", "pairsPageInfo", response.pagination);
       renderAdminPairList($("adminPairsList"), response.pairs || [], true);
@@ -1379,15 +1377,8 @@ async function renderProductionAdmin() {
     if (listId) $(listId).innerHTML = '<div class="empty">Ma’lumotni qayta yuklash uchun bo‘limni qayta tanlang.</div>';
   }
 }
-const ADMIN_DOMAINS = ["kundalik", "oila_shaxsiy", "talim", "ish_kasb", "biznes_savdo",
-  "qurilish_texnika", "sogliq", "sayohat_transport", "qishloq_xojaligi",
-  "madaniyat_jamiyat", "ovqat_uy", "tabiat_obhavo"];
 function adminEditForm(record) {
   const id = Number(record.id);
-  const opts = values => values.map(v =>
-    `<option value="${escAttr(v)}"${String(record.domain || "") === v ? " selected" : ""}>${esc(v)}</option>`).join("");
-  const domainOpts = ADMIN_DOMAINS.includes(record.domain) ? opts(ADMIN_DOMAINS)
-    : `<option value="${escAttr(record.domain || "")}" selected>${esc(record.domain || "—")} (noma'lum)</option>` + opts(ADMIN_DOMAINS);
   const hskVal = String(record.hsk ?? "");
   const hskList = ["", "1", "2", "3"].includes(hskVal) ? ["", "1", "2", "3"] : [hskVal, "", "1", "2", "3"];
   const hskOpts = hskList.map(v =>
@@ -1405,7 +1396,6 @@ function adminEditForm(record) {
       </label>
       <div class="form-row">
         <label>HSK darajasi <select class="ae-hsk">${hskOpts}</select></label>
-        <label>Sohasi <select class="ae-domain">${domainOpts}</select></label>
       </div>
       <label>Manba
         <input class="ae-source" value="${escAttr(record.source || "")}" required>
@@ -1469,7 +1459,6 @@ function renderAdminPairList(list, items, actions) {
             uz: form.querySelector(".ae-uz").value.trim(),
             pinyin: form.querySelector(".ae-pin").value.trim(),
             hsk: form.querySelector(".ae-hsk").value === "" ? null : Number(form.querySelector(".ae-hsk").value),
-            domain: form.querySelector(".ae-domain").value,
             source: form.querySelector(".ae-source").value.trim(),
           },
         });
@@ -1687,7 +1676,7 @@ function updatePreview() {
   const hasHan = /[\u4e00-\u9fff]/.test(zh);
   pane.innerHTML = pairCard({
     zh: zh || "…", uz: $("fUz").value.trim() || "…",
-    pinyin: $("fPin").value.trim(), domain: $("fGenre").value,
+    pinyin: $("fPin").value.trim(),
     hsk: $("fHsk").value ? +$("fHsk").value : null,
     source: $("fSource").value.trim() || "—", status: "pending",
   }) + (zh && !hasHan ? '<p class="form-msg err">Xitoycha gapda iyeroglif topilmadi.</p>' : "");
@@ -1696,7 +1685,6 @@ async function submitPair(e) {
   e.preventDefault();
   const zh = $("fZh").value.trim(), uz = $("fUz").value.trim();
   const pin = $("fPin").value.trim(), src = $("fSource").value.trim();
-  const genre = $("fGenre").value;
   const hskVal = $("fHsk").value ? +$("fHsk").value : null;
   if (!/[\u4e00-\u9fff]/.test(zh)) { setMsg("fMsg", "Xitoycha gapda iyeroglif topilmadi.", "err"); return; }
   if (!uz) { setMsg("fMsg", "O‘zbekcha tarjima majburiy.", "err"); return; }
@@ -1715,7 +1703,7 @@ async function submitPair(e) {
     if (productionApi && currentUser) {
       await apiRequest("/api/pairs", {
         method: "POST",
-        body: { zh, uz, pinyin: pin, hsk: hskVal, domain: genre, source: src, license: "CC BY 4.0" },
+        body: { zh, uz, pinyin: pin, hsk: hskVal, source: src, license: "CC BY 4.0" },
       });
       setMsg("fMsg", "Yuborildi. Hissa kutilayotganlar safiga qo‘shildi; holatini “Mening hissalarim”da kuzating.", "ok");
       toast("Hissa yuborildi — admin tekshiruvida.", "ok");
@@ -1732,7 +1720,7 @@ async function submitPair(e) {
       // them NULL (the API recomputes segmentation server-side; the direct
       // fallback leaves them for the admin/API path to fill).
       const { error } = await supabaseClient.from("pairs").insert({
-        zh, pinyin: pin, uz, hsk: hskVal, domain: genre, source: src,
+        zh, pinyin: pin, uz, hsk: hskVal, source: src,
         license: "CC BY 4.0", status: "pending", submitted_by: currentUser.id,
       });
       if (error) throw new Error(error.code === "23505"
@@ -1747,7 +1735,7 @@ async function submitPair(e) {
     if (supabaseClient && !currentUser) { showView("login"); return; }
     const resp = await fetch("/api/pairs", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text_x: zh, text_y: uz, pinyin: pin, source: src, genre }),
+      body: JSON.stringify({ text_x: zh, text_y: uz, pinyin: pin, source: src }),
     });
     const data = await resp.json().catch(() => ({}));
     if (resp.status === 409) { setMsg("fMsg", data.error || "Bunday gap allaqachon bor.", "err"); toast(data.error || "Bunday gap allaqachon bor.", "err"); return; }
@@ -1774,11 +1762,11 @@ async function submitPair(e) {
       return;
     }
     const saved = localAdditions();
-    saved.push({ text_x: zh, text_y: uz, genre, source: src, pinyin: pin, hsk: hskVal });
+    saved.push({ text_x: zh, text_y: uz, source: src, pinyin: pin, hsk: hskVal });
     try { localStorage.setItem(LS_KEY, JSON.stringify(saved)); } catch {}
     DATA.push({
       id: DATA.length + 1, uid: "local-" + saved.length, zh, zh_seg, pinyin: pin, uz,
-      hsk: hskVal, domain: genre, source: src, license: "Foydalanuvchi hissasi (brauzerda)",
+      hsk: hskVal, source: src, license: "Foydalanuvchi hissasi (brauzerda)",
       checked: false, audio: null, target_word: "", local_pending: true,
     });
     setMsg("fMsg", "Server API topilmadi — yozuv faqat shu brauzerda qoldi va admin uni ko‘rmaydi. "
@@ -2217,7 +2205,6 @@ document.querySelectorAll("[data-admin-view]").forEach(button => button.addEvent
 }));
 $("adminStatus").addEventListener("change", () => { pairsPage = 1; renderAdmin(); });
 $("adminHsk")?.addEventListener("change", () => { pairsPage = 1; renderAdmin(); });
-$("adminDomain")?.addEventListener("change", () => { pairsPage = 1; renderAdmin(); });
 $("statFilterHsk")?.addEventListener("change", e => {
   statsFilter.hsk = e.target.value;
   publicStats = null;
@@ -2232,7 +2219,7 @@ $("adminQuery").addEventListener("input", () => {
   }, 250);
 });
 $("addForm").addEventListener("submit", submitPair);
-for (const id of ["fZh", "fPin", "fUz", "fHsk", "fGenre", "fSource"]) {
+for (const id of ["fZh", "fPin", "fUz", "fHsk", "fSource"]) {
   $(id)?.addEventListener("input", updatePreview);
   $(id)?.addEventListener("change", updatePreview);
 }

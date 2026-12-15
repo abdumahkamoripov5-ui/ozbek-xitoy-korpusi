@@ -2,7 +2,7 @@
 
 Unified pair model (see supabase/schema.sql):
   {"id": int, "uid": str, "zh": str, "zh_seg": str, "pinyin": str, "uz": str,
-   "hsk": int, "domain": str, "source": str, "license": str, "year": None,
+   "hsk": int, "source": str, "license": str, "year": None,
    "status": "approved", "checked": bool, "audio": str|None, "target_word": str}
 Imported corpus: approved but checked=false (not human-verified yet).
 Admin-approved additions (local server workflow): checked=true.

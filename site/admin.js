@@ -68,7 +68,6 @@ async function load() {
       </div>
       <div class="meta">
         <span class="tag">Manba: ${esc(r.source_text)}</span>
-        <span class="tag">${esc(r.domain)}</span>
         <span class="tag">${esc((r.submitted_at || "").replace("T", " ").slice(0, 19))} (UTC)</span>
         <button type="button" class="play" data-zh="${escAttr(r.zh_hans || "")}" aria-label="Xitoycha gapni tinglash">▶ Tinglash</button>
         <span class="admin-actions">
