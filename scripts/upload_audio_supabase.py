@@ -9,6 +9,7 @@ Run once from your own terminal:  python scripts/upload_audio_supabase.py
 """
 import json
 import sys
+import time
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -16,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BUCKET = "audio"
-WORKERS = 8
+WORKERS = 4
 
 
 def read_env(path):
@@ -50,14 +51,25 @@ def ensure_bucket(base, key):
 
 
 def upload(base, key, path):
+    """Upload one file. Retries network errors (timeouts, TLS handshake) so one
+    flaky connection cannot stop the whole run; a 4xx answer is not retried."""
     url = f"{base}/storage/v1/object/{BUCKET}/{path.name}"
-    try:
-        request("POST", url, key, data=path.read_bytes(),
-                headers={"Content-Type": "audio/mpeg", "x-upsert": "true",
-                         "Cache-Control": "public, max-age=31536000"})
-        return True, path.name
-    except urllib.error.HTTPError as e:
-        return False, f"{path.name}: HTTP {e.code}"
+    last = ""
+    for attempt in range(1, 6):
+        try:
+            request("POST", url, key, data=path.read_bytes(),
+                    headers={"Content-Type": "audio/mpeg", "x-upsert": "true",
+                             "Cache-Control": "public, max-age=31536000"})
+            return True, path.name
+        except urllib.error.HTTPError as e:
+            if 500 <= e.code < 600 or e.code == 429:
+                last = f"HTTP {e.code}"
+            else:
+                return False, f"{path.name}: HTTP {e.code}"
+        except (urllib.error.URLError, TimeoutError, OSError) as e:
+            last = str(getattr(e, "reason", e))
+        time.sleep(2 * attempt)
+    return False, f"{path.name}: {last}"
 
 
 def main():
