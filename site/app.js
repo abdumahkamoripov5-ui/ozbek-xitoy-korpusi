@@ -10,7 +10,7 @@ try {
     document.documentElement.dataset.theme = "dark";
   }
 } catch { /* theme is cosmetic — ignore */ }
-/* O‘zbekcha ↔ Xitoycha parallel korpus — frontend.
+/* O‘zbek-xitoy o‘quv parallel korpusi — frontend.
  * Modes: production (Supabase Auth + /api/* serverless), local Python dev
  * server, and browser demo (no config — clearly labelled, no privileges).
  * Backend contract: docs/API.md. */

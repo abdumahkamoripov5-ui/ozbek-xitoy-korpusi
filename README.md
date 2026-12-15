@@ -1,4 +1,4 @@
-# O‘zbekcha ↔ Xitoycha korpus
+# O‘zbek-xitoy o‘quv parallel korpusi
 
 Til o‘rganuvchilar va tarjimonlar uchun parallel (ikkala yo‘nalishda ham ishlaydigan) gaplar korpusi.
 
