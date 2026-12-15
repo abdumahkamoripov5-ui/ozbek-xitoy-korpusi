@@ -372,6 +372,20 @@ function hl(text, q, whole, kind) {
   } catch { return safe; }
   return safe.replace(re, m => `<mark>${m}</mark>`);
 }
+/* Pinyin tone colouring: wraps each tone-marked syllable in <span class="ty tN">.
+ * Works on already-escaped HTML from hl(); only runs that contain a tone vowel
+ * match, so <mark> tags and plain words are left untouched. */
+const TONE_VOWELS = { 1: "āēīōūǖ", 2: "áéíóúǘ", 3: "ǎěǐǒǔǚ", 4: "àèìòùǜ" };
+function toneOf(syllable) {
+  for (const t of [1, 2, 3, 4]) if ([...TONE_VOWELS[t]].some(v => syllable.includes(v))) return t;
+  return 0;
+}
+function toneify(html) {
+  return String(html).replace(/[\p{L}]*[āēīōūǖáéíóúǘǎěǐǒǔǚàèìòùǜ][\p{L}]*/gu, syl => {
+    const t = toneOf(syl);
+    return t ? `<span class="ty t${t}">${syl}</span>` : syl;
+  });
+}
 function tokenMatches(r, token, whole) {
   const q = token.toLowerCase();
   if (!whole) {
@@ -836,7 +850,7 @@ function paintResults(rows) {
       <div class="col ${c.kind === "zh" ? "zh-col" : "uz-col"}">
         <div class="lang ${c.kind}">${c.lang}</div>
         <div class="maintext${c.kind === "zh" ? " zh-text" : ""}">${kwic ? kwicText(c.text, q) : hl(c.text, q, whole, c.kind)}</div>
-        ${c.pinyin && els.showPinyin.checked ? `<div class="pinyin">${hl(c.pinyin, q, whole, "pinyin")}</div>` : ""}
+        ${c.pinyin && els.showPinyin.checked ? `<div class="pinyin">${toneify(hl(c.pinyin, q, whole, "pinyin"))}</div>` : ""}
         ${c.kind === "zh" && els.syntax?.checked ? syntaxBlock(r) : ""}
       </div>`;
     return `
@@ -858,6 +872,7 @@ function paintResults(rows) {
    * pairCard() buttons in mine/admin/preview work too. */
 }
 function resetPlayBtn(btn) {
+  clearReading(readingTarget(btn));
   btn.disabled = false;
   btn.textContent = "▶ Tinglash";
   btn.classList.remove("play-error", "is-playing");
@@ -869,6 +884,21 @@ function failedPlayBtn(btn) {
   btn.classList.remove("is-playing");
   btn.classList.add("play-error");
   btn.setAttribute("aria-label", "Bu gap uchun ovoz topilmadi");
+}
+/* "Karaoke" sweep: while a sentence is playing, its Chinese text is filled
+ * left→right in accent colour (CSS: .zh-text.is-reading uses --p). */
+function readingTarget(btn) {
+  return btn?.closest?.(".pair, .learn-card, .fav-item")?.querySelector(".zh-text") || null;
+}
+function setReadingProgress(el, p) {
+  if (!el) return;
+  el.classList.add("is-reading");
+  el.style.setProperty("--p", `${Math.max(0, Math.min(100, p * 100)).toFixed(1)}%`);
+}
+function clearReading(el) {
+  if (!el) return;
+  el.classList.remove("is-reading");
+  el.style.removeProperty("--p");
 }
 /* Browser TTS fallback (zh-CN voice) for rows without an mp3 file — user
  * submissions, pending preview, offline use — so EVERY row can be listened to. */
@@ -894,7 +924,11 @@ function speakZh(btn, text, rate = 0.92) {
     btn.classList.remove("play-error");
     btn.classList.add("is-playing");
     currentTtsBtn = btn;
+    const readEl = readingTarget(btn);
+    // boundary events report the character index being spoken (when the engine sends them)
+    u.onboundary = e => { if (typeof e.charIndex === "number") setReadingProgress(readEl, e.charIndex / text.length); };
     u.onend = u.onerror = () => {
+      clearReading(readEl);
       if (currentTtsBtn === btn) { resetPlayBtn(btn); currentTtsBtn = null; }
     };
     window.speechSynthesis.speak(u);
@@ -933,7 +967,12 @@ function playAudio(btn) {
   btn.disabled = true;
   btn.textContent = "Yuklanmoqda…";
   btn.setAttribute("aria-label", "Ovoz yuklanmoqda");
+  const readEl = readingTarget(btn);
+  audio.addEventListener("timeupdate", () => {
+    if (audio.duration && Number.isFinite(audio.duration)) setReadingProgress(readEl, audio.currentTime / audio.duration);
+  });
   const reset = () => {
+    clearReading(readEl);
     btn.disabled = false;
     btn.textContent = "▶ Tinglash";
     btn.classList.remove("play-error", "is-playing");
@@ -2080,7 +2119,12 @@ $("dlTmx").addEventListener("click", event => runExport(event.currentTarget, "tm
  * admin lists, add-form preview, hero example). */
 document.addEventListener("click", e => {
   const favBtn = e.target.closest?.("[data-fav-toggle]");
-  if (favBtn) { toggleFavorite(favBtn.dataset.favToggle); return; }
+  if (favBtn) {
+    toggleFavorite(favBtn.dataset.favToggle);
+    // one-shot "pop" on user click only (paintFavStates re-renders must stay still)
+    favBtn.classList.remove("pop"); void favBtn.offsetWidth; favBtn.classList.add("pop");
+    return;
+  }
   const favRemove = e.target.closest?.("[data-fav-remove]");
   if (favRemove) { toggleFavorite(favRemove.dataset.favRemove); return; }
   const repBtn = e.target.closest?.("[data-report]");

@@ -1032,6 +1032,39 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .controls.is-stuck .searchbox { flex-basis: 100%; }
 }
 
+/* ---------- polish pass: tones, reading sweep, favourite pop, press feedback ---------- */
+/* pinyin tone colours (1 high, 2 rising, 3 dip, 4 falling, 0 neutral = inherit) */
+.ty { transition: color .3s ease; }
+.ty.t1 { color: #b8432f; }
+.ty.t2 { color: #2d7d4f; }
+.ty.t3 { color: #2f5d8a; }
+.ty.t4 { color: #8a3d8f; }
+:root[data-theme="dark"] .ty.t1 { color: #f08a72; }
+:root[data-theme="dark"] .ty.t2 { color: #7fd39c; }
+:root[data-theme="dark"] .ty.t3 { color: #8ab6e6; }
+:root[data-theme="dark"] .ty.t4 { color: #d49ad6; }
+
+/* text being read aloud: the filled part sweeps left→right with playback */
+.zh-text.is-reading {
+  background-image: linear-gradient(90deg, var(--accent) var(--p, 0%), var(--ink) var(--p, 0%));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+/* favourite star: one-shot pop, triggered by a click only */
+.fav-btn.pop { animation: fav-pop .5s var(--ease-out); }
+@keyframes fav-pop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.32) rotate(-12deg); }
+  70% { transform: scale(.92) rotate(4deg); }
+  100% { transform: none; }
+}
+
+/* result cards respond to a press like a physical card */
+.pair:active { transform: translateY(-1px) scale(.994); transition-duration: .12s; }
+
+/* count-up numbers keep a fixed width so digits don't jitter */
+.home-stat .num { font-variant-numeric: tabular-nums; }
+
 @media print {
   .site-header, .site-footer, .controls, .pager, .play, .toasts, #toTop, #scrollProgress, .ambient, .marquee, .hero-actions, .authbar { display: none !important; }
   body { background: #fff; }
