@@ -120,7 +120,7 @@
     <section class="prose-card reveal">
       <h3>Korpus nima?</h3>
       <p>Korpus — matnlar to‘plami. <strong>Parallel korpusda</strong> har bir xitoycha gapning yoniga uning o‘zbekcha tarjimasi juftlab saqlanadi. Shunday qilib, so‘zning lug‘aviy ma’nosini emas, uning <strong>haqiqiy gapdagi qo‘llanishi va tarjima variantlarini</strong> ko‘rish mumkin.</p>
-      <p>Korpus tarjimonlar, o‘qituvchilar, tilshunoslar va til o‘rganuvchilar uchun mo‘ljallangan: so‘z yozasiz — u qaysi gaplarda, qaysi HSK darajasida va qaysi sohalarda ishlatilishini ko‘rasiz.</p>
+      <p>Korpus tarjimonlar, o‘qituvchilar, tilshunoslar va til o‘rganuvchilar uchun mo‘ljallangan: so‘z yozasiz — u qaysi gaplarda va qaysi HSK darajasida ishlatilishini ko‘rasiz.</p>
     </section>
     <section class="prose-card reveal" style="--rd:90ms">
       <h3>Juftlik qanday tuzilgan?</h3>
@@ -128,24 +128,19 @@
         <li><strong>X — xitoycha gap</strong> (soddalashtirilgan iyerogliflar), so‘zlarga ajratilgan shakli bilan.</li>
         <li><strong>Y — o‘zbekcha tarjima</strong>, xuddi shu gapning tabiiy tarjimasi.</li>
         <li><strong>Pinyin va ovoz</strong> — talaffuzni tinglash va o‘rganish uchun.</li>
-        <li><strong>Meta-ma’lumot</strong> — HSK darajasi, soha, manba va litsenziya har bir yozuvda ko‘rsatiladi.</li>
+        <li><strong>Meta-ma’lumot</strong> — HSK darajasi, manba va litsenziya har bir yozuvda ko‘rsatiladi.</li>
       </ol>
     </section>
     <section class="prose-card reveal">
-      <h3>Daraja va sohalar</h3>
+      <h3>Daraja va manbalar</h3>
       <p>So‘zlar manbasi — Yangi HSK 3.0 (2021, GF 0025-2021) 1–3-bandlaridagi so‘zlar ro‘yxati (HSK University, CC BY 4.0). Har bir gap shu ro‘yxatdagi so‘zlar atrofida tuzilgan va eng yuqori so‘z darajasi bilan belgilanadi.</p>
-      <p>Gaplar 12 sohaga bo‘lingan: kundalik, oila, ta’lim, ish, biznes, qurilish-texnika, sog‘liq, sayohat-transport, qishloq xo‘jaligi, madaniyat-jamiyat, ovqat-uy, tabiat-obhavo. Sohalar bo‘yicha sonlar <a href="#" data-goto="stats">statistika</a> sahifasida jonli ko‘rinadi.</p>
+      <p>Gaplar HSK 1–3 darslik kitoblaridan olingan (skaner qilingan matn OCR orqali ajratilgan) va o‘zbekchaga AI yordamida tarjima qilingan. Qo‘shimcha manba sifatida avvalgi AI yordamida tuzilgan sintetik gaplar ham saqlangan; ularning manbasi har bir yozuvda ko‘rsatiladi. Statistika sahifasida sonlar <a href="#" data-goto="stats">jonli</a> ko‘rinadi.</p>
     </section>
     <section class="prose-card reveal" style="--rd:90ms">
       <h3>Sifat holati — halol belgilash</h3>
       <p>Korpusning asosiy qismi AI yordamida tuzilgan sintetik gaplar bo‘lib, ular <strong>“tekshirilmagan”</strong> deb belgilanadi. Faqat admin tomonidan tasdiqlangan foydalanuvchi hissalarida <strong>“✓ tekshirilgan”</strong> belgisi chiqadi. Hech bir yozuv tekshirilmagan bo‘lsa ham tekshirilgan deb ko‘rsatilmaydi.</p>
     </section>
   </div>
-
-  <section class="prose-card wide reveal">
-    <h3>Sohalar bo‘yicha taqsimot</h3>
-    <div id="homeDomains" class="domain-chips"><span class="hint">Sohalar statistikasi yuklanmoqda…</span></div>
-  </section>
 
   <section class="prose-card wide reveal">
     <h3>Kimlar uchun va nima uchun?</h3>
@@ -294,20 +289,10 @@
         <option value="1">HSK 1</option><option value="2">HSK 2</option><option value="3">HSK 3</option>
       </select>
     </label>
-    <label>Sohasi
-      <select id="statFilterDomain" aria-label="Statistika uchun soha">
-        <option value="">Barchasi</option>
-        <option>kundalik</option><option>oila_shaxsiy</option><option>talim</option>
-        <option>ish_kasb</option><option>biznes_savdo</option><option>qurilish_texnika</option>
-        <option>sogliq</option><option>sayohat_transport</option><option>qishloq_xojaligi</option>
-        <option>madaniyat_jamiyat</option><option>ovqat_uy</option><option>tabiat_obhavo</option>
-      </select>
-    </label>
   </div>
   <div id="statCards" class="stat-cards"></div>
   <div class="stat-grid">
     <div class="stat-block reveal"><h3>Darajalar bo‘yicha</h3><div id="byLevel"></div></div>
-    <div class="stat-block reveal" style="--rd:90ms"><h3>Sohalar bo‘yicha</h3><div id="byGenre"></div></div>
     <div class="stat-block reveal" id="topUzBlock" hidden><h3>Eng ko‘p uchraydigan o‘zbekcha so‘zlar</h3><div id="topUz"></div></div>
     <div class="stat-block reveal" id="topZhBlock" hidden><h3>Eng ko‘p uchraydigan xitoycha so‘zlar</h3><div id="topZh"></div></div>
     <div class="stat-block reveal" id="byMonthBlock" hidden><h3>So‘nggi oylar dinamikasi</h3><div id="byMonth"></div></div>
@@ -517,7 +502,6 @@
         <tr><td><code>pinyin</code></td><td>Tonli talaffuz (ohang belgilari bilan).</td></tr>
         <tr><td><code>uz</code></td><td>O‘zbekcha tarjima.</td></tr>
         <tr><td><code>hsk</code></td><td>Gapdagi eng yuqori darajali so‘zning HSK bandi (1–3).</td></tr>
-        <tr><td><code>domain</code></td><td>Sohа (kundalik, ta’lim, ish, …).</td></tr>
         <tr><td><code>source</code> / <code>license</code></td><td>Manba va litsenziya.</td></tr>
         <tr><td><code>status</code></td><td><code>pending</code> (tekshiruvda) / <code>approved</code> (korpusda) / <code>rejected</code> (rad etilgan).</td></tr>
       </tbody>

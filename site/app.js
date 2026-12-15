@@ -32,7 +32,7 @@ let apiRows = null, apiSearchKey = "", apiSearchError = "";
 let apiSearchTotal = 0, apiSearchPages = 1;
 let apiSearchController = null, apiSearchRequest = 0;
 let publicStats = null, profileCountsLoadedFor = "";
-let statsFilter = { hsk: "", domain: "" };
+let statsFilter = { hsk: "" };
 
 /* ---------------- Supabase client (public anon key only) ---------------- */
 let supabaseClient = null;
@@ -106,7 +106,7 @@ function favSnapshot(r) {
   return {
     key: favKeyOf(r), pair_id: r.id != null ? Number(r.id) : null, fav_id: null,
     zh: r.zh || r.zh_hans || "", uz: r.uz || "", pinyin: r.pinyin || "",
-    target_word: r.target_word || "", hsk: r.hsk || null, domain: r.domain || "",
+    target_word: r.target_word || "", hsk: r.hsk || null,
     audio: r.audio || "", collection: "", note: "", ts: Date.now(),
   };
 }
@@ -844,7 +844,6 @@ function paintResults(rows) {
       <div class="cols">${col(left)}${col(right)}</div>
       <div class="meta">
         <span>Manba: ${esc(r.source)}</span>
-        <span class="tag">${esc(r.domain || "")}</span>
         ${r.hsk ? `<span class="tag">HSK ${esc(String(r.hsk))}</span>` : ""}
         ${r.target_word ? `<span class="tag">so‘z: ${esc(r.target_word)}</span>` : ""}
         ${r.checked ? '<span class="tag checked">✓ tekshirilgan</span>' : ""}
@@ -999,7 +998,7 @@ function renderStats() {
   if (!DATA.length) return;
   const rows = DATA.filter(r =>
     (!statsFilter.hsk || r.hsk === +statsFilter.hsk) &&
-    (!statsFilter.domain || r.domain === statsFilter.domain));
+    true);
   const withAudio = rows.filter(r => r.audio).length;
   const targetWords = new Set(rows.map(r => r.target_word).filter(Boolean));
   const words = targetWords.size
@@ -1018,7 +1017,6 @@ function renderStats() {
     [avg, "o‘rtacha gap / so‘z"],
   ].map(([n, l]) => `<div class="stat-card"><span class="num">${esc(String(n))}</span><span class="lbl">${esc(l)}</span></div>`).join("");
   bars($("byLevel"), [...counter(rows.map(r => r.hsk ? `HSK ${r.hsk}` : "Darajasiz"))].sort((a, b) => a[0].localeCompare(b[0])));
-  bars($("byGenre"), [...counter(rows.map(r => r.domain || "—"))].sort((a, b) => b[1] - a[1]));
   const uzCounts = counter(rows.flatMap(r => (r.uz.match(/[\p{L}][\p{L}\p{M}'’\-]*/gu) || [])
     .map(w => normUz(w)).filter(w => w.length > 1)));
   bars($("topUz"), [...uzCounts].sort((a, b) => b[1] - a[1]).slice(0, 15));
@@ -1027,7 +1025,6 @@ function renderStats() {
   renderHomeStats({
     total_approved: DATA.length, unique_words: new Set(DATA.flatMap(r => (r.zh_seg || "").split(/\s+/).filter(Boolean))).size,
     with_audio: DATA.filter(r => r.audio).length, checked: DATA.filter(r => r.checked).length,
-    by_domain: Object.fromEntries(counter(DATA.map(r => r.domain || "—"))),
   });
 }
 async function loadPublicStats(force = false) {
@@ -1038,13 +1035,12 @@ async function loadPublicStats(force = false) {
   try {
     const params = new URLSearchParams();
     if (statsFilter.hsk) params.set("hsk", statsFilter.hsk);
-    if (statsFilter.domain) params.set("domain", statsFilter.domain);
     const qs = params.toString();
     const response = await apiRequest(`/api/stats${qs ? `?${qs}` : ""}`, { auth: false });
     publicStats = response.stats || {};
     renderPublicStats();
     if (msg) {
-      msg.textContent = (statsFilter.hsk || statsFilter.domain)
+      msg.textContent = (statsFilter.hsk)
         ? "Filtrlangan statistika: ko‘rsatkichlar tanlangan kesimda hisoblandi."
         : "Serverdagi korpus bo‘yicha yangilangan statistika.";
       msg.className = "form-msg ok";
@@ -1052,7 +1048,7 @@ async function loadPublicStats(force = false) {
   } catch (error) {
     if (msg) { msg.textContent = `Statistikani yuklab bo‘lmadi: ${error.message}`; msg.className = "form-msg err"; }
     $("statCards").innerHTML = "";
-    bars($("byLevel"), []); bars($("byGenre"), []);
+    bars($("byLevel"), []);
   }
 }
 function renderPublicStats() {
@@ -1068,7 +1064,6 @@ function renderPublicStats() {
     [s.total_pending, "kutilayotgan hissalar"],
   ].map(([n, label]) => `<div class="stat-card"><span class="num">${esc(fmt(n))}</span><span class="lbl">${esc(label)}</span></div>`).join("");
   bars($("byLevel"), Object.entries(s.by_hsk || {}).sort((a, b) => a[0].localeCompare(b[0])));
-  bars($("byGenre"), Object.entries(s.by_domain || {}).sort((a, b) => b[1] - a[1]));
   const wordEntries = arr => Array.isArray(arr) ? arr.map(x => [x.word, x.count]) : [];
   const topUz = wordEntries(s.top_uz), topZh = wordEntries(s.top_zh);
   $("topUzBlock").hidden = !topUz.length;
@@ -1082,7 +1077,7 @@ function renderPublicStats() {
   $("topContributorsBlock").hidden = !contrib.length;
   if (contrib.length) bars($("topContributors"), contrib);
   // Filtered stats describe a subset — they must not overwrite the home cards.
-  if (!statsFilter.hsk && !statsFilter.domain) renderHomeStats(s);
+  if (!statsFilter.hsk) renderHomeStats(s);
 }
 function renderHomeStats(s) {
   const el = $("homeStats");
@@ -1094,14 +1089,6 @@ function renderHomeStats(s) {
       [s.checked, "tekshirilgan yozuv"],
     ].map(([n, label]) => `<div class="home-stat"><span class="num">${esc(fmt(n))}</span><span class="lbl">${esc(label)}</span></div>`).join("");
   }
-  const chips = $("homeDomains");
-  if (chips) {
-    const entries = Object.entries(s.by_domain || {}).sort((a, b) => b[1] - a[1]);
-    chips.innerHTML = entries.length
-      ? entries.map(([domain, n]) => `<button type="button" class="chip" title="Statistikada sohalar bo‘yicha ko‘rish">${esc(domain)} · <b>${Number(n).toLocaleString()}</b></button>`).join("")
-      : '<span class="hint">Sohalar statistikasi hozircha mavjud emas.</span>';
-    chips.querySelectorAll(".chip").forEach(chip => chip.addEventListener("click", () => showView("stats")));
-  }
   const statsLine = $("stats");
   if (statsLine && s.total_approved != null) {
     statsLine.textContent = `${Number(s.total_approved).toLocaleString()} juftlik · HSK 3.0 (2021) · pinyin va ovoz`;
@@ -1112,7 +1099,7 @@ function renderHomeStats(s) {
 function mapSupaRow(r) {
   return {
     id: r.id, uid: "s-" + r.id, zh: r.zh || "", zh_seg: r.zh_seg || "",
-    pinyin: r.pinyin || "", uz: r.uz || "", hsk: r.hsk, domain: r.domain || "",
+    pinyin: r.pinyin || "", uz: r.uz || "", hsk: r.hsk,
     source: r.source || "", license: r.license || "", checked: Boolean(r.reviewed_by),
     audio: r.audio_url || (r.submitted_by == null && Number.isInteger(Number(r.id))
       ? `audio/uzhz-${String(r.id).padStart(6, "0")}.mp3` : null),
@@ -1196,7 +1183,7 @@ function pairCard(r, retryIndex = null) {
       </div>
     </div>
     <div class="meta">
-      <span>Manba: ${esc(r.source)}</span><span class="tag">${esc(r.domain || "")}</span>${r.hsk ? `<span class="tag">HSK ${esc(String(r.hsk))}</span>` : ""}
+      <span>Manba: ${esc(r.source)}</span>${r.hsk ? `<span class="tag">HSK ${esc(String(r.hsk))}</span>` : ""}
       ${statusBadge(r.status)}
       ${r.created_at ? `<span class="tag">${esc(String(r.created_at).replace("T", " ").slice(0, 16))}</span>` : ""}
       ${r.zh && /[\u4e00-\u9fff]/.test(r.zh) ? `<button class="play" type="button" aria-label="Xitoycha gapni tinglash" data-audio="${escAttr(rowAudioPath(r))}" data-zh="${escAttr(r.zh)}">▶ Tinglash</button>` : ""}
@@ -2080,8 +2067,8 @@ async function runExport(button, format) {
     if (format === "json") {
       download("corpus.json", JSON.stringify(rows, null, 2), "application/json;charset=utf-8");
     } else if (format === "tsv") {
-      const lines = ["id\tzh\tuz\tpinyin\thsk\tdomain\tsource\tlicense\tstatus\tchecked"];
-      for (const r of rows) lines.push([r.id, r.zh, r.uz, r.pinyin, r.hsk ?? "", r.domain,
+      const lines = ["id\tzh\tuz\tpinyin\thsk\tsource\tlicense\tstatus\tchecked"];
+      for (const r of rows) lines.push([r.id, r.zh, r.uz, r.pinyin, r.hsk ?? "",
         r.source, r.license, r.status || "approved", r.checked ? "ha" : "yo‘q"].map(tsvCell).join("\t"));
       download("corpus.tsv", lines.join("\n"), "text/tab-separated-values;charset=utf-8");
     } else {
@@ -2236,11 +2223,6 @@ $("statFilterHsk")?.addEventListener("change", e => {
   publicStats = null;
   if (productionApi) loadPublicStats(true); else renderStats();
 });
-$("statFilterDomain")?.addEventListener("change", e => {
-  statsFilter.domain = e.target.value;
-  publicStats = null;
-  if (productionApi) loadPublicStats(true); else renderStats();
-});
 let adminSearchDebounce;
 $("adminQuery").addEventListener("input", () => {
   pairsPage = 1;
@@ -2358,7 +2340,7 @@ async function buildLearnDeck(level) {
       const arr = map.get(w);
       if (arr.length < 3) arr.push({
         id: r.id, zh: r.zh || "", zh_seg: r.zh_seg || "", pinyin: r.pinyin || "",
-        uz: r.uz || "", audio: rowAudioPath(r), domain: r.domain || "", source: r.source || "",
+        uz: r.uz || "", audio: rowAudioPath(r), source: r.source || "",
       });
     }
   }

@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from segment import segment, sentence_hsk  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-FIELDS = ["id", "uid", "zh", "zh_seg", "pinyin", "uz", "hsk", "domain", "source",
+FIELDS = ["id", "uid", "zh", "zh_seg", "pinyin", "uz", "hsk", "source",
           "license", "year", "status", "checked", "audio", "target_word"]
 
 CORPUS_LICENSE = "AI sintetik matn (so‘zlar ro‘yxati: HSK University, CC BY 4.0)"
@@ -34,8 +34,10 @@ def _transform(r, num_id, uid, origin):
         source = r.get("source_text") or "Foydalanuvchi qo‘shdi"
         license_, checked = USER_LICENSE, True
     else:
-        source = "AI sintetik (HSK 3.0 so‘zlari asosida)"
-        license_, checked = CORPUS_LICENSE, False
+        # Corpus rows carry their own source/license (book sentences vs AI sentences).
+        source = r.get("source") or "AI sintetik (HSK 3.0 so‘zlari asosida)"
+        license_ = r.get("license") or CORPUS_LICENSE
+        checked = bool(r.get("checked", False))
     return {
         "id": num_id,
         "uid": uid,
@@ -44,7 +46,6 @@ def _transform(r, num_id, uid, origin):
         "pinyin": r.get("pinyin", ""),
         "uz": r.get("uz", ""),
         "hsk": r.get("hsk") or r.get("hsk_level") or sentence_hsk(zh),
-        "domain": r.get("domain", ""),
         "source": source,
         "license": license_,
         "year": None,
