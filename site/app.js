@@ -871,12 +871,14 @@ function paintResults(rows) {
   /* .play clicks are handled by one delegated listener (see wiring) so that
    * pairCard() buttons in mine/admin/preview work too. */
 }
+/* Idle label/aria per button: the normal ".play" buttons use the defaults; the
+ * "Sekin tinglash" button sets data-idle / data-idle-aria in learnExampleHtml. */
 function resetPlayBtn(btn) {
   clearReading(readingTarget(btn));
   btn.disabled = false;
-  btn.textContent = "▶ Tinglash";
+  btn.textContent = btn.dataset.idle || "▶ Tinglash";
   btn.classList.remove("play-error", "is-playing");
-  btn.setAttribute("aria-label", "Xitoycha gapni tinglash");
+  btn.setAttribute("aria-label", btn.dataset.idleAria || "Xitoycha gapni tinglash");
 }
 function failedPlayBtn(btn) {
   btn.disabled = false;
@@ -940,7 +942,10 @@ function stopAllAudio() {
   try { window.speechSynthesis?.cancel(); } catch {}
   if (currentTtsBtn) { resetPlayBtn(currentTtsBtn); currentTtsBtn = null; }
 }
+/* The ONE playback path for every listen button (".play" and "Sekin tinglash"):
+ * recorded mp3 → raw GitHub copy → browser TTS. data-slow="1" plays at 0.75×. */
 function playAudio(btn) {
+  const slow = btn.dataset.slow === "1";
   if (currentTtsBtn === btn && window.speechSynthesis?.speaking) {
     window.speechSynthesis.cancel();
     resetPlayBtn(btn);
@@ -957,7 +962,7 @@ function playAudio(btn) {
   const path = btn.dataset.audio || "";
   const text = btn.dataset.zh || "";
   if (!path) {
-    if (!speakZh(btn, text)) failedPlayBtn(btn);
+    if (!speakZh(btn, text, slow ? 0.75 : 0.92)) failedPlayBtn(btn);
     return;
   }
   const audio = new Audio();
@@ -968,19 +973,14 @@ function playAudio(btn) {
   btn.textContent = "Yuklanmoqda…";
   btn.setAttribute("aria-label", "Ovoz yuklanmoqda");
   const readEl = readingTarget(btn);
+  audio.defaultPlaybackRate = audio.playbackRate = slow ? 0.75 : 1;
   audio.addEventListener("timeupdate", () => {
     if (audio.duration && Number.isFinite(audio.duration)) setReadingProgress(readEl, audio.currentTime / audio.duration);
   });
-  const reset = () => {
-    clearReading(readEl);
-    btn.disabled = false;
-    btn.textContent = "▶ Tinglash";
-    btn.classList.remove("play-error", "is-playing");
-    btn.setAttribute("aria-label", "Xitoycha gapni tinglash");
-  };
+  const reset = () => resetPlayBtn(btn);
   const failed = () => {
     /* mp3 missing/unreachable everywhere — fall back to browser TTS */
-    if (speakZh(btn, text)) return;
+    if (speakZh(btn, text, slow ? 0.75 : 0.92)) return;
     failedPlayBtn(btn);
   };
   const fallback = () => {
@@ -1011,8 +1011,6 @@ function playAudio(btn) {
   audio.addEventListener("error", () => { if (!triedRaw) fallback(); else failed(); });
   audio.src = path.startsWith("http") ? path : new URL(`../${path.replace(/^\/+/, "")}`, window.location.href).href;
   playCurrentSource();
-  currentAudio = audio;
-  currentAudioBtn = btn;
 }
 
 /* ---------------- statistics ---------------- */
@@ -1182,7 +1180,7 @@ async function loadData(force = false) {
       };
       for (const r of rows) {
         for (const [k, v] of Object.entries(SITE_DEFAULTS)) if (!(k in r)) r[k] = v;
-        if (!("audio" in r) && String(r.uid || "").startsWith("uzhz-")) r.audio = `audio/${r.uid}.mp3`;
+        if (!("audio" in r) && /^(uzhz|book)-/.test(String(r.uid || ""))) r.audio = `audio/${r.uid}.mp3`;
       }
       DATA = rows;
     } catch {
@@ -2131,7 +2129,7 @@ document.addEventListener("click", e => {
   if (repBtn) { reportPair(repBtn.dataset.report); return; }
   if (e.target.closest?.("#bulkApproveBtn")) { bulkAct("approve"); return; }
   if (e.target.closest?.("#bulkRejectBtn")) { bulkAct("reject"); return; }
-  const btn = e.target.closest?.(".play");
+  const btn = e.target.closest?.(".play, [data-slow]");
   if (btn) playAudio(btn);
 });
 document.addEventListener("change", e => {
@@ -2438,7 +2436,7 @@ function learnExampleHtml(ex) {
     <p style="font-size:17px;margin:8px 0 0">${esc(ex.uz)}</p>
     <div class="learn-actions" style="margin-top:12px">
       <button class="play" type="button" style="margin-left:0" aria-label="Gapni tinglash" data-audio="${escAttr(ex.audio || "")}" data-zh="${escAttr(ex.zh)}">▶ Tinglash</button>
-      <button class="btn-ghost small" type="button" data-learn-action="slow">Sekin tinglash (0.75×)</button>
+      <button class="btn-ghost small" type="button" data-slow="1" data-idle="Sekin tinglash (0.75×)" data-idle-aria="Gapni sekin tinglash" data-audio="${escAttr(ex.audio || "")}" data-zh="${escAttr(ex.zh)}">Sekin tinglash (0.75×)</button>
     </div>`;
 }
 function renderLearnCard() {
@@ -2592,22 +2590,7 @@ $("learnBody")?.addEventListener("click", async e => {
   else if (action === "next") { learnIdx++; learnFlipped = false; learnTest = null; learnDict = null; renderLearnCard(); }
   else if (action === "restart") { learnQueueLevel = 0; renderLearn(); }
   else if (action === "goto-search") showView("search");
-  else if (action === "slow") {
-    const p = ex ? rowAudioPath(ex) : "";
-    const clean = p.replace(/^\/+/, "");
-    const local = p.startsWith("http") ? p : new URL(`../${clean}`, window.location.href).href;
-    const raw = `https://raw.githubusercontent.com/abdumahkamoripov5-ui/ozbek-xitoy-korpusi/main/${clean}`;
-    const tryPlay = async url => { const a = new Audio(url); a.playbackRate = 0.75; await a.play(); };
-    if (p) {
-      try { await tryPlay(local); }
-      catch {
-        try { await tryPlay(raw); }
-        catch { if (!speakZh(btn, ex?.zh || "", 0.75)) toast("Ovoz yuklanmadi.", "err"); }
-      }
-    } else if (!speakZh(btn, ex?.zh || "", 0.75)) {
-      toast("Bu gap uchun mp3 yo‘q — oddiy tinglashdan foydalaning.", "err");
-    }
-  } else if (action === "dict-check" || action === "dict-skip") {
+  else if (action === "dict-check" || action === "dict-skip") {
     if (!entry || !ex || learnGradedIdx === learnIdx || (learnDict && learnDict.idx === learnIdx)) return;
     const value = action === "dict-skip" ? "" : ($("learnDictInput")?.value || "");
     const norm = s => normPin(s, true).replace(/\s+/g, "");

@@ -8,6 +8,7 @@ Imported corpus: approved but checked=false (not human-verified yet).
 Admin-approved additions (local server workflow): checked=true.
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -80,7 +81,7 @@ def compact(records):
     out = []
     for r in records:
         c = {k: v for k, v in r.items() if not (k in SITE_DEFAULTS and v == SITE_DEFAULTS[k])}
-        if str(r.get("uid", "")).startswith("uzhz-") and r.get("audio") == f"audio/{r['uid']}.mp3":
+        if re.match(r"(uzhz|book)-", str(r.get("uid", ""))) and r.get("audio") == f"audio/{r['uid']}.mp3":
             del c["audio"]
         out.append(c)
     return out
