@@ -137,6 +137,10 @@ def main(argv=None):
             {"source": "/data.json", "headers": [
                 {"key": "Cache-Control",
                  "value": "public, max-age=300, stale-while-revalidate=60"}]},
+            *[{"source": f"/{name}", "headers": [
+                {"key": "Cache-Control",
+                 "value": "public, max-age=300, stale-while-revalidate=86400"}]}
+              for name in ("app.js", "style.css", "supabase.min.js", "config.js")],
         ],
         "functions": {"api/**/*.js": {"maxDuration": 10}},
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
