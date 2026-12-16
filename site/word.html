@@ -99,6 +99,22 @@
     .word-tools, .word-search, .word-back, .site-header, .rail, .ambient, .word-actions { display: none !important; }
     .word-card, .word-hero { box-shadow: none; }
   }
+
+  /* Interactive like the main site: cards lift on hover with an accent bar, chips and buttons respond. */
+  .word-card, .word-hero { transition: transform .3s var(--ease-out), box-shadow .3s ease, border-color .3s ease; position: relative; }
+  .word-card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--grad-accent);
+    transform: scaleX(0); transform-origin: left; transition: transform .45s var(--ease-out); border-radius: var(--radius) var(--radius) 0 0; }
+  .word-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); border-color: var(--line-strong); }
+  .word-card:hover::before { transform: scaleX(1); }
+  .word-hero:hover { box-shadow: var(--shadow-lg); }
+  .word-zh { transition: transform .4s var(--ease-out); }
+  .word-hero:hover .word-zh { transform: rotate(-3deg) scale(1.04); }
+  .ex { transition: background .25s ease, padding-left .25s var(--ease-out); border-radius: 10px; }
+  .ex:hover { background: var(--accent-soft); padding-left: 10px; }
+  a.pill, .pill { transition: transform .2s var(--ease-out), box-shadow .2s, border-color .2s, background .2s; }
+  a.pill:hover { background: var(--zh-bg); }
+  .word-actions .btn-ghost:hover, .word-tools .btn-ghost:hover { border-color: var(--accent); color: var(--accent-dark); transform: translateY(-1.5px); box-shadow: var(--shadow-sm); }
+  .tabs button:not(.active):hover { color: var(--ink); }
 </style>
 <script>
   try { var t = localStorage.getItem("corpus_theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;

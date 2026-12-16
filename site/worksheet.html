@@ -68,6 +68,19 @@
     .ws-table-wrap { box-shadow: none; border: 0; }
     #sheet { min-width: 0; }
   }
+
+  /* Interactive like the main site: the table card lifts on hover, rows and buttons respond. */
+  .ws-controls, .ws-table-wrap { transition: transform .3s var(--ease-out), box-shadow .3s ease; }
+  .ws-table-wrap:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+  .ws-controls:hover { box-shadow: var(--shadow-lg); }
+  #sheet tbody tr { transition: background .2s ease, transform .2s var(--ease-out); }
+  #sheet tbody tr:hover td { background: var(--zh-bg); }
+  #sheet tbody tr:hover td.zh { color: var(--accent); }
+  #sheet td.zh { transition: color .2s ease; }
+  .ws-controls button:hover, .ws-controls select:hover { border-color: var(--accent); }
+  .ws-controls button:hover { transform: translateY(-1.5px); box-shadow: var(--shadow-sm); }
+  .ws-controls button { transition: transform .2s var(--ease-out), box-shadow .2s, border-color .2s; }
+  .tabs button:not(.active):hover { color: var(--ink); }
 </style>
 </head>
 <body>
