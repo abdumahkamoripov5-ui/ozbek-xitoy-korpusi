@@ -21,6 +21,10 @@ const LS_USERS = "corpus_demo_users", LS_SESSION = "corpus_demo_session";
 const PROTECTED_VIEWS = ["add", "mine", "admin", "profile"];
 /* Views a guest (not signed in) can open; every other section needs an account. */
 const GUEST_VIEWS = ["home", "login", "register", "reset"];
+/* Site maintenance switch (set in the admin panel). While it is on, everyone except admins sees the maintenance page. */
+let siteMaintenance = { enabled: false, message: "" };
+const SITE_CLOSED_VIEWS = ["login", "register", "reset", "maintenance"];
+const siteClosedForMe = () => siteMaintenance.enabled && !isAdminUser();
 
 /* ---------------- state ---------------- */
 let DATA = [], page = 0, currentView = "home";
@@ -641,7 +645,7 @@ function filtered() {
 /* ---------------- views ---------------- */
 function applyTabAccess() {
   // Guests see only the home tab in the menu.
-  document.querySelectorAll("#appTabs button").forEach(b => { b.hidden = gated() && b.dataset.view !== "home"; });
+  document.querySelectorAll("#appTabs button").forEach(b => { b.hidden = siteClosedForMe() || (gated() && b.dataset.view !== "home"); });
 }
 function showView(name) {
   stopAllAudio();
@@ -650,6 +654,7 @@ function showView(name) {
     name = "login";
     setTimeout(() => setMsg("liMsg", "Davom etish uchun avval tizimga kiring.", "err"), 0);
   }
+  if (siteClosedForMe() && !SITE_CLOSED_VIEWS.includes(name)) name = "maintenance";
   if (name === "admin" && !(profile?.role === "admin" || currentUser?.role === "admin")) name = "mine";
   currentView = name;
   document.querySelectorAll(".tabs button").forEach(b => {
@@ -671,6 +676,7 @@ function showView(name) {
     }
     if (name === "home" && productionApi && !publicStats) loadPublicStats();
   }
+  if (name === "maintenance") $("maintText").textContent = siteMaintenance.message || "";
   if (name === "stats") renderStats();
   if (name === "mine") renderMine();
   if (name === "favorites") renderFavorites();
@@ -708,7 +714,8 @@ window.addEventListener("hashchange", () => {
   else { pendingAdminView = false; showView("admin"); }
 });
 function setSessionUI(initial = false) {
-  applyTabAccess();
+  applyMaintenance();
+  if (currentUser) startHeartbeat();
   const isAdmin = profile?.role === "admin" || currentUser?.role === "admin";
   $("authGuest").hidden = !!currentUser;
   $("authUser").hidden = !currentUser;
@@ -1434,7 +1441,37 @@ async function renderAdmin() {
     });
   });
 }
+async function loadMaintenanceAdmin() {
+  try {
+    const { maintenance } = await apiRequest("/api/admin/maintenance");
+    $("maintEnabled").checked = maintenance.enabled;
+    $("maintMessage").value = maintenance.message || "";
+    setMsg("maintMsg", "");
+  } catch (error) {
+    setMsg("maintMsg", `Yuklab bo‘lmadi: ${error.message}`, "err");
+  }
+}
+$("maintSave").addEventListener("click", async () => {
+  const enabled = $("maintEnabled").checked;
+  const message = $("maintMessage").value.trim();
+  if (enabled && !window.confirm("Saytni mehmonlar va oddiy foydalanuvchilar uchun yopasizmi?")) {
+    $("maintEnabled").checked = false;
+    return;
+  }
+  $("maintSave").disabled = true;
+  try {
+    const { maintenance } = await apiRequest("/api/admin/maintenance", { method: "PUT", body: { enabled, message } });
+    siteMaintenance = maintenance;
+    setMsg("maintMsg", enabled ? "Sayt yopildi." : "Sayt ochiq.", "ok");
+    toast(enabled ? "Sayt yopildi." : "Sayt ochildi.", "ok");
+  } catch (error) {
+    setMsg("maintMsg", `Saqlab bo‘lmadi: ${error.message}`, "err");
+  } finally {
+    $("maintSave").disabled = false;
+  }
+});
 async function renderProductionAdmin() {
+  if (adminSection === "site") { await loadMaintenanceAdmin(); return; }
   const listId = adminSection === "queue" ? "spAdminList"
     : adminSection === "pairs" ? "adminPairsList"
       : adminSection === "reports" ? "adminReportsList"
@@ -1576,6 +1613,44 @@ function renderAdminPairList(list, items, actions) {
     });
   });
 }
+/* Maintenance: fetch the switch, then show or hide the maintenance page for this user. */
+function applyMaintenance() {
+  if (siteClosedForMe()) {
+    if (currentView !== "maintenance" && !SITE_CLOSED_VIEWS.includes(currentView)) showView("maintenance");
+  } else if (currentView === "maintenance") {
+    showView("home");
+  }
+  applyTabAccess();
+}
+async function loadSiteStatus() {
+  try {
+    const data = await (await fetch("/api/site-status")).json();
+    if (data && data.maintenance) siteMaintenance = data.maintenance;
+  } catch { /* if the status cannot be read, keep the site open */ }
+  applyMaintenance();
+}
+
+/* Presence: a signed-in user reports activity every minute; the admin list shows Online/Offline. */
+let heartbeatTimer = null;
+function startHeartbeat() {
+  if (heartbeatTimer || !supabaseClient) return;
+  const beat = async () => {
+    if (!currentUser) return;
+    try {
+      const { data } = await supabaseClient.auth.getSession();
+      const token = data?.session?.access_token;
+      if (token) fetch("/api/auth/heartbeat", { method: "POST", headers: { Authorization: `Bearer ${token}` } }).catch(() => {});
+    } catch { /* presence is best effort */ }
+  };
+  beat();
+  heartbeatTimer = setInterval(beat, 60 * 1000);
+}
+function presenceHtml(user) {
+  const seen = user.last_seen_at ? Date.parse(user.last_seen_at) : 0;
+  const online = seen > 0 && Date.now() - seen < 3 * 60 * 1000;
+  return `<span class="presence ${online ? "on" : "off"}">${online ? "● Online" : "○ Offline"}</span>
+      <time title="Oxirgi faollik">Oxirgi faollik: ${seen ? esc(new Date(seen).toLocaleString("uz-UZ")) : "—"}</time>`;
+}
 function renderAdminUsers(users) {
   const myId = String(profile?.id || currentUser?.id || "");
   $("adminUsersList").innerHTML = users.length ? users.map(user => `
@@ -1583,7 +1658,8 @@ function renderAdminUsers(users) {
       <div><strong>${esc(user.name || "Ism ko‘rsatilmagan")}</strong><span>${esc(user.email || "")}</span></div>
       <span>${esc(user.occupation || "Kasbi ko‘rsatilmagan")}</span>
       <span class="tag">${esc(user.role || "user")}</span>
-      <time>${esc(user.created_at ? String(user.created_at).slice(0, 10) : "")}</time>
+      <time title="Ro‘yxatdan o‘tgan sana">Ro‘yxatdan: ${esc(user.created_at ? String(user.created_at).slice(0, 10) : "")}</time>
+      ${presenceHtml(user)}
       ${String(user.id) === myId
         ? '<span class="hint">Siz</span>'
         : `<button type="button" class="btn-ghost small role-btn" data-user="${escAttr(user.id)}" data-role="${user.role === "admin" ? "user" : "admin"}">${user.role === "admin" ? "Foydalanuvchiga tushirish" : "Admin qilish"}</button>`}
@@ -2707,6 +2783,7 @@ fetch("hsk_words.json").then(r => r.json()).then(words => {
   const TAB_PARAM_VIEWS = ["home", "search", "learn", "stats", "add", "mine", "profile", "favorites", "about"];
   const tabParam = initialParams.get("tab");
   showView(TAB_PARAM_VIEWS.includes(tabParam) ? tabParam : "home");
+loadSiteStatus();
   try {
     const response = await fetch("/api/health");
     const health = response.ok ? await response.json().catch(() => null) : null;
