@@ -29,7 +29,7 @@ async function main() {
       if (!e) return "";
       n++;
       const ex = e.examples[0];
-      return `<tr>
+      return `<tr style="--i:${i}">
         <td>${i + 1}</td>
         <td class="zh">${esc(w)}</td>
         <td>${esc(e.pinyin)}</td>
