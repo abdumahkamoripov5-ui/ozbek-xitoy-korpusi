@@ -82,8 +82,8 @@ function examplesHtml(list) {
       <div class="py">${pinyinHtml(ex.pinyin)}</div>
       <div class="uz">${esc(ex.uz)}</div>
       <div class="word-actions">
-        <button type="button" data-ex="${idx}" data-rate="1">▶ Tinglash</button>
-        <button type="button" data-ex="${idx}" data-rate="0.75">🐢 Sekin</button>
+        <button type="button" class="btn-ghost small" data-ex="${idx}" data-rate="1">▶ Tinglash</button>
+        <button type="button" class="btn-ghost small" data-ex="${idx}" data-rate="0.75">🐢 Sekin</button>
       </div>
     </div>`).join("");
 }
@@ -97,24 +97,29 @@ function tonePracticeHtml(list) {
     <p class="word-note">Quyidagi gapni tinglang, so‘ng har bo‘g‘inning tonini tekshiring (1 — tekis, 2 — ko‘tarilish, 3 — pastga-yuqoriga, 4 — tushish, 5 — yengil).</p>
     <div class="zh">${esc(ex.zh)}</div>
     <div class="py">${sy.map(s => `<span class="pill"><span class="tone-${toneOf(s)}">${esc(s)}</span><small>ton ${toneOf(s)}</small></span>`).join("")}</div>
-    <div class="word-actions"><button type="button" data-tone="practice" data-ex="${list.indexOf(ex)}" data-rate="0.75">🐢 Sekin tinglash</button></div>`;
+    <div class="word-actions"><button type="button" class="btn-ghost small" data-tone="practice" data-ex="${list.indexOf(ex)}" data-rate="0.75">🐢 Sekin tinglash</button></div>`;
 }
 
 function render(word, entry) {
   const view = $("wordView");
   const level = entry.level ? `HSK ${entry.level}` : "HSK";
-  const lesson = entry.lesson ? `<a href="index.html?lesson=${encodeURIComponent(`${entry.level}-${entry.lesson}`)}">${entry.lesson}-dars</a>` : "";
+  const lesson = entry.lesson ? `<a class="tag" href="index.html?q=&lesson=${encodeURIComponent(`${entry.level}-${entry.lesson}`)}">${entry.lesson}-dars</a>` : "";
   view.innerHTML = `
-    <div class="word-head">
+    <div class="word-hero">
       <div class="word-zh">${esc(word)}</div>
       <div>
-        <div class="py">${pinyinHtml(entry.pinyin)}</div>
-        <div class="word-meta">${esc(level)}${entry.pos ? " · " + esc(entry.pos) : ""}${lesson ? " · " + lesson : ""}</div>
-        <div>${esc(entry.gloss_en || "")}</div>
+        <p class="word-title">Morfologik tahlil va misollar</p>
+        <div class="word-pinyin py">${pinyinHtml(entry.pinyin)}</div>
+        <div class="word-meta">
+          <span class="tag">${esc(level)}</span>
+          ${entry.pos ? `<span class="tag">${esc(entry.pos)}</span>` : ""}
+          ${lesson || ""}
+        </div>
+        ${entry.gloss_en ? `<p class="word-gloss">${esc(entry.gloss_en)}</p>` : ""}
+        <div class="word-tools">
+          <button type="button" class="btn-ghost small" id="printBtn">🖨 Chop etish</button>
+        </div>
       </div>
-    </div>
-    <div class="word-actions">
-      <button type="button" id="printBtn">🖨 Chop etish</button>
     </div>
 
     <section class="word-card">

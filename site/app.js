@@ -874,7 +874,7 @@ function paintResults(rows) {
       <div class="meta">
         <span>Manba: ${esc(r.source)}</span>
         ${r.hsk ? `<span class="tag">HSK ${esc(String(r.hsk))}</span>` : ""}
-        ${r.target_word ? `<a class="tag" href="word.html?w=${encodeURIComponent(r.target_word)}">so‘z: ${esc(r.target_word)}</a>` : ""}
+        ${r.target_word ? `<a class="tag word-link" href="word.html?w=${encodeURIComponent(r.target_word)}" target="_blank" rel="noopener" title="Bu so‘zning morfologik tahlili, birikmalari va misol gaplari">🔍 Morfologik tahlil: <b class="zh-text">${esc(r.target_word)}</b> ↗</a>` : ""}
         ${r.checked ? '<span class="tag checked">✓ tekshirilgan</span>' : ""}
         ${r.local_pending ? '<span class="tag">Tekshiruvda (faqat bu brauzerda)</span>' : ""}
         <button class="play" type="button" aria-label="Xitoycha gapni tinglash" data-audio="${escAttr(rowAudioPath(r))}" data-zh="${escAttr(r.zh || "")}">▶ Tinglash</button>
