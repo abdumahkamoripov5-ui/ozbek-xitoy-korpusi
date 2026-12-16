@@ -1100,3 +1100,27 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .tag.word-link b { font-family: var(--font-zh); font-weight: 700; font-size: 15px; }
 .tag.word-link:hover, .tag.word-link:focus-visible { background: var(--accent); color: #fff; transform: translateY(-1px); box-shadow: var(--shadow-sm); }
 .tag.word-link:hover b { color: #fff; }
+
+/* Home: morphology feature block */
+.morph-feature {
+  max-width: 1040px; margin: 0 auto 34px; padding: 26px 30px; display: grid; grid-template-columns: 1fr auto; gap: 26px; align-items: center;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); position: relative; overflow: hidden;
+}
+.morph-feature::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 6px; background: var(--grad-accent); }
+.morph-kicker { margin: 0 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.morph-feature h2 { margin: 0 0 8px; font-family: var(--font-display); font-size: clamp(22px, 2.6vw, 28px); letter-spacing: -.015em; }
+.morph-feature p { margin: 0 0 14px; color: var(--muted); line-height: 1.65; }
+.morph-feature b { color: var(--ink); font-weight: 650; }
+.morph-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.morph-demo {
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 10px; padding: 18px 22px; border-radius: 18px;
+  background: var(--zh-bg); border: 1px solid var(--line-strong); min-width: 220px; max-width: 280px;
+}
+.morph-demo .zh-text { font-family: var(--font-zh); font-size: 54px; line-height: 1.1; color: var(--accent-dark); }
+.morph-demo .morph-plus { font-size: 26px; color: var(--muted); }
+.morph-demo small { flex-basis: 100%; text-align: center; color: var(--muted); font-size: 13px; }
+@media (max-width: 720px) {
+  .morph-feature { grid-template-columns: 1fr; padding: 22px 20px; }
+  .morph-demo { justify-self: start; }
+}
+.morph-actions a { text-decoration: none; }
