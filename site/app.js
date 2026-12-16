@@ -876,6 +876,10 @@ function renderMorphPane(view) {
   panel.querySelectorAll(".morph-tab[data-mview]").forEach(b => b.classList.toggle("active", b.dataset.mview === view));
   panel.querySelectorAll(".morph-pane").forEach(p => { p.hidden = p.dataset.pane !== view; });
   const pane = panel.querySelector(`.morph-pane[data-pane="${view}"]`);
+  // Restart the short content-change animation each time the pane is filled.
+  pane.classList.remove("swap");
+  void pane.offsetWidth;
+  pane.classList.add("swap");
   if (view === "word") window.Morph?.mountWord(pane, morphPanelWord);
   else window.Morph?.mountSheet(pane);
 }
