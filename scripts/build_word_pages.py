@@ -14,6 +14,7 @@ Each entry has:
 Run:  python scripts/build_word_pages.py
 """
 import json
+import re
 from datetime import date
 from pathlib import Path
 
@@ -33,6 +34,30 @@ def read_jsonl(path):
 def first_alt(s):
     """'爸爸|爸' -> '爸爸'; 'bàba|bà' -> 'bàba'."""
     return (s or "").split("|")[0].strip()
+
+
+# Pinyin quality: a value is usable only if it is letters/tone marks/spaces, has at least one
+# tone-marked vowel, and has no brackets. Textbook OCR sometimes produced values like 'pp' (大),
+# 'ix' (下), 'li' (里) or 'opz 1x' (洗澡); those are rejected in favour of the official list.
+PINYIN_CHARS = re.compile(r"^[a-zA-ZüÜ'āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜĀÁǍÀĒÉĚÈĪÍǏÌŌÓǑÒŪÚǓÙǕǗǙǛ ]+$")
+TONED_VOWEL = re.compile(r"[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜĀÁǍÀĒÉĚÈĪÍǏÌŌÓǑÒŪÚǓÙǕǗǙǛ]")
+
+def valid_pinyin(s):
+    s = (s or "").strip()
+    return bool(s) and bool(PINYIN_CHARS.match(s)) and bool(TONED_VOWEL.search(s))
+
+def pick_pinyin(textbook, official):
+    """Official HSK 3.0 value wins when it is valid. The textbook value is used only when it
+    spells the same syllables (ignoring spaces and case), because then it keeps the spaced
+    form the page colours by tone. A valid textbook value is the fallback when there is no official one."""
+    tb, off = (textbook or "").strip(), (official or "").strip()
+    key = lambda x: re.sub(r"\s+", "", x).lower()
+    if valid_pinyin(off):
+        return tb if valid_pinyin(tb) and key(tb) == key(off) else off
+    if valid_pinyin(tb):
+        return tb
+    # last resort: drop bracketed variants such as "men (péngyoumen)" -> "men"
+    return re.sub(r"\s*\(.*?\)", "", (off or tb)).strip()
 
 
 def segment(word, lexicon):
@@ -61,14 +86,14 @@ def main():
     info = {}
     for w in hsk30:
         word = w["word"]
-        info[word] = {"level": w.get("hsk_level"), "pinyin": first_alt(w.get("official_pinyin") or w.get("pinyin_source")),
+        info[word] = {"level": w.get("hsk_level"), "pinyin": pick_pinyin("", first_alt(w.get("official_pinyin") or w.get("pinyin_source"))),
                       "pos": "", "gloss_en": "", "lesson": None}
-    for w in textbook:  # textbook data wins: it has pos, gloss and lesson
+    for w in textbook:  # textbook data wins for pos, gloss and lesson; pinyin is checked first
         word = w["word"]
         cur = info.get(word, {})
         info[word] = {"level": w.get("level") or cur.get("level"),
-                      "pinyin": w.get("pinyin") or cur.get("pinyin", ""),
-                      "pos": w.get("pos", ""), "gloss_en": w.get("gloss_en", ""),
+                      "pinyin": pick_pinyin(w.get("pinyin") or "", cur.get("pinyin", "")),
+                      "pos": w.get("pos", ""), "gloss_en": (w.get("gloss_en", "") or "").replace("o,clok", "o'clock"),
                       "lesson": w.get("lesson")}
 
     # Lexicon for segmentation: every HSK word plus every single character we know.

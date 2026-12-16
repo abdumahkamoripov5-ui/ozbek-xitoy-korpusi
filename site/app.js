@@ -2782,8 +2782,11 @@ fetch("hsk_words.json").then(r => r.json()).then(words => {
   // ?tab=<view> opens that section (used by word.html and worksheet.html links).
   const TAB_PARAM_VIEWS = ["home", "search", "learn", "stats", "add", "mine", "profile", "favorites", "about"];
   const tabParam = initialParams.get("tab");
-  showView(TAB_PARAM_VIEWS.includes(tabParam) ? tabParam : "home");
-loadSiteStatus();
+  const requestedView = TAB_PARAM_VIEWS.includes(tabParam) ? tabParam : "home";
+  // Until the session is known, a protected section would bounce to the login form: show home first,
+  // then open the requested section once the session is restored (see the end of init).
+  showView(supabaseClient && !GUEST_VIEWS.includes(requestedView) ? "home" : requestedView);
+  loadSiteStatus();
   try {
     const response = await fetch("/api/health");
     const health = response.ok ? await response.json().catch(() => null) : null;
@@ -2882,6 +2885,8 @@ loadSiteStatus();
     if (hskParam && els.level && [...els.level.options].some(o => o.value === hskParam)) els.level.value = hskParam;
     page = 0;
     showView("search");
+  } else if (requestedView !== "home") {
+    showView(requestedView);
   }
 })();
 

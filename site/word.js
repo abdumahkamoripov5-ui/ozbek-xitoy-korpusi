@@ -109,7 +109,7 @@ function render(word, entry) {
       <div class="word-zh">${esc(word)}</div>
       <div>
         <p class="word-title">Morfologik tahlil va misollar</p>
-        <div class="word-pinyin py">${pinyinHtml(entry.pinyin)}</div>
+        ${entry.pinyin ? `<div class="word-pinyin py">${pinyinHtml(entry.pinyin)}</div>` : `<p class="word-note">Bu belgining lug‘at talaffuzi yo‘q, quyida misol gaplar bor.</p>`}
         <div class="word-meta">
           <span class="tag">${esc(level)}</span>
           ${entry.pos ? `<span class="tag">${esc(entry.pos)}</span>` : ""}
