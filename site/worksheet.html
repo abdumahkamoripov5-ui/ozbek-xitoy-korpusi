@@ -93,7 +93,7 @@
     </div>
   </div>
   <nav class="tabs" aria-label="Asosiy bo‘limlar">
-    <button type="button" data-href="index.html">Bosh sahifa</button>
+    <button type="button" data-back="index.html">Bosh sahifa</button>
     <button type="button" data-back="index.html?tab=search">Qidiruv</button>
     <button type="button" class="active" data-href="worksheet.html">Mashq varag‘i</button>
     <button type="button" data-href="word.html">So‘z</button>
@@ -136,7 +136,7 @@
 <script src="worksheet.js"></script>
 <script>
   document.querySelectorAll(".tabs button[data-href]").forEach(b => b.addEventListener("click", () => { location.href = b.dataset.href; }));
-  /* Qidiruv: back to the last search. */
+  /* Qidiruv and Bosh sahifa: back to the last search (home if none was saved). */
   document.querySelectorAll(".tabs button[data-back]").forEach(b => b.addEventListener("click", () => {
     // Return to the search exactly as it was (saved by the main page), else open the search tab.
     let last = null;
