@@ -1,0 +1,187 @@
+"use strict";
+/* Word page: ?w=<word>. Data: word_index.json (built by scripts/build_word_pages.py).
+ * Sections: header (pinyin with tones, HSK level, part of speech, English gloss),
+ * morphological breakdown (components), example sentences with audio, and
+ * a tone practice panel built from the example sentences' pinyin. */
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => { const d = document.createElement("div"); d.textContent = s ?? ""; return d.innerHTML; };
+
+const TONE_MARKS = {
+  "ā": [1, "a"], "á": [2, "a"], "ǎ": [3, "a"], "à": [4, "a"],
+  "ē": [1, "e"], "é": [2, "e"], "ě": [3, "e"], "è": [4, "e"],
+  "ī": [1, "i"], "í": [2, "i"], "ǐ": [3, "i"], "ì": [4, "i"],
+  "ō": [1, "o"], "ó": [2, "o"], "ǒ": [3, "o"], "ò": [4, "o"],
+  "ū": [1, "u"], "ú": [2, "u"], "ǔ": [3, "u"], "ù": [4, "u"],
+  "ǖ": [1, "ü"], "ǘ": [2, "ü"], "ǚ": [3, "ü"], "ǜ": [4, "ü"],
+};
+
+/* Tone number of one pinyin syllable from its diacritic (5 = neutral). */
+function toneOf(syllable) {
+  for (const ch of syllable.normalize("NFC")) {
+    if (TONE_MARKS[ch]) return TONE_MARKS[ch][0];
+  }
+  return 5;
+}
+
+/* Split a pinyin string into syllables. Example pinyin is space-separated. */
+function syllables(py) {
+  return (py || "").trim().split(/\s+/).filter(Boolean);
+}
+
+function pinyinHtml(py) {
+  return syllables(py).map(s => `<span class="tone-${toneOf(s)}">${esc(s)}</span>`).join(" ");
+}
+
+/* Audio path from data (audio/<file>.mp3) to a playable URL: CDN first, GitHub raw second. */
+function audioUrls(path) {
+  if (!path) return [];
+  const rel = path.replace(/^\/+/, "");
+  const urls = [];
+  if (window.SUPABASE_URL && rel.startsWith("audio/")) {
+    const base = String(window.SUPABASE_URL).replace(/\/+$/, "");
+    urls.push(`${base}/storage/v1/object/public/audio/${encodeURIComponent(rel.slice(6))}`);
+  }
+  urls.push(`https://raw.githubusercontent.com/abdumahkamoripov5-ui/ozbek-xitoy-korpusi/main/${rel}`);
+  return urls;
+}
+
+let currentAudio = null;
+function playUrls(urls, rate = 1) {
+  if (currentAudio) currentAudio.pause();
+  let i = 0;
+  const audio = new Audio();
+  currentAudio = audio;
+  const next = () => {
+    if (i >= urls.length) return;
+    audio.src = urls[i++];
+    audio.playbackRate = rate;
+    audio.play().catch(next);
+  };
+  audio.addEventListener("error", next);
+  next();
+}
+
+function componentsHtml(comps) {
+  if (!comps || !comps.length) return `<p class="word-note">Tahlil uchun ma’lumot yo‘q.</p>`;
+  const pills = comps.map(c => `
+    <span class="pill${c.known ? "" : " unknown"}">${esc(c.t)}
+      <small>${c.p ? esc(c.p) : "—"}${c.g ? " · " + esc(c.g) : ""}${c.known ? "" : " · noma’lum"}</small>
+    </span>`).join("");
+  const parts = comps.length > 1 ? comps.map(c => c.t).join(" + ") : "";
+  return `${pills}${parts ? `<p class="word-note">Tarkib: ${esc(parts)}</p>` : `<p class="word-note">Bir bo‘lak: lug‘atda bo‘linmaydi.</p>`}`;
+}
+
+function examplesHtml(list) {
+  if (!list.length) return `<p class="word-note">Bu so‘z bilan misol gap topilmadi.</p>`;
+  return list.map((ex, idx) => `
+    <div class="ex">
+      <div class="zh">${esc(ex.zh)}
+        ${ex.status !== "approved" ? `<span class="badge-draft">AI tarjima, tekshirilmagan</span>` : ""}
+      </div>
+      <div class="py">${pinyinHtml(ex.pinyin)}</div>
+      <div class="uz">${esc(ex.uz)}</div>
+      <div class="word-actions">
+        <button type="button" data-ex="${idx}" data-rate="1">▶ Tinglash</button>
+        <button type="button" data-ex="${idx}" data-rate="0.75">🐢 Sekin</button>
+      </div>
+    </div>`).join("");
+}
+
+/* Tone practice: each syllable of the first example, with a play button per tone. */
+function tonePracticeHtml(list) {
+  const ex = list.find(e => e.audio) || list[0];
+  if (!ex) return `<p class="word-note">Mashq uchun gap yo‘q.</p>`;
+  const sy = syllables(ex.pinyin);
+  return `
+    <p class="word-note">Quyidagi gapni tinglang, so‘ng har bo‘g‘inning tonini tekshiring (1 — tekis, 2 — ko‘tarilish, 3 — pastga-yuqoriga, 4 — tushish, 5 — yengil).</p>
+    <div class="zh">${esc(ex.zh)}</div>
+    <div class="py">${sy.map(s => `<span class="pill"><span class="tone-${toneOf(s)}">${esc(s)}</span><small>ton ${toneOf(s)}</small></span>`).join("")}</div>
+    <div class="word-actions"><button type="button" data-tone="practice" data-ex="${list.indexOf(ex)}" data-rate="0.75">🐢 Sekin tinglash</button></div>`;
+}
+
+function render(word, entry) {
+  const view = $("wordView");
+  const level = entry.level ? `HSK ${entry.level}` : "HSK";
+  const lesson = entry.lesson ? `<a href="index.html?lesson=${encodeURIComponent(`${entry.level}-${entry.lesson}`)}">${entry.lesson}-dars</a>` : "";
+  view.innerHTML = `
+    <div class="word-head">
+      <div class="word-zh">${esc(word)}</div>
+      <div>
+        <div class="py">${pinyinHtml(entry.pinyin)}</div>
+        <div class="word-meta">${esc(level)}${entry.pos ? " · " + esc(entry.pos) : ""}${lesson ? " · " + lesson : ""}</div>
+        <div>${esc(entry.gloss_en || "")}</div>
+      </div>
+    </div>
+    <div class="word-actions">
+      <button type="button" id="printBtn">🖨 Chop etish</button>
+    </div>
+
+    <section class="word-card">
+      <h2>Morfologik tahlil</h2>
+      <p class="word-note">Avtomatik tahlil: so‘z lug‘atdagi eng uzun mos bo‘laklarga bo‘linadi.</p>
+      ${componentsHtml(entry.components)}
+    </section>
+
+    <section class="word-card">
+      <h2>Misol gaplar (${entry.examples.length})</h2>
+      ${examplesHtml(entry.examples)}
+    </section>
+
+    <section class="word-card">
+      <h2>Ton mashqi</h2>
+      ${tonePracticeHtml(entry.examples)}
+    </section>`;
+
+  const exs = entry.examples;
+  view.querySelectorAll("button[data-ex], button[data-tone]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const ex = exs[Number(btn.dataset.ex)];
+      if (ex) playUrls(audioUrls(ex.audio), Number(btn.dataset.rate));
+    });
+  });
+  $("printBtn").addEventListener("click", () => window.print());
+}
+
+async function loadIndex() {
+  const resp = await fetch("word_index.json");
+  if (!resp.ok) throw new Error("word_index.json yuklanmadi");
+  return resp.json();
+}
+
+async function main() {
+  const q = new URLSearchParams(window.location.search).get("w") || "";
+  let index;
+  try { index = await loadIndex(); } catch (e) {
+    $("wordView").innerHTML = `<p>Ma’lumot yuklanmadi.</p>`;
+    return;
+  }
+  const words = index.words || {};
+  const list = $("wordList");
+  list.innerHTML = Object.keys(words).map(w => `<option value="${esc(w)}"></option>`).join("");
+
+  const go = (w) => {
+    const entry = words[w];
+    if (!entry) {
+      $("wordView").innerHTML = `<p>“${esc(w)}” bo‘yicha ma’lumot topilmadi.</p>`;
+      return;
+    }
+    history.replaceState(null, "", `word.html?w=${encodeURIComponent(w)}`);
+    document.title = `${w} · So‘z · O‘zbek-xitoy o‘quv parallel korpusi`;
+    render(w, entry);
+  };
+
+  $("wordSearch").addEventListener("submit", (e) => {
+    e.preventDefault();
+    go($("wordInput").value.trim());
+  });
+
+  if (q) {
+    $("wordInput").value = q;
+    go(q);
+  } else {
+    $("wordView").innerHTML = `<p>So‘zni yuqoridan tanlang yoki kiriting.</p>`;
+  }
+}
+
+main();

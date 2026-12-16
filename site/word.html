@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="HSK so‘zi: morfologik tahlil, misol gaplar, audio va ton mashqi.">
+<meta name="theme-color" content="#bc3b2a">
+<title>So‘z · O‘zbek-xitoy o‘quv parallel korpusi</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .word-page { max-width: 880px; margin: 0 auto; padding: 24px 16px 60px; }
+  .word-head { display: flex; gap: 20px; align-items: baseline; flex-wrap: wrap; }
+  .word-zh { font-size: 64px; line-height: 1.1; font-weight: 600; }
+  .word-meta { color: var(--muted, #666); }
+  .word-card { border: 1px solid #0001; border-radius: 12px; padding: 16px; margin: 16px 0; background: #fff8; }
+  .word-card h2 { font-size: 18px; margin: 0 0 10px; }
+  .pill { display: inline-block; padding: 4px 10px; margin: 3px; border-radius: 999px; border: 1px solid #0002; background: #fff; font-size: 15px; }
+  .pill small { display: block; font-size: 11px; color: #666; }
+  .pill.unknown { border-style: dashed; color: #888; }
+  .tone-1 { color: #c0392b; } .tone-2 { color: #d35400; } .tone-3 { color: #1e8449; } .tone-4 { color: #2471a3; } .tone-5 { color: #555; }
+  .ex { border-top: 1px solid #0001; padding: 12px 0; display: grid; gap: 4px; }
+  .ex .zh { font-size: 20px; }
+  .ex .py { color: #666; font-size: 14px; }
+  .ex .uz { font-size: 15px; }
+  .badge-draft { font-size: 12px; color: #8a5a00; background: #fff3cd; border-radius: 6px; padding: 2px 6px; }
+  .word-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .word-actions button, .word-actions a, .word-search input { font: inherit; padding: 8px 12px; border-radius: 8px; border: 1px solid #0003; background: #fff; cursor: pointer; text-decoration: none; color: inherit; }
+  .word-search input { min-width: 220px; }
+  .word-note { font-size: 13px; color: #666; }
+  @media print { .word-actions, .word-search, .site-header, .rail, .ambient { display: none !important; } }
+</style>
+</head>
+<body>
+<main class="word-page">
+  <p><a href="index.html">← Qidiruvga qaytish</a></p>
+
+  <form class="word-search" id="wordSearch">
+    <input id="wordInput" list="wordList" placeholder="So‘zni kiriting, masalan 学生" autocomplete="off" aria-label="So‘z">
+    <datalist id="wordList"></datalist>
+    <button type="submit">Ochish</button>
+  </form>
+
+  <section id="wordView" aria-live="polite"><p>Yuklanmoqda…</p></section>
+</main>
+
+<script src="config.js"></script>
+<script src="word.js"></script>
+</body>
+</html>
