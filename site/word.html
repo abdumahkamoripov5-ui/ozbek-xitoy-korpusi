@@ -78,6 +78,13 @@
   .word-search input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 4px var(--ring); }
   .word-search button { font: inherit; }
 
+  /* Embed mode: shown inside the search page's morphology panel (no site chrome). */
+  html.embed .rail, html.embed .ambient, html.embed .site-header, html.embed .site-footer,
+  html.embed .word-back, html.embed .page-head, html.embed .word-search { display: none !important; }
+  html.embed body { background: var(--paper); }
+  html.embed .word-page { padding: 16px 18px 40px; max-width: none; }
+  html.embed .word-hero { margin-top: 0; }
+
   /* Animations: same keyframes as the main site (view-in, rule-grow, card-in). */
   .word-page { animation: view-in .45s var(--ease-out) both; }
   .word-page .page-head h2::after { animation: rule-grow .8s var(--ease-out) both; }
@@ -101,6 +108,7 @@
   }
 </style>
 <script>
+  if (new URLSearchParams(location.search).get("embed") === "1") document.documentElement.classList.add("embed");
   try { var t = localStorage.getItem("corpus_theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;
         else if (matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.dataset.theme = "dark"; } catch (e) {}
 </script>

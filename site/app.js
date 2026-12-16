@@ -832,8 +832,51 @@ async function renderApiSearch() {
  * Tags are left untouched, so <mark> highlights keep working. */
 function zhCharLinks(html) {
   return html.replace(/(<[^>]+>)|([㐀-鿿])/g, (m, tag, ch) =>
-    tag ? tag : `<a class="zh-char" href="word.html?w=${encodeURIComponent(ch)}" target="_blank" rel="noopener" title="Belgi haqida: morfologiya va misollar">${ch}</a>`);
+    tag ? tag : `<a class="zh-char" href="word.html?w=${encodeURIComponent(ch)}" data-morph="${ch}" title="Belgi tahlili: morfologiya va misollar">${ch}</a>`);
 }
+
+/* Morphology panel: a word/character analysis opens beside the search results
+ * (word.html in embed mode), so the menu and results stay where they are. */
+function openMorphPanel(word) {
+  let panel = document.getElementById("morphPanel");
+  if (!panel) {
+    panel = document.createElement("aside");
+    panel.id = "morphPanel";
+    panel.className = "morph-panel";
+    panel.setAttribute("aria-label", "So‘z tahlili");
+    panel.innerHTML = `
+      <header class="morph-panel-head">
+        <strong class="morph-panel-title zh-text"></strong>
+        <span class="morph-panel-actions">
+          <a class="btn-ghost small morph-open" target="_blank" rel="noopener">Alohida sahifada ↗</a>
+          <button type="button" class="btn-ghost small morph-close" aria-label="Tahlilni yopish">✕</button>
+        </span>
+      </header>
+      <iframe class="morph-frame" title="So‘z tahlili"></iframe>`;
+    document.body.append(panel);
+    panel.querySelector(".morph-close").addEventListener("click", closeMorphPanel);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMorphPanel(); });
+  }
+  const href = `word.html?w=${encodeURIComponent(word)}`;
+  panel.querySelector(".morph-panel-title").textContent = word;
+  panel.querySelector(".morph-open").href = href;
+  panel.querySelector(".morph-frame").src = `${href}&embed=1`;
+  // Start below the sticky site header so its menu stays usable and visible.
+  const headerBottom = Math.max(0, document.querySelector(".site-header")?.getBoundingClientRect().bottom || 0);
+  panel.style.top = `${headerBottom}px`;
+  panel.style.height = `calc(100vh - ${headerBottom}px)`;
+  panel.classList.add("open");
+  panel.querySelector(".morph-close").focus({ preventScroll: true });
+}
+function closeMorphPanel() {
+  document.getElementById("morphPanel")?.classList.remove("open");
+}
+document.addEventListener("click", (e) => {
+  const link = e.target.closest?.("[data-morph]");
+  if (!link || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault();
+  openMorphPanel(link.dataset.morph);
+});
 
 function paintResults(rows) {
   const q = els.q.value.trim();
@@ -874,7 +917,7 @@ function paintResults(rows) {
       <div class="meta">
         <span>Manba: ${esc(r.source)}</span>
         ${r.hsk ? `<span class="tag">HSK ${esc(String(r.hsk))}</span>` : ""}
-        ${r.target_word ? `<a class="tag word-link" href="word.html?w=${encodeURIComponent(r.target_word)}" target="_blank" rel="noopener" title="Bu so‘zning morfologik tahlili, birikmalari va misol gaplari">🔍 Morfologik tahlil: <b class="zh-text">${esc(r.target_word)}</b> ↗</a>` : ""}
+        ${r.target_word ? `<a class="tag word-link" href="word.html?w=${encodeURIComponent(r.target_word)}" data-morph="${escAttr(r.target_word)}" title="Bu so‘zning morfologik tahlili, birikmalari va misol gaplari">🔍 Morfologik tahlil: <b class="zh-text">${esc(r.target_word)}</b> ↗</a>` : ""}
         ${r.checked ? '<span class="tag checked">✓ tekshirilgan</span>' : ""}
         ${r.local_pending ? '<span class="tag">Tekshiruvda (faqat bu brauzerda)</span>' : ""}
         <button class="play" type="button" aria-label="Xitoycha gapni tinglash" data-audio="${escAttr(rowAudioPath(r))}" data-zh="${escAttr(r.zh || "")}">▶ Tinglash</button>
