@@ -269,6 +269,9 @@ main { flex: 1; width: 100%; position: relative; z-index: 1; }
 @keyframes view-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 .page-head { max-width: 860px; margin: 34px auto 6px; }
 .page-head h2 { margin: 0 0 4px; font-family: var(--font-display); font-size: clamp(23px, 3vw, 31px); font-weight: 700; letter-spacing: -.015em; position: relative; }
+/* View headings are focused programmatically for screen readers (app.js show-view);
+ * no visible browser focus box on any page, home included (h1 or h2). */
+h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 .page-head p { margin: 0; color: var(--muted); }
 .page-head h2::after {
   content: ""; display: block; width: 54px; height: 3px; margin-top: 8px; border-radius: 3px;
@@ -1084,3 +1087,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .orb-a, .orb-b, .orb-c { display: none; }
   .example-pair, .prose-card, .stat-block { max-width: 100%; }
 }
+
+.zh-char { color: inherit; text-decoration: none; border-bottom: 1px dotted currentColor; cursor: pointer; }
+.zh-char:hover, .zh-char:focus-visible { border-bottom-style: solid; }

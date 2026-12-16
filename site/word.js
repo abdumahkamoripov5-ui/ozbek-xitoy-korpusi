@@ -123,6 +123,13 @@ function render(word, entry) {
       ${componentsHtml(entry.components)}
     </section>
 
+    ${entry.compounds ? `
+    <section class="word-card">
+      <h2>Bu belgi ishtirokidagi so‘zlar (${entry.compounds.length})</h2>
+      <p class="word-note">Ushbu belgi qatnashgan HSK so‘zlari. Bosing, shu so‘zning sahifasi ochiladi.</p>
+      ${entry.compounds.map(c => `<a class="pill" href="word.html?w=${encodeURIComponent(c)}">${esc(c)}</a>`).join("")}
+    </section>` : ""}
+
     <section class="word-card">
       <h2>Misol gaplar (${entry.examples.length})</h2>
       ${examplesHtml(entry.examples)}
@@ -160,8 +167,20 @@ async function main() {
   const list = $("wordList");
   list.innerHTML = Object.keys(words).map(w => `<option value="${esc(w)}"></option>`).join("");
 
-  const go = (w) => {
-    const entry = words[w];
+  let chars = null;
+  const loadChars = async () => {
+    if (!chars) {
+      try { chars = (await (await fetch("char_index.json")).json()).chars || {}; } catch { chars = {}; }
+    }
+    return chars;
+  };
+
+  const go = async (w) => {
+    let entry = words[w];
+    if ([...w].length === 1) {
+      const ch = (await loadChars())[w];
+      if (ch) entry = { ...(entry || {}), ...ch, ...(entry ? { components: entry.components, examples: entry.examples.length ? entry.examples : ch.examples } : {}) };
+    }
     if (!entry) {
       $("wordView").innerHTML = `<p>“${esc(w)}” bo‘yicha ma’lumot topilmadi.</p>`;
       return;
