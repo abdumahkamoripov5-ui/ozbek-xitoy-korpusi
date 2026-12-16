@@ -19,6 +19,8 @@ const PAGE = 50;
 const LS_KEY = "corpus_local_additions";
 const LS_USERS = "corpus_demo_users", LS_SESSION = "corpus_demo_session";
 const PROTECTED_VIEWS = ["add", "mine", "admin", "profile"];
+/* Views a guest (not signed in) can open; every other section needs an account. */
+const GUEST_VIEWS = ["home", "login", "register", "reset"];
 
 /* ---------------- state ---------------- */
 let DATA = [], page = 0, currentView = "home";
@@ -637,9 +639,14 @@ function filtered() {
 }
 
 /* ---------------- views ---------------- */
+function applyTabAccess() {
+  // Guests see only the home tab in the menu.
+  document.querySelectorAll("#appTabs button").forEach(b => { b.hidden = gated() && b.dataset.view !== "home"; });
+}
 function showView(name) {
   stopAllAudio();
-  if (gated() && PROTECTED_VIEWS.includes(name)) {
+  applyTabAccess();
+  if (gated() && !GUEST_VIEWS.includes(name)) {
     name = "login";
     setTimeout(() => setMsg("liMsg", "Davom etish uchun avval tizimga kiring.", "err"), 0);
   }
@@ -701,6 +708,7 @@ window.addEventListener("hashchange", () => {
   else { pendingAdminView = false; showView("admin"); }
 });
 function setSessionUI(initial = false) {
+  applyTabAccess();
   const isAdmin = profile?.role === "admin" || currentUser?.role === "admin";
   $("authGuest").hidden = !!currentUser;
   $("authUser").hidden = !currentUser;
