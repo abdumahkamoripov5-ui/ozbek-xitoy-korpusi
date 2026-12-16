@@ -121,6 +121,65 @@ def main():
     with_ex = sum(1 for w in words_out.values() if w["examples"])
     print(f"site/word_index.json words={len(words_out)} with_examples={with_ex} bytes={dest.stat().st_size}")
 
+    build_char_index(corpus, info, examples)
+
+
+def is_cjk(ch):
+    return "㐀" <= ch <= "鿿"
+
+
+def build_char_index(corpus, info, examples):
+    """site/char_index.json: one entry per Chinese character that appears in the
+    corpus. For a character: the HSK words that contain it (compounds), its own
+    meaning if it is a listed word, and up to 5 example sentences."""
+    chars = set()
+    for r in corpus:
+        chars.update(ch for ch in (r.get("zh_hans") or "") if is_cjk(ch))
+
+    compounds = {}
+    for word in info:
+        if len(word) > 1:
+            for ch in set(word):
+                compounds.setdefault(ch, []).append(word)
+
+    sentence_rows = []
+    for r in corpus:
+        zh = r.get("zh_hans") or ""
+        if zh:
+            sentence_rows.append({"id": r.get("uid") or r.get("id"), "zh": zh, "pinyin": r.get("pinyin", ""),
+                                  "uz": r.get("uz", ""), "audio": r.get("audio") or "",
+                                  "status": r.get("status", "")})
+
+    def rank(ex):
+        return 0 if ex["status"] == "approved" else 1
+
+    # collect sentences per character (approved first), stop at 5 each
+    per_char = {}
+    for ex in sorted(sentence_rows, key=rank):
+        for ch in set(ex["zh"]):
+            if is_cjk(ch):
+                lst = per_char.setdefault(ch, [])
+                if len(lst) < MAX_EXAMPLES:
+                    lst.append(ex)
+
+    out_chars = {}
+    for ch in sorted(chars):
+        meta = info.get(ch, {})
+        words_with = sorted(compounds.get(ch, []), key=lambda w: (len(w), w))[:30]
+        out_chars[ch] = {
+            "level": meta.get("level"),
+            "pinyin": meta.get("pinyin", ""),
+            "pos": meta.get("pos", ""),
+            "gloss_en": meta.get("gloss_en", ""),
+            "lesson": meta.get("lesson"),
+            "compounds": words_with,
+            "examples": per_char.get(ch, []),
+        }
+    dest = ROOT / "site" / "char_index.json"
+    dest.write_text(json.dumps({"generated": date.today().isoformat(), "count": len(out_chars),
+                                "chars": out_chars}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"site/char_index.json chars={len(out_chars)} bytes={dest.stat().st_size}")
+
 
 if __name__ == "__main__":
     main()

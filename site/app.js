@@ -827,6 +827,14 @@ async function renderApiSearch() {
     }
   }
 }
+/* Wrap each Chinese character in already-escaped/highlighted HTML so a click opens
+ * its page (word.html?w=<char>: morphology, compounds, example sentences).
+ * Tags are left untouched, so <mark> highlights keep working. */
+function zhCharLinks(html) {
+  return html.replace(/(<[^>]+>)|([㐀-鿿])/g, (m, tag, ch) =>
+    tag ? tag : `<a class="zh-char" href="word.html?w=${encodeURIComponent(ch)}" target="_blank" rel="noopener" title="Belgi haqida: morfologiya va misollar">${ch}</a>`);
+}
+
 function paintResults(rows) {
   const q = els.q.value.trim();
   const whole = els.whole.checked;
@@ -856,7 +864,7 @@ function paintResults(rows) {
     const col = c => `
       <div class="col ${c.kind === "zh" ? "zh-col" : "uz-col"}">
         <div class="lang ${c.kind}">${c.lang}</div>
-        <div class="maintext${c.kind === "zh" ? " zh-text" : ""}">${kwic ? kwicText(c.text, q) : hl(c.text, q, whole, c.kind)}</div>
+        <div class="maintext${c.kind === "zh" ? " zh-text" : ""}">${c.kind === "zh" ? zhCharLinks(kwic ? kwicText(c.text, q) : hl(c.text, q, whole, c.kind)) : (kwic ? kwicText(c.text, q) : hl(c.text, q, whole, c.kind))}</div>
         ${c.pinyin && els.showPinyin.checked ? `<div class="pinyin">${toneify(hl(c.pinyin, q, whole, "pinyin"))}</div>` : ""}
         ${c.kind === "zh" && els.syntax?.checked ? syntaxBlock(r) : ""}
       </div>`;
