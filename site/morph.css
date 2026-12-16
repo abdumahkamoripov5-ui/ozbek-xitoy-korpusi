@@ -1,11 +1,3 @@
-/* Morphology sections (so‘z tahlili, mashq varag‘i) inside the main site.
- * Rendered by morph.js into #view-word and #view-sheet. */
-.morph-topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin: 18px 0 0; }
-.word-back-btn { font: inherit; font-size: 14px; font-weight: 600; color: var(--accent-dark); background: none; border: 0; padding: 6px 2px; cursor: pointer; }
-.word-back-btn:hover { text-decoration: underline; }
-#view-word .word-hero, #view-word .word-card { margin-top: 0; }
-#view-word .word-hero { margin-top: 18px; }
-#view-sheet .page-head { margin: 18px 0 18px; }
 
   /* Word page: same design tokens as the main site (style.css :root). */
   .word-page { max-width: 920px; margin: 0 auto; padding: 28px 22px 70px; }
@@ -145,3 +137,21 @@
     #sheetTable { min-width: 0; }
   }
 
+
+/* Morphology side panel: its own menu, then the analysis / worksheet / search / home. */
+.morph-panel { position: fixed; top: 0; right: 0; height: 100vh; width: min(600px, 100vw); z-index: 90;
+  display: flex; flex-direction: column; background: var(--paper); border-left: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-lg); transform: translateX(104%); transition: transform .42s var(--ease-out); }
+.morph-panel.open { transform: none; }
+.morph-panel-head { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--line);
+  background: var(--glass); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); flex-wrap: wrap; }
+.morph-nav { display: flex; gap: 6px; flex-wrap: wrap; flex: 1 1 auto; }
+.morph-tab { font: inherit; font-size: 13.5px; font-weight: 600; padding: 7px 13px; border-radius: 999px;
+  border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); cursor: pointer; }
+.morph-tab:hover { border-color: var(--accent); }
+.morph-tab.active { background: var(--grad-accent); color: #fff; border-color: transparent; }
+.morph-body { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 18px 40px; }
+.morph-pane[hidden] { display: none; }
+.morph-body .word-hero { margin-top: 0; }
+@media (max-width: 640px) { .morph-panel { width: 100vw; } }
+@media (prefers-reduced-motion: reduce) { .morph-panel { transition: none; } }

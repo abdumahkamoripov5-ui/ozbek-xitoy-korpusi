@@ -639,6 +639,7 @@ function filtered() {
 /* ---------------- views ---------------- */
 function showView(name) {
   stopAllAudio();
+  closeMorphPanel();
   if (gated() && PROTECTED_VIEWS.includes(name)) {
     name = "login";
     setTimeout(() => setMsg("liMsg", "Davom etish uchun avval tizimga kiring.", "err"), 0);
@@ -835,46 +836,81 @@ function zhCharLinks(html) {
     tag ? tag : `<a class="zh-char" href="word.html?w=${encodeURIComponent(ch)}" data-morph="${ch}" title="Belgi tahlili: morfologiya va misollar">${ch}</a>`);
 }
 
-/* Morphology sections live inside this page: #word/<word> and #sheet (morph.js renders them).
- * The search view is remembered, so "Qidiruvga qaytish" and Back return to it with its state. */
-let morphBackView = "search";
-function rememberMorphBack() {
-  if (currentView !== "word" && currentView !== "sheet") morphBackView = currentView;
+/* Morphology panel: a side panel over the page with its own menu — So‘z, Mashq varag‘i,
+ * Qidiruv, Bosh sahifa. morph.js renders the analysis and the worksheet inside it.
+ * Qidiruv and Bosh sahifa close the panel and show that main view. */
+let morphPanelWord = "";
+function ensureMorphPanel() {
+  let panel = document.getElementById("morphPanel");
+  if (panel) return panel;
+  panel = document.createElement("aside");
+  panel.id = "morphPanel";
+  panel.className = "morph-panel";
+  panel.setAttribute("aria-label", "So‘z tahlili va menyu");
+  panel.innerHTML = `
+    <header class="morph-panel-head">
+      <nav class="morph-nav" aria-label="Panel menyusi">
+        <button type="button" class="morph-tab" data-mview="word">So‘z</button>
+        <button type="button" class="morph-tab" data-mview="sheet">Mashq varag‘i</button>
+        <button type="button" class="morph-tab" data-mview="search">Qidiruv</button>
+        <button type="button" class="morph-tab" data-mview="home">Bosh sahifa</button>
+      </nav>
+      <button type="button" class="btn-ghost small morph-close" aria-label="Yopish">✕</button>
+    </header>
+    <div class="morph-body">
+      <div class="morph-pane" data-pane="word"></div>
+      <div class="morph-pane" data-pane="sheet" hidden></div>
+    </div>`;
+  document.body.append(panel);
+  panel.querySelector(".morph-close").addEventListener("click", closeMorphPanel);
+  panel.querySelectorAll(".morph-tab").forEach(b => b.addEventListener("click", () => {
+    const v = b.dataset.mview;
+    if (v === "search" || v === "home") { closeMorphPanel(); showView(v); return; }
+    renderMorphPane(v);
+  }));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMorphPanel(); });
+  return panel;
+}
+function renderMorphPane(view) {
+  const panel = ensureMorphPanel();
+  panel.querySelectorAll(".morph-tab[data-mview]").forEach(b => b.classList.toggle("active", b.dataset.mview === view));
+  panel.querySelectorAll(".morph-pane").forEach(p => { p.hidden = p.dataset.pane !== view; });
+  const pane = panel.querySelector(`.morph-pane[data-pane="${view}"]`);
+  if (view === "word") window.Morph?.mountWord(pane, morphPanelWord);
+  else window.Morph?.mountSheet(pane);
+}
+function openMorphPanel(view = "word", word) {
+  if (word !== undefined) morphPanelWord = word;
+  const panel = ensureMorphPanel();
+  // Start below the sticky site header so its menu stays usable and visible.
+  const headerBottom = Math.max(0, document.querySelector(".site-header")?.getBoundingClientRect().bottom || 0);
+  panel.style.top = `${headerBottom}px`;
+  panel.style.height = `calc(100vh - ${headerBottom}px)`;
+  renderMorphPane(view);
+  panel.classList.add("open");
+  panel.querySelector(".morph-close").focus({ preventScroll: true });
+}
+function closeMorphPanel() {
+  document.getElementById("morphPanel")?.classList.remove("open");
 }
 function openWordView(word) {
   const w = String(word || "").trim();
-  if (!w) return;
-  rememberMorphBack();
-  window.location.hash = "word/" + encodeURIComponent(w);
+  if (w) openMorphPanel("word", w);
 }
 function openSheetView() {
-  rememberMorphBack();
-  window.location.hash = "sheet";
-}
-function backToSearch() {
-  if (window.location.hash) history.pushState(null, "", window.location.pathname + window.location.search);
-  showView(morphBackView);
-}
-/* Returns true when the hash is a morphology route and the view was shown. */
-function routeFromHash() {
-  const h = decodeURIComponent(window.location.hash.slice(1));
-  if (h === "sheet") {
-    showView("sheet");
-    window.Morph?.mountSheet(document.getElementById("sheetRoot"));
-    return true;
-  }
-  if (h.startsWith("word/")) {
-    showView("word");
-    window.Morph?.mountWord(document.getElementById("wordRoot"), h.slice(5));
-    return true;
-  }
-  return false;
+  openMorphPanel("sheet");
 }
 window.openWordView = openWordView;
+/* Deep links: #word/<word> and #sheet open the panel over the search view. */
+function routeFromHash() {
+  const h = decodeURIComponent(window.location.hash.slice(1));
+  if (h === "sheet") { showView("search"); openMorphPanel("sheet"); return true; }
+  if (h.startsWith("word/")) { showView("search"); openMorphPanel("word", h.slice(5)); return true; }
+  return false;
+}
 window.addEventListener("hashchange", () => {
   if (window.location.hash === "#admin") return; // handled by the admin listener above
-  if (routeFromHash()) return;
-  if (currentView === "word" || currentView === "sheet") showView(morphBackView);
+  routeFromHash();
 });
 document.addEventListener("click", (e) => {
   const morph = e.target.closest?.("[data-morph]");
@@ -883,8 +919,7 @@ document.addEventListener("click", (e) => {
     openWordView(morph.dataset.morph);
     return;
   }
-  if (e.target.closest?.("[data-open-sheet]")) { e.preventDefault(); openSheetView(); return; }
-  if (e.target.closest?.("[data-back-search]")) { e.preventDefault(); backToSearch(); }
+  if (e.target.closest?.("[data-open-sheet]")) { e.preventDefault(); openSheetView(); }
 });
 
 function paintResults(rows) {
