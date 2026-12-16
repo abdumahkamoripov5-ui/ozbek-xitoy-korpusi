@@ -1,0 +1,147 @@
+/* Morphology sections (so‘z tahlili, mashq varag‘i) inside the main site.
+ * Rendered by morph.js into #view-word and #view-sheet. */
+.morph-topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin: 18px 0 0; }
+.word-back-btn { font: inherit; font-size: 14px; font-weight: 600; color: var(--accent-dark); background: none; border: 0; padding: 6px 2px; cursor: pointer; }
+.word-back-btn:hover { text-decoration: underline; }
+#view-word .word-hero, #view-word .word-card { margin-top: 0; }
+#view-word .word-hero { margin-top: 18px; }
+#view-sheet .page-head { margin: 18px 0 18px; }
+
+  /* Word page: same design tokens as the main site (style.css :root). */
+  .word-page { max-width: 920px; margin: 0 auto; padding: 28px 22px 70px; }
+
+  .word-hero {
+    display: grid; grid-template-columns: auto 1fr; gap: 26px; align-items: center;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
+    box-shadow: var(--shadow-lg); padding: 26px 30px; margin: 18px 0 20px; position: relative; overflow: hidden;
+  }
+  .word-hero::before {
+    content: ""; position: absolute; inset: 0 auto 0 0; width: 6px; background: var(--grad-accent);
+  }
+  .word-zh {
+    font-family: var(--font-zh); font-size: clamp(64px, 11vw, 96px); line-height: 1; color: var(--accent-dark);
+    padding: 6px 16px; border-radius: 18px; background: var(--zh-bg); border: 1px solid var(--line-strong);
+  }
+  .word-title { font-family: var(--font-display); font-size: 16px; color: var(--muted); margin: 0 0 6px; }
+  .word-pinyin { font-size: 22px; margin: 0 0 8px; }
+  .word-gloss { font-size: 17px; color: var(--ink); margin: 6px 0 0; }
+  .word-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .word-meta .tag { font-size: 13px; }
+  .word-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+
+  .word-card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 20px 22px; margin: 0 0 18px;
+  }
+  .word-card h2 { font-family: var(--font-display); font-size: 21px; margin: 0 0 6px; letter-spacing: -.01em; }
+  .word-note { font-size: 13.5px; color: var(--muted); margin: 4px 0 12px; }
+
+  .pill {
+    display: inline-flex; flex-direction: column; align-items: center; min-width: 58px;
+    padding: 8px 12px; margin: 4px; border-radius: 12px; border: 1px solid var(--line-strong);
+    background: var(--surface-2); color: var(--ink); font-family: var(--font-zh); font-size: 22px; line-height: 1.15;
+    text-decoration: none; transition: transform .15s var(--ease-out), box-shadow .15s, border-color .15s;
+  }
+  .pill small { font-family: var(--font-ui); font-size: 11.5px; color: var(--muted); margin-top: 3px; max-width: 160px; text-align: center; }
+  a.pill:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: var(--accent); }
+  .pill.unknown { border-style: dashed; color: var(--faint); }
+  .tone-1 { color: #bc3b2a; } .tone-2 { color: #d8702f; } .tone-3 { color: #12736a; } .tone-4 { color: #2f5d8a; } .tone-5 { color: var(--muted); }
+  .py .pill { font-family: var(--font-ui); font-size: 14px; min-width: 0; padding: 4px 9px; margin: 2px; }
+  .py .pill small { font-size: 10.5px; }
+
+  .ex { border-top: 1px solid var(--line); padding: 14px 0; display: grid; gap: 5px; }
+  .ex:first-of-type { border-top: 0; padding-top: 4px; }
+  .ex .zh { font-family: var(--font-zh); font-size: 22px; color: var(--ink); line-height: 1.45; }
+  .ex .py { color: var(--muted); font-size: 14px; }
+  .ex .uz { font-size: 15.5px; color: var(--ink); }
+  .badge-draft { font-family: var(--font-ui); font-size: 11.5px; color: var(--warn); background: var(--warn-soft); border: 1px solid var(--line-strong); border-radius: 999px; padding: 2px 9px; margin-left: 8px; vertical-align: middle; }
+  .word-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+  .word-search { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 0; }
+  .word-search .searchbox { flex: 1; min-width: 240px; }
+  .word-search .searchbox input { border: 0; background: transparent; box-shadow: none; padding: 11px 0; width: 100%; }
+  .word-search .searchbox:focus-within input { outline: none; }
+    color: var(--muted); font-size: 13.5px; font-weight: 600; white-space: nowrap; text-decoration: none; }
+  a.tag { text-decoration: none; }
+  .word-search input { min-width: 240px; flex: 1; }
+
+  .word-search input {
+    font: inherit; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--line-strong);
+    background: var(--surface); color: var(--ink);
+  }
+  .word-search input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 4px var(--ring); }
+  .word-search button { font: inherit; }
+
+
+  .word-page { animation: view-in .45s var(--ease-out) both; }
+  .word-page .page-head h2::after { animation: rule-grow .8s var(--ease-out) both; }
+  .word-hero { animation: card-in .55s var(--ease-out) .05s both; }
+  .word-card { animation: card-in .55s var(--ease-out) both; }
+  .word-card:nth-of-type(1) { animation-delay: .12s; }
+  .word-card:nth-of-type(2) { animation-delay: .2s; }
+  .word-card:nth-of-type(3) { animation-delay: .28s; }
+  .word-card:nth-of-type(4) { animation-delay: .36s; }
+  .pill { animation: hero-up .5s var(--ease-out) both; }
+  .word-card .ex { animation: hero-up .5s var(--ease-out) both; }
+  @media (prefers-reduced-motion: reduce) { .word-page, .word-page *, .word-page *::after { animation: none !important; } }
+
+  @media (max-width: 640px) {
+    .word-hero { grid-template-columns: 1fr; text-align: left; padding: 22px 20px; }
+    .word-zh { justify-self: start; }
+  }
+  @media print {
+    .word-card, .word-hero { box-shadow: none; }
+  }
+
+
+  /* Worksheet: same design tokens as the main site (style.css :root). */
+  .ws-page { max-width: 1000px; margin: 0 auto; padding: 28px 22px 70px; }
+  .ws-page .page-head { margin: 18px 0 18px; }
+
+  .ws-controls {
+    display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center;
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 14px 18px;
+  }
+  .ws-controls label { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; font-weight: 600; }
+  .ws-controls select {
+    font: inherit; font-size: 14.5px; min-width: 260px; padding: 9px 12px; border-radius: 10px;
+    border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--ink);
+  }
+  .ws-controls input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); }
+  .ws-controls button { font: inherit; }
+
+  .ws-info { color: var(--muted); font-size: 14px; margin: 14px 2px 10px; }
+
+  .ws-table-wrap {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+    box-shadow: var(--shadow-lg); overflow-x: auto; padding: 6px 6px 10px;
+  }
+  #sheetTable { width: 100%; border-collapse: collapse; min-width: 760px; }
+  #sheetTable thead th {
+    text-align: left; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--muted); padding: 14px 12px; border-bottom: 2px solid var(--line-strong); background: var(--surface-2);
+  }
+  #sheetTable tbody td { padding: 12px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 15px; color: var(--ink); }
+  #sheetTable tbody tr:last-child td { border-bottom: 0; }
+  #sheetTable tbody tr:hover td { background: var(--zh-bg); }
+  #sheetTable td.zh { font-family: var(--font-zh); font-size: 20px; color: var(--accent-dark); line-height: 1.45; }
+  #sheetTable td.uz { color: var(--ink); }
+  #sheetTable.hide-uz .uz { visibility: hidden; }
+
+
+  .ws-page { animation: view-in .45s var(--ease-out) both; }
+  .ws-page .page-head h2::after { animation: rule-grow .8s var(--ease-out) both; }
+  .ws-controls { animation: card-in .55s var(--ease-out) .1s both; }
+  .ws-info { animation: hero-up .5s var(--ease-out) .2s both; }
+  .ws-table-wrap { animation: card-in .6s var(--ease-out) .25s both; }
+  #sheetTable tbody tr { animation: hero-up .45s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 40ms + 300ms); }
+  @media (prefers-reduced-motion: reduce) { .ws-page, .ws-page *, .ws-page *::after { animation: none !important; } }
+
+  .ws-page .btn-ghost, .ws-page .btn-primary { font: inherit; }
+
+  @media print {
+    .ws-page { padding: 0; max-width: none; }
+    .ws-table-wrap { box-shadow: none; border: 0; }
+    #sheetTable { min-width: 0; }
+  }
+

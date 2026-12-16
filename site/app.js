@@ -835,69 +835,56 @@ function zhCharLinks(html) {
     tag ? tag : `<a class="zh-char" href="word.html?w=${encodeURIComponent(ch)}" data-morph="${ch}" title="Belgi tahlili: morfologiya va misollar">${ch}</a>`);
 }
 
-/* One side panel for the whole morphology area: word analysis ("So‘z") and the
- * printable worksheet ("Mashq varag‘i") switch inside it. Each view is the real
- * page in embed mode (word.html / worksheet.html?embed=1), so nothing opens in a
- * new tab or a second panel. */
-let morphWord = "";
-let morphView = "word";
-function morphViewUrl(view) {
-  if (view === "sheet") return "worksheet.html?embed=1";
-  return `word.html?w=${encodeURIComponent(morphWord)}&embed=1`;
+/* Morphology sections live inside this page: #word/<word> and #sheet (morph.js renders them).
+ * The search view is remembered, so "Qidiruvga qaytish" and Back return to it with its state. */
+let morphBackView = "search";
+function rememberMorphBack() {
+  if (currentView !== "word" && currentView !== "sheet") morphBackView = currentView;
 }
-function morphFullUrl(view) {
-  if (view === "sheet") return "worksheet.html";
-  return `word.html?w=${encodeURIComponent(morphWord)}`;
+function openWordView(word) {
+  const w = String(word || "").trim();
+  if (!w) return;
+  rememberMorphBack();
+  window.location.hash = "word/" + encodeURIComponent(w);
 }
-function setMorphView(view) {
-  morphView = view;
-  const panel = document.getElementById("morphPanel");
-  if (!panel) return;
-  panel.querySelector(".morph-frame").src = morphViewUrl(view);
-  panel.querySelector(".morph-open").href = morphFullUrl(view);
-  panel.querySelector(".morph-panel-title").textContent = view === "sheet" ? "Mashq varag‘i" : morphWord;
-  panel.querySelectorAll(".morph-tab").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+function openSheetView() {
+  rememberMorphBack();
+  window.location.hash = "sheet";
 }
-function openMorphPanel(word, view = "word") {
-  if (word) morphWord = word;
-  let panel = document.getElementById("morphPanel");
-  if (!panel) {
-    panel = document.createElement("aside");
-    panel.id = "morphPanel";
-    panel.className = "morph-panel";
-    panel.setAttribute("aria-label", "So‘z tahlili va mashq varag‘i");
-    panel.innerHTML = `
-      <header class="morph-panel-head">
-        <strong class="morph-panel-title zh-text"></strong>
-        <span class="morph-panel-actions">
-          <button type="button" class="btn-ghost small morph-tab" data-view="word">So‘z</button>
-          <button type="button" class="btn-ghost small morph-tab" data-view="sheet">Mashq varag‘i</button>
-          <a class="btn-ghost small morph-open" target="_blank" rel="noopener">Alohida sahifada ↗</a>
-          <button type="button" class="btn-ghost small morph-close" aria-label="Yopish">✕</button>
-        </span>
-      </header>
-      <iframe class="morph-frame" title="So‘z tahlili va mashq varag‘i"></iframe>`;
-    document.body.append(panel);
-    panel.querySelector(".morph-close").addEventListener("click", closeMorphPanel);
-    panel.querySelectorAll(".morph-tab").forEach(b => b.addEventListener("click", () => setMorphView(b.dataset.view)));
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMorphPanel(); });
+function backToSearch() {
+  if (window.location.hash) history.pushState(null, "", window.location.pathname + window.location.search);
+  showView(morphBackView);
+}
+/* Returns true when the hash is a morphology route and the view was shown. */
+function routeFromHash() {
+  const h = decodeURIComponent(window.location.hash.slice(1));
+  if (h === "sheet") {
+    showView("sheet");
+    window.Morph?.mountSheet(document.getElementById("sheetRoot"));
+    return true;
   }
-  // Start below the sticky site header so its menu stays usable and visible.
-  const headerBottom = Math.max(0, document.querySelector(".site-header")?.getBoundingClientRect().bottom || 0);
-  panel.style.top = `${headerBottom}px`;
-  panel.style.height = `calc(100vh - ${headerBottom}px)`;
-  setMorphView(view);
-  panel.classList.add("open");
-  panel.querySelector(".morph-close").focus({ preventScroll: true });
+  if (h.startsWith("word/")) {
+    showView("word");
+    window.Morph?.mountWord(document.getElementById("wordRoot"), h.slice(5));
+    return true;
+  }
+  return false;
 }
-function closeMorphPanel() {
-  document.getElementById("morphPanel")?.classList.remove("open");
-}
+window.openWordView = openWordView;
+window.addEventListener("hashchange", () => {
+  if (window.location.hash === "#admin") return; // handled by the admin listener above
+  if (routeFromHash()) return;
+  if (currentView === "word" || currentView === "sheet") showView(morphBackView);
+});
 document.addEventListener("click", (e) => {
-  const link = e.target.closest?.("[data-morph]");
-  if (!link || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey) return;
-  e.preventDefault();
-  openMorphPanel(link.dataset.morph);
+  const morph = e.target.closest?.("[data-morph]");
+  if (morph && e.button === 0 && !(e.ctrlKey || e.metaKey || e.shiftKey)) {
+    e.preventDefault();
+    openWordView(morph.dataset.morph);
+    return;
+  }
+  if (e.target.closest?.("[data-open-sheet]")) { e.preventDefault(); openSheetView(); return; }
+  if (e.target.closest?.("[data-back-search]")) { e.preventDefault(); backToSearch(); }
 });
 
 function paintResults(rows) {
@@ -2760,7 +2747,7 @@ fetch("hsk_words.json").then(r => r.json()).then(words => {
   // ?tab=<view> opens that section (used by word.html and worksheet.html links).
   const TAB_PARAM_VIEWS = ["home", "search", "learn", "stats", "add", "mine", "profile", "favorites", "about"];
   const tabParam = initialParams.get("tab");
-  showView(TAB_PARAM_VIEWS.includes(tabParam) ? tabParam : "home");
+  if (!routeFromHash()) showView(TAB_PARAM_VIEWS.includes(tabParam) ? tabParam : "home");
   try {
     const response = await fetch("/api/health");
     const health = response.ok ? await response.json().catch(() => null) : null;
