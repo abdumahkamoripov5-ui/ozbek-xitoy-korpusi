@@ -747,6 +747,8 @@ function resetSearch() {
   els.q.focus();
 }
 function render() {
+  // Remember the search so the word and worksheet pages can return to it.
+  try { sessionStorage.setItem("corpus_last_search", `?tab=search&q=${encodeURIComponent(els.q.value.trim())}`); } catch (e) {}
   if (productionApi) { renderApiSearch(); return; }
   const rows = filtered();
   const pages = Math.max(1, Math.ceil(rows.length / PAGE));
