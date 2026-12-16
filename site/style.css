@@ -1126,22 +1126,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .morph-actions a { text-decoration: none; }
 
 /* Morphology side panel (opened from a character or word link in search results). */
-.morph-panel {
   position: fixed; top: 0; right: 0; height: 100vh; width: min(560px, 100vw); z-index: 90;
   display: flex; flex-direction: column; background: var(--paper); border-left: 1px solid var(--line-strong);
   box-shadow: -18px 0 48px -18px rgb(27 23 18 / 30%);
   transform: translateX(104%); transition: transform .42s var(--ease-out);
 }
-.morph-panel.open { transform: none; }
-.morph-panel-head {
   display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px;
   background: var(--surface); border-bottom: 1px solid var(--line);
 }
-.morph-panel-title { font-family: var(--font-zh); font-size: 24px; color: var(--accent-dark); flex: 1 1 120px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.morph-panel-actions { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
-.morph-panel-head { flex-wrap: wrap; }
-.morph-panel-actions a { text-decoration: none; }
-.morph-frame { flex: 1; width: 100%; border: 0; background: transparent; }
 @media (max-width: 640px) { .morph-panel { width: 100vw; } }
 @media (prefers-reduced-motion: reduce) { .morph-panel { transition: none; } }
-.morph-tab.active { background: var(--grad-accent); color: #fff; border-color: transparent; }
