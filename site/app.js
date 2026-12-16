@@ -1133,12 +1133,19 @@ function renderPublicStats() {
   const s = publicStats || {};
   const unchecked = s.total_unchecked != null ? s.total_unchecked
     : (s.total_approved != null && s.checked != null ? s.total_approved - s.checked : null);
+  /* Unfiltered: the corpus file is the source of truth (same numbers as the home page). */
+  const c = !statsFilter.hsk && corpusStats ? corpusStats : null;
+  const total = c ? c.total : s.total_approved;
+  const uniq = c ? c.unique_words : s.unique_words;
+  const checkedN = c ? c.checked : s.checked;
+  const uncheckedN = c ? c.total - c.checked : unchecked;
+  const audioN = c ? c.with_audio : s.with_audio;
   $("statCards").innerHTML = [
-    [s.total_approved, "korpus juftliklari"],
-    [s.unique_words, "noyob so‘zlar"],
-    [s.checked, "tekshirilgan"],
-    [unchecked, "tekshirilmagan"],
-    [s.with_audio, "ovozli yozuvlar"],
+    [total, "korpus juftliklari"],
+    [uniq, "noyob so‘zlar"],
+    [checkedN, "tekshirilgan"],
+    [uncheckedN, "tekshirilmagan"],
+    [audioN, "ovozli yozuvlar"],
     [s.total_pending, "kutilayotgan hissalar"],
   ].map(([n, label]) => `<div class="stat-card"><span class="num">${esc(fmt(n))}</span><span class="lbl">${esc(label)}</span></div>`).join("");
   bars($("byLevel"), Object.entries(s.by_hsk || {}).sort((a, b) => a[0].localeCompare(b[0])));
