@@ -65,6 +65,9 @@
   .word-search .searchbox { flex: 1; min-width: 240px; }
   .word-search .searchbox input { border: 0; background: transparent; box-shadow: none; padding: 11px 0; width: 100%; }
   .word-search .searchbox:focus-within input { outline: none; }
+  .tabs a.tab-link { display: inline-flex; align-items: center; flex: 0 0 auto; min-height: 38px; padding: 8px 16px; border-radius: 999px;
+    color: var(--muted); font-size: 13.5px; font-weight: 600; white-space: nowrap; text-decoration: none; }
+  .tabs a.tab-link:hover { color: var(--ink); }
   a.tag { text-decoration: none; }
   .word-search input { min-width: 240px; flex: 1; }
 
@@ -114,7 +117,7 @@
   <nav class="tabs" aria-label="Asosiy bo‘limlar">
     <button type="button" data-href="index.html">Bosh sahifa</button>
     <button type="button" data-back="index.html?tab=search">Qidiruv</button>
-    <button type="button" data-newtab="worksheet.html">Mashq varag‘i</button>
+    <a class="tab-link" href="worksheet.html" target="_blank" rel="noopener">Mashq varag‘i</a>
     <button type="button" class="active" data-href="word.html">So‘z</button>
   </nav>
 </header>
@@ -155,10 +158,7 @@
     const fromSite = document.referrer && document.referrer.startsWith(location.origin);
     if (fromSite && history.length > 1) history.back(); else location.href = b.dataset.back;
   }));
-  /* Mashq varag‘i: opens as its own page, like a word analysis. */
-  document.querySelectorAll(".tabs button[data-newtab]").forEach(b => b.addEventListener("click", () => {
-    window.open(b.dataset.newtab, "_blank", "noopener");
-  }));
+
   const tt = document.getElementById("themeToggle");
   const applyTheme = (mode) => { document.documentElement.dataset.theme = mode; try { localStorage.setItem("corpus_theme", mode); } catch (e) {} };
   tt.addEventListener("click", () => applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
