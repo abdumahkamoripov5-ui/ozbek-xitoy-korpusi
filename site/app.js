@@ -866,7 +866,7 @@ function paintResults(rows) {
       <div class="meta">
         <span>Manba: ${esc(r.source)}</span>
         ${r.hsk ? `<span class="tag">HSK ${esc(String(r.hsk))}</span>` : ""}
-        ${r.target_word ? `<span class="tag">so‘z: ${esc(r.target_word)}</span>` : ""}
+        ${r.target_word ? `<a class="tag" href="word.html?w=${encodeURIComponent(r.target_word)}">so‘z: ${esc(r.target_word)}</a>` : ""}
         ${r.checked ? '<span class="tag checked">✓ tekshirilgan</span>' : ""}
         ${r.local_pending ? '<span class="tag">Tekshiruvda (faqat bu brauzerda)</span>' : ""}
         <button class="play" type="button" aria-label="Xitoycha gapni tinglash" data-audio="${escAttr(rowAudioPath(r))}" data-zh="${escAttr(r.zh || "")}">▶ Tinglash</button>
@@ -949,8 +949,23 @@ function stopAllAudio() {
   try { window.speechSynthesis?.cancel(); } catch {}
   if (currentTtsBtn) { resetPlayBtn(currentTtsBtn); currentTtsBtn = null; }
 }
+/* Audio sources in priority order: Supabase Storage CDN (SUPABASE_URL from config.js),
+ * the local audio/ folder only when served from localhost (scripts/server.py),
+ * then the GitHub raw copy. */
+function audioSources(path) {
+  if (path.startsWith("http")) return [path];
+  const rel = path.replace(/^\/+/, "");
+  const list = [];
+  if (rel.startsWith("audio/") && window.SUPABASE_URL) {
+    const base = String(window.SUPABASE_URL).replace(/\/+$/, "");
+    list.push(`${base}/storage/v1/object/public/audio/${encodeURIComponent(rel.slice("audio/".length))}`);
+  }
+  if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) list.push(new URL(`../${rel}`, location.href).href);
+  list.push(`https://raw.githubusercontent.com/abdumahkamoripov5-ui/ozbek-xitoy-korpusi/main/${rel}`);
+  return list;
+}
 /* The ONE playback path for every listen button (".play" and "Sekin tinglash"):
- * recorded mp3 → raw GitHub copy → browser TTS. data-slow="1" plays at 0.75×. */
+ * CDN mp3 → other mp3 sources → browser TTS. data-slow="1" plays at 0.75×. */
 function playAudio(btn) {
   const slow = btn.dataset.slow === "1";
   if (currentTtsBtn === btn && window.speechSynthesis?.speaking) {
@@ -973,7 +988,8 @@ function playAudio(btn) {
     return;
   }
   const audio = new Audio();
-  let triedRaw = false, sourceAttempt = 0;
+  const sources = audioSources(path);
+  let srcIdx = -1, sourceAttempt = 0;
   currentAudio = audio;
   currentAudioBtn = btn;
   btn.disabled = true;
@@ -990,12 +1006,10 @@ function playAudio(btn) {
     if (speakZh(btn, text, slow ? 0.75 : 0.92)) return;
     failedPlayBtn(btn);
   };
-  const fallback = () => {
-    if (triedRaw) { failed(); return; }
-    triedRaw = true;
-    audio.src = path.startsWith("http")
-      ? path
-      : "https://raw.githubusercontent.com/abdumahkamoripov5-ui/ozbek-xitoy-korpusi/main/" + path.replace(/^\/+/, "");
+  const nextSource = () => {
+    srcIdx++;
+    if (srcIdx >= sources.length) { failed(); return; }
+    audio.src = sources[srcIdx];
     audio.load();
     playCurrentSource();
   };
@@ -1003,7 +1017,7 @@ function playAudio(btn) {
     const attempt = ++sourceAttempt;
     audio.play().catch(() => {
       if (attempt !== sourceAttempt) return;
-      if (!triedRaw) fallback(); else failed();
+      nextSource();
     });
   };
   audio.addEventListener("play", () => {
@@ -1015,9 +1029,8 @@ function playAudio(btn) {
   });
   audio.addEventListener("pause", reset);
   audio.addEventListener("ended", reset);
-  audio.addEventListener("error", () => { if (!triedRaw) fallback(); else failed(); });
-  audio.src = path.startsWith("http") ? path : new URL(`../${path.replace(/^\/+/, "")}`, window.location.href).href;
-  playCurrentSource();
+  audio.addEventListener("error", () => nextSource());
+  nextSource();
 }
 
 /* ---------------- statistics ---------------- */

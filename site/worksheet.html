@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mashq varag‘i · O‘zbek-xitoy o‘quv parallel korpusi</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .ws { max-width: 900px; margin: 0 auto; padding: 24px 16px 60px; }
+  .ws table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  .ws th, .ws td { border-bottom: 1px solid #0002; padding: 8px 6px; text-align: left; vertical-align: top; }
+  .ws .zh { font-size: 20px; }
+  .ws .hide-uz .uz { visibility: hidden; }
+  .ws .ctrl { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .ws select, .ws button { font: inherit; padding: 8px 12px; border-radius: 8px; border: 1px solid #0003; background: #fff; }
+  @media print { .ws .ctrl, .rail, .site-header { display: none !important; } .ws { padding: 0; } }
+</style>
+</head>
+<body>
+<main class="ws">
+  <p><a href="index.html">← Qidiruvga qaytish</a></p>
+  <h1>Mashq varag‘i</h1>
+  <div class="ctrl">
+    <label>Dars: <select id="lesson"></select></label>
+    <label><input type="checkbox" id="showUz" checked> Tarjimani ko‘rsat (javob kaliti)</label>
+    <button type="button" id="printBtn">🖨 Chop etish</button>
+  </div>
+  <p class="word-note" id="info"></p>
+  <table id="sheet">
+    <thead><tr><th>№</th><th>So‘z</th><th>Pinyin</th><th>Ma’nosi (EN)</th><th>Misol gap</th><th>Tarjima</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</main>
+<script src="worksheet.js"></script>
+</body>
+</html>

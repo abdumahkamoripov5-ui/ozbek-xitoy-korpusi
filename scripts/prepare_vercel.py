@@ -39,7 +39,8 @@ DEST = ROOT / "vercel-deploy"
 # deliberately not shipped to production — the in-app admin view is the panel.
 SITE_FILES = ("index.html", "style.css", "app.js",
               "data.json", "config.js", "hsk_words.json", "hsk_lessons.json", "supabase.min.js", "robots.txt",
-              "google6a2723a0782190db.html")
+              "google6a2723a0782190db.html",
+              "word.html", "word.js", "word_index.json", "worksheet.html", "worksheet.js")
 API_DIRS = ("api", "lib")
 
 SECURITY_HEADERS = [
