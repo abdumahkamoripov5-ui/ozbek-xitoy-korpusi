@@ -2692,7 +2692,10 @@ fetch("hsk_words.json").then(r => r.json()).then(words => {
   fontLink.href = "https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Serif+SC:wght@600;900&display=swap";
   document.head.append(fontLink);
   // Render the landing view immediately; auth resolution upgrades it.
-  showView("home");
+  // ?tab=<view> opens that section (used by word.html and worksheet.html links).
+  const TAB_PARAM_VIEWS = ["home", "search", "learn", "stats", "add", "mine", "profile", "favorites", "about"];
+  const tabParam = initialParams.get("tab");
+  showView(TAB_PARAM_VIEWS.includes(tabParam) ? tabParam : "home");
   try {
     const response = await fetch("/api/health");
     const health = response.ok ? await response.json().catch(() => null) : null;
