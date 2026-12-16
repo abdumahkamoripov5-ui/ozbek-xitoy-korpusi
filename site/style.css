@@ -1137,9 +1137,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px;
   background: var(--surface); border-bottom: 1px solid var(--line);
 }
-.morph-panel-title { font-family: var(--font-zh); font-size: 26px; color: var(--accent-dark); }
-.morph-panel-actions { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.morph-panel-title { font-family: var(--font-zh); font-size: 24px; color: var(--accent-dark); flex: 1 1 120px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.morph-panel-actions { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.morph-panel-head { flex-wrap: wrap; }
 .morph-panel-actions a { text-decoration: none; }
 .morph-frame { flex: 1; width: 100%; border: 0; background: transparent; }
 @media (max-width: 640px) { .morph-panel { width: 100vw; } }
 @media (prefers-reduced-motion: reduce) { .morph-panel { transition: none; } }
+.morph-tab.active { background: var(--grad-accent); color: #fff; border-color: transparent; }

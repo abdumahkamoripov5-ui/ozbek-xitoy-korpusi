@@ -10,6 +10,9 @@
   try { var t = localStorage.getItem("corpus_theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;
         else if (matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.dataset.theme = "dark"; } catch (e) {}
 </script>
+<script>
+  if (new URLSearchParams(location.search).get("embed") === "1") document.documentElement.classList.add("embed");
+</script>
 <style>
   /* Worksheet: same design tokens as the main site (style.css :root). */
   .ws-page { max-width: 1000px; margin: 0 auto; padding: 28px 22px 70px; }
@@ -47,6 +50,12 @@
   #sheet td.zh { font-family: var(--font-zh); font-size: 20px; color: var(--accent-dark); line-height: 1.45; }
   #sheet td.uz { color: var(--ink); }
   #sheet.hide-uz .uz { visibility: hidden; }
+
+  /* Embed mode: shown inside the morphology panel (no site chrome). */
+  html.embed .rail, html.embed .ambient, html.embed .site-header, html.embed .site-footer,
+  html.embed .ws-back, html.embed .page-head { display: none !important; }
+  html.embed body { background: var(--paper); }
+  html.embed .ws-page { padding: 16px 18px 40px; max-width: none; }
 
   /* Animations: same keyframes as the main site. */
   .ws-page { animation: view-in .45s var(--ease-out) both; }
