@@ -113,8 +113,8 @@
   </div>
   <nav class="tabs" aria-label="Asosiy bo‘limlar">
     <button type="button" data-href="index.html">Bosh sahifa</button>
-    <button type="button" data-href="index.html?tab=search">Qidiruv</button>
-    <button type="button" data-href="worksheet.html">Mashq varag‘i</button>
+    <button type="button" data-back="index.html?tab=search">Qidiruv</button>
+    <button type="button" data-newtab="worksheet.html">Mashq varag‘i</button>
     <button type="button" class="active" data-href="word.html">So‘z</button>
   </nav>
 </header>
@@ -150,6 +150,15 @@
 
 <script>
   document.querySelectorAll(".tabs button[data-href]").forEach(b => b.addEventListener("click", () => { location.href = b.dataset.href; }));
+  /* Qidiruv: go back to where the search was (same-site history), else open the search section. */
+  document.querySelectorAll(".tabs button[data-back]").forEach(b => b.addEventListener("click", () => {
+    const fromSite = document.referrer && document.referrer.startsWith(location.origin);
+    if (fromSite && history.length > 1) history.back(); else location.href = b.dataset.back;
+  }));
+  /* Mashq varag‘i: opens as its own page, like a word analysis. */
+  document.querySelectorAll(".tabs button[data-newtab]").forEach(b => b.addEventListener("click", () => {
+    window.open(b.dataset.newtab, "_blank", "noopener");
+  }));
   const tt = document.getElementById("themeToggle");
   const applyTheme = (mode) => { document.documentElement.dataset.theme = mode; try { localStorage.setItem("corpus_theme", mode); } catch (e) {} };
   tt.addEventListener("click", () => applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
