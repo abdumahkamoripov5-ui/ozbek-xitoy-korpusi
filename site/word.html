@@ -8,39 +8,114 @@
 <title>So‘z · O‘zbek-xitoy o‘quv parallel korpusi</title>
 <link rel="stylesheet" href="style.css">
 <style>
-  .word-page { max-width: 880px; margin: 0 auto; padding: 24px 16px 60px; }
-  .word-head { display: flex; gap: 20px; align-items: baseline; flex-wrap: wrap; }
-  .word-zh { font-size: 64px; line-height: 1.1; font-weight: 600; }
-  .word-meta { color: var(--muted, #666); }
-  .word-card { border: 1px solid #0001; border-radius: 12px; padding: 16px; margin: 16px 0; background: #fff8; }
-  .word-card h2 { font-size: 18px; margin: 0 0 10px; }
-  .pill { display: inline-block; padding: 4px 10px; margin: 3px; border-radius: 999px; border: 1px solid #0002; background: #fff; font-size: 15px; }
-  .pill small { display: block; font-size: 11px; color: #666; }
-  .pill.unknown { border-style: dashed; color: #888; }
-  .tone-1 { color: #c0392b; } .tone-2 { color: #d35400; } .tone-3 { color: #1e8449; } .tone-4 { color: #2471a3; } .tone-5 { color: #555; }
-  .ex { border-top: 1px solid #0001; padding: 12px 0; display: grid; gap: 4px; }
-  .ex .zh { font-size: 20px; }
-  .ex .py { color: #666; font-size: 14px; }
-  .ex .uz { font-size: 15px; }
-  .badge-draft { font-size: 12px; color: #8a5a00; background: #fff3cd; border-radius: 6px; padding: 2px 6px; }
-  .word-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-  .word-actions button, .word-actions a, .word-search input { font: inherit; padding: 8px 12px; border-radius: 8px; border: 1px solid #0003; background: #fff; cursor: pointer; text-decoration: none; color: inherit; }
-  .word-search input { min-width: 220px; }
-  .word-note { font-size: 13px; color: #666; }
-  @media print { .word-actions, .word-search, .site-header, .rail, .ambient { display: none !important; } }
+  /* Word page: same design tokens as the main site (style.css :root). */
+  .word-page { max-width: 920px; margin: 0 auto; padding: 28px 22px 70px; }
+  .word-back { display: inline-flex; gap: 6px; align-items: center; color: var(--accent-dark); font-size: 14px; text-decoration: none; font-weight: 600; }
+  .word-back:hover { text-decoration: underline; }
+
+  .word-hero {
+    display: grid; grid-template-columns: auto 1fr; gap: 26px; align-items: center;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
+    box-shadow: var(--shadow-lg); padding: 26px 30px; margin: 18px 0 20px; position: relative; overflow: hidden;
+  }
+  .word-hero::before {
+    content: ""; position: absolute; inset: 0 auto 0 0; width: 6px; background: var(--grad-accent);
+  }
+  .word-zh {
+    font-family: var(--font-zh); font-size: clamp(64px, 11vw, 96px); line-height: 1; color: var(--accent-dark);
+    padding: 6px 16px; border-radius: 18px; background: var(--zh-bg); border: 1px solid var(--line-strong);
+  }
+  .word-title { font-family: var(--font-display); font-size: 16px; color: var(--muted); margin: 0 0 6px; }
+  .word-pinyin { font-size: 22px; margin: 0 0 8px; }
+  .word-gloss { font-size: 17px; color: var(--ink); margin: 6px 0 0; }
+  .word-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .word-meta .tag { font-size: 13px; }
+  .word-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+
+  .word-card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 20px 22px; margin: 0 0 18px;
+  }
+  .word-card h2 { font-family: var(--font-display); font-size: 21px; margin: 0 0 6px; letter-spacing: -.01em; }
+  .word-note { font-size: 13.5px; color: var(--muted); margin: 4px 0 12px; }
+
+  .pill {
+    display: inline-flex; flex-direction: column; align-items: center; min-width: 58px;
+    padding: 8px 12px; margin: 4px; border-radius: 12px; border: 1px solid var(--line-strong);
+    background: var(--surface-2); color: var(--ink); font-family: var(--font-zh); font-size: 22px; line-height: 1.15;
+    text-decoration: none; transition: transform .15s var(--ease-out), box-shadow .15s, border-color .15s;
+  }
+  .pill small { font-family: var(--font-ui); font-size: 11.5px; color: var(--muted); margin-top: 3px; max-width: 160px; text-align: center; }
+  a.pill:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: var(--accent); }
+  .pill.unknown { border-style: dashed; color: var(--faint); }
+  .tone-1 { color: #bc3b2a; } .tone-2 { color: #d8702f; } .tone-3 { color: #12736a; } .tone-4 { color: #2f5d8a; } .tone-5 { color: var(--muted); }
+  .py .pill { font-family: var(--font-ui); font-size: 14px; min-width: 0; padding: 4px 9px; margin: 2px; }
+  .py .pill small { font-size: 10.5px; }
+
+  .ex { border-top: 1px solid var(--line); padding: 14px 0; display: grid; gap: 5px; }
+  .ex:first-of-type { border-top: 0; padding-top: 4px; }
+  .ex .zh { font-family: var(--font-zh); font-size: 22px; color: var(--ink); line-height: 1.45; }
+  .ex .py { color: var(--muted); font-size: 14px; }
+  .ex .uz { font-size: 15.5px; color: var(--ink); }
+  .badge-draft { font-family: var(--font-ui); font-size: 11.5px; color: var(--warn); background: var(--warn-soft); border: 1px solid var(--line-strong); border-radius: 999px; padding: 2px 9px; margin-left: 8px; vertical-align: middle; }
+  .word-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+  .word-search { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 0; }
+  .word-search input { min-width: 240px; flex: 1; }
+
+  /* Navigation links styled like the main site's tabs */
+  .tabs a.tab-link {
+    display: inline-flex; align-items: center; padding: 9px 16px; border-radius: 999px;
+    color: var(--muted); font-weight: 600; font-size: 14px; text-decoration: none; white-space: nowrap;
+  }
+  .tabs a.tab-link:hover { color: var(--ink); }
+  .tabs a.tab-link.is-current { color: #fff; background: var(--grad-accent); box-shadow: 0 8px 18px -6px rgb(188 59 42 / 55%); }
+  .word-search input {
+    font: inherit; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--line-strong);
+    background: var(--surface); color: var(--ink);
+  }
+  .word-search input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 4px var(--ring); }
+  .word-search button { font: inherit; }
+
+  @media (max-width: 640px) {
+    .word-hero { grid-template-columns: 1fr; text-align: left; padding: 22px 20px; }
+    .word-zh { justify-self: start; }
+  }
+  @media print {
+    .word-tools, .word-search, .word-back, .site-header, .rail, .ambient, .word-actions { display: none !important; }
+    .word-card, .word-hero { box-shadow: none; }
+  }
 </style>
 </head>
 <body>
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand">
+      <span class="seal" aria-hidden="true">语</span>
+      <div class="brand-text">
+        <p class="brand-kicker">O‘zbek-xitoy o‘quv parallel korpusi · ochiq ilmiy resurs</p>
+        <h1><a href="index.html" style="color:inherit;text-decoration:none">O‘zbek-xitoy o‘quv parallel korpusi</a></h1>
+        <p class="brand-stats">So‘z sahifasi · morfologik tahlil va misollar</p>
+      </div>
+    </div>
+  </div>
+  <nav class="tabs" aria-label="Asosiy bo‘limlar">
+    <a class="tab-link" href="index.html">Bosh sahifa</a>
+    <a class="tab-link" href="index.html?q=">Qidiruv</a>
+    <a class="tab-link" href="worksheet.html">Mashq varag‘i</a>
+    <a class="tab-link is-current" href="word.html">So‘z</a>
+  </nav>
+</header>
+
 <main class="word-page">
-  <p><a href="index.html">← Qidiruvga qaytish</a></p>
+  <a class="word-back" href="index.html?q=">← Qidiruvga qaytish</a>
 
   <form class="word-search" id="wordSearch">
-    <input id="wordInput" list="wordList" placeholder="So‘zni kiriting, masalan 学生" autocomplete="off" aria-label="So‘z">
+    <input class="searchbox-input" id="wordInput" list="wordList" placeholder="Belgi yoki so‘z, masalan 学生" autocomplete="off" aria-label="So‘z">
     <datalist id="wordList"></datalist>
-    <button type="submit">Ochish</button>
+    <button type="submit" class="btn-ghost">Ochish</button>
   </form>
 
-  <section id="wordView" aria-live="polite"><p>Yuklanmoqda…</p></section>
+  <section id="wordView" aria-live="polite" style="margin-top:18px"><p class="word-note">Yuklanmoqda…</p></section>
 </main>
 
 <script src="config.js"></script>
