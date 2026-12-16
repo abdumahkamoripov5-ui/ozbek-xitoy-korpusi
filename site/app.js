@@ -835,36 +835,58 @@ function zhCharLinks(html) {
     tag ? tag : `<a class="zh-char" href="word.html?w=${encodeURIComponent(ch)}" data-morph="${ch}" title="Belgi tahlili: morfologiya va misollar">${ch}</a>`);
 }
 
-/* Morphology panel: a word/character analysis opens beside the search results
- * (word.html in embed mode), so the menu and results stay where they are. */
-function openMorphPanel(word) {
+/* One side panel for the whole morphology area: word analysis ("So‘z") and the
+ * printable worksheet ("Mashq varag‘i") switch inside it. Each view is the real
+ * page in embed mode (word.html / worksheet.html?embed=1), so nothing opens in a
+ * new tab or a second panel. */
+let morphWord = "";
+let morphView = "word";
+function morphViewUrl(view) {
+  if (view === "sheet") return "worksheet.html?embed=1";
+  return `word.html?w=${encodeURIComponent(morphWord)}&embed=1`;
+}
+function morphFullUrl(view) {
+  if (view === "sheet") return "worksheet.html";
+  return `word.html?w=${encodeURIComponent(morphWord)}`;
+}
+function setMorphView(view) {
+  morphView = view;
+  const panel = document.getElementById("morphPanel");
+  if (!panel) return;
+  panel.querySelector(".morph-frame").src = morphViewUrl(view);
+  panel.querySelector(".morph-open").href = morphFullUrl(view);
+  panel.querySelector(".morph-panel-title").textContent = view === "sheet" ? "Mashq varag‘i" : morphWord;
+  panel.querySelectorAll(".morph-tab").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+}
+function openMorphPanel(word, view = "word") {
+  if (word) morphWord = word;
   let panel = document.getElementById("morphPanel");
   if (!panel) {
     panel = document.createElement("aside");
     panel.id = "morphPanel";
     panel.className = "morph-panel";
-    panel.setAttribute("aria-label", "So‘z tahlili");
+    panel.setAttribute("aria-label", "So‘z tahlili va mashq varag‘i");
     panel.innerHTML = `
       <header class="morph-panel-head">
         <strong class="morph-panel-title zh-text"></strong>
         <span class="morph-panel-actions">
+          <button type="button" class="btn-ghost small morph-tab" data-view="word">So‘z</button>
+          <button type="button" class="btn-ghost small morph-tab" data-view="sheet">Mashq varag‘i</button>
           <a class="btn-ghost small morph-open" target="_blank" rel="noopener">Alohida sahifada ↗</a>
-          <button type="button" class="btn-ghost small morph-close" aria-label="Tahlilni yopish">✕</button>
+          <button type="button" class="btn-ghost small morph-close" aria-label="Yopish">✕</button>
         </span>
       </header>
-      <iframe class="morph-frame" title="So‘z tahlili"></iframe>`;
+      <iframe class="morph-frame" title="So‘z tahlili va mashq varag‘i"></iframe>`;
     document.body.append(panel);
     panel.querySelector(".morph-close").addEventListener("click", closeMorphPanel);
+    panel.querySelectorAll(".morph-tab").forEach(b => b.addEventListener("click", () => setMorphView(b.dataset.view)));
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMorphPanel(); });
   }
-  const href = `word.html?w=${encodeURIComponent(word)}`;
-  panel.querySelector(".morph-panel-title").textContent = word;
-  panel.querySelector(".morph-open").href = href;
-  panel.querySelector(".morph-frame").src = `${href}&embed=1`;
   // Start below the sticky site header so its menu stays usable and visible.
   const headerBottom = Math.max(0, document.querySelector(".site-header")?.getBoundingClientRect().bottom || 0);
   panel.style.top = `${headerBottom}px`;
   panel.style.height = `calc(100vh - ${headerBottom}px)`;
+  setMorphView(view);
   panel.classList.add("open");
   panel.querySelector(".morph-close").focus({ preventScroll: true });
 }
