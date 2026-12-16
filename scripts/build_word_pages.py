@@ -122,6 +122,7 @@ def main():
     print(f"site/word_index.json words={len(words_out)} with_examples={with_ex} bytes={dest.stat().st_size}")
 
     build_char_index(corpus, info, examples)
+    build_corpus_stats()
 
 
 def is_cjk(ch):
@@ -179,6 +180,36 @@ def build_char_index(corpus, info, examples):
     dest.write_text(json.dumps({"generated": date.today().isoformat(), "count": len(out_chars),
                                 "chars": out_chars}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"site/char_index.json chars={len(out_chars)} bytes={dest.stat().st_size}")
+
+
+
+
+def build_corpus_stats():
+    """site/corpus_stats.json: home-page numbers computed from the release corpus
+    (data.json rows), so the home page shows what the corpus really contains."""
+    rows = json.loads((ROOT / "site" / "data.json").read_text(encoding="utf-8"))
+    tokens, with_audio, checked, by_hsk = set(), 0, 0, {}
+    for r in rows:
+        tokens.update(t for t in (r.get("zh_seg") or "").split() if t)
+        uid = r.get("uid") or ""
+        audio = r.get("audio") or (f"audio/{uid}.mp3" if uid.startswith(("uzhz-", "book-")) else "")
+        if audio and (ROOT / audio).exists():
+            with_audio += 1
+        if r.get("checked"):
+            checked += 1
+        level = f"HSK {r.get('hsk')}" if r.get("hsk") else "Darajasiz"
+        by_hsk[level] = by_hsk.get(level, 0) + 1
+    out = {
+        "generated": date.today().isoformat(),
+        "total": len(rows),
+        "unique_words": len(tokens),
+        "with_audio": with_audio,
+        "checked": checked,
+        "by_hsk": by_hsk,
+    }
+    dest = ROOT / "site" / "corpus_stats.json"
+    dest.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"site/corpus_stats.json {out}")
 
 
 if __name__ == "__main__":

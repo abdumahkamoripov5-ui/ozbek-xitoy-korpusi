@@ -40,7 +40,7 @@ DEST = ROOT / "vercel-deploy"
 SITE_FILES = ("index.html", "style.css", "app.js",
               "data.json", "config.js", "hsk_words.json", "hsk_lessons.json", "supabase.min.js", "robots.txt",
               "google6a2723a0782190db.html",
-              "word.html", "word.js", "word_index.json", "char_index.json", "worksheet.html", "worksheet.js")
+              "word.html", "word.js", "word_index.json", "char_index.json", "corpus_stats.json", "worksheet.html", "worksheet.js")
 API_DIRS = ("api", "lib")
 
 SECURITY_HEADERS = [

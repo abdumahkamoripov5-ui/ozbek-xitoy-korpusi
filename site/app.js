@@ -1092,6 +1092,17 @@ function renderStats() {
     with_audio: DATA.filter(r => r.audio).length, checked: DATA.filter(r => r.checked).length,
   });
 }
+/* Home-page numbers from the release corpus file (site/corpus_stats.json, built by
+ * scripts/build_word_pages.py), so they match the corpus, not the database row count. */
+let corpusStats = null;
+async function loadCorpusStats() {
+  if (corpusStats) return corpusStats;
+  try {
+    const r = await fetch("corpus_stats.json");
+    if (r.ok) corpusStats = await r.json();
+  } catch { /* keep server numbers */ }
+  return corpusStats;
+}
 async function loadPublicStats(force = false) {
   if (!productionApi) return;
   if (publicStats && !force) { renderPublicStats(); return; }
@@ -1103,6 +1114,7 @@ async function loadPublicStats(force = false) {
     const qs = params.toString();
     const response = await apiRequest(`/api/stats${qs ? `?${qs}` : ""}`, { auth: false });
     publicStats = response.stats || {};
+    await loadCorpusStats();
     syncHeroCount();
     renderPublicStats();
     if (msg) {
@@ -1143,7 +1155,12 @@ function renderPublicStats() {
   $("topContributorsBlock").hidden = !contrib.length;
   if (contrib.length) bars($("topContributors"), contrib);
   // Filtered stats describe a subset — they must not overwrite the home cards.
-  if (!statsFilter.hsk) renderHomeStats(s);
+  if (!statsFilter.hsk) {
+    renderHomeStats(corpusStats ? {
+      ...s, total_approved: corpusStats.total, unique_words: corpusStats.unique_words,
+      with_audio: corpusStats.with_audio, checked: corpusStats.checked,
+    } : s);
+  }
 }
 function renderHomeStats(s) {
   const el = $("homeStats");
