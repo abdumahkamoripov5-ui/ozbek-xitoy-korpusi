@@ -10,7 +10,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="morph.css">
 <!-- start the corpus download while HTML is still parsing (app.js fetches the same URL) -->
 <link rel="preload" href="data.json" as="fetch" crossorigin="anonymous">
 </head>
@@ -96,8 +95,8 @@
       qismlarga ajralishi (masalan <b class="zh-text">学生</b> = <b class="zh-text">学</b> + <b class="zh-text">生</b>),
       shu belgi qatnashgan HSK so‘zlari va misol gaplar ochiladi. Har bir dars uchun esa tayyor mashq varag‘i bor.</p>
       <div class="morph-actions">
-        <a class="btn-primary" href="#word/%E5%AD%A6%E7%94%9F">Namuna: 学生 ni ko‘rish →</a>
-        <a class="btn-ghost" href="#sheet">Mashq varag‘i</a>
+        <a class="btn-primary" href="word.html?w=%E5%AD%A6%E7%94%9F">Namuna: 学生 ni ko‘rish →</a>
+        <a class="btn-ghost" href="worksheet.html">Mashq varag‘i</a>
       </div>
     </div>
     <div class="morph-demo" aria-hidden="true">
@@ -280,7 +279,7 @@
   <div class="page-head">
     <h2>O‘rganish rejimi</h2>
     <p>HSK so‘zlarini interval takrorlash, diktant va testlar bilan o‘rganing. Jarayon shu qurilmada saqlanadi.</p>
-    <p><button type="button" class="btn-ghost small" data-open-sheet>Mashq varag‘i ↗</button></p>
+    <p><a class="btn-ghost small" href="worksheet.html">Mashq varag‘i ↗</a></p>
   </div>
   <div class="learn-controls">
     <div class="admin-subnav" role="group" aria-label="HSK darajasi">
@@ -606,7 +605,6 @@
 
 <script src="supabase.min.js" defer></script>
 <script src="config.js" defer></script>
-<script src="morph.js" defer></script>
 <script src="app.js" defer></script>
 </body>
 </html>

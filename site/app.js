@@ -639,7 +639,6 @@ function filtered() {
 /* ---------------- views ---------------- */
 function showView(name) {
   stopAllAudio();
-  closeMorphPanel();
   if (gated() && PROTECTED_VIEWS.includes(name)) {
     name = "login";
     setTimeout(() => setMsg("liMsg", "Davom etish uchun avval tizimga kiring.", "err"), 0);
@@ -833,98 +832,9 @@ async function renderApiSearch() {
  * Tags are left untouched, so <mark> highlights keep working. */
 function zhCharLinks(html) {
   return html.replace(/(<[^>]+>)|([㐀-鿿])/g, (m, tag, ch) =>
-    tag ? tag : `<a class="zh-char" href="word.html?w=${encodeURIComponent(ch)}" data-morph="${ch}" title="Belgi tahlili: morfologiya va misollar">${ch}</a>`);
+    tag ? tag : `<a class="zh-char" href="word.html?w=${encodeURIComponent(ch)}" title="Belgi tahlili: morfologiya va misollar">${ch}</a>`);
 }
 
-/* Morphology panel: a side panel over the page with its own menu — So‘z, Mashq varag‘i,
- * Qidiruv, Bosh sahifa. morph.js renders the analysis and the worksheet inside it.
- * Qidiruv and Bosh sahifa close the panel and show that main view. */
-let morphPanelWord = "";
-function ensureMorphPanel() {
-  let panel = document.getElementById("morphPanel");
-  if (panel) return panel;
-  panel = document.createElement("aside");
-  panel.id = "morphPanel";
-  panel.className = "morph-panel";
-  panel.setAttribute("aria-label", "So‘z tahlili va menyu");
-  panel.innerHTML = `
-    <header class="morph-panel-head">
-      <nav class="morph-nav" aria-label="Panel menyusi">
-        <button type="button" class="morph-tab" data-mview="word">So‘z</button>
-        <button type="button" class="morph-tab" data-mview="sheet">Mashq varag‘i</button>
-        <button type="button" class="morph-tab" data-mview="search">Qidiruv</button>
-        <button type="button" class="morph-tab" data-mview="home">Bosh sahifa</button>
-      </nav>
-      <button type="button" class="btn-ghost small morph-close" aria-label="Yopish">✕</button>
-    </header>
-    <div class="morph-body">
-      <div class="morph-pane" data-pane="word"></div>
-      <div class="morph-pane" data-pane="sheet" hidden></div>
-    </div>`;
-  document.body.append(panel);
-  panel.querySelector(".morph-close").addEventListener("click", closeMorphPanel);
-  panel.querySelectorAll(".morph-tab").forEach(b => b.addEventListener("click", () => {
-    const v = b.dataset.mview;
-    if (v === "search" || v === "home") { closeMorphPanel(); showView(v); return; }
-    renderMorphPane(v);
-  }));
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMorphPanel(); });
-  return panel;
-}
-function renderMorphPane(view) {
-  const panel = ensureMorphPanel();
-  panel.querySelectorAll(".morph-tab[data-mview]").forEach(b => b.classList.toggle("active", b.dataset.mview === view));
-  panel.querySelectorAll(".morph-pane").forEach(p => { p.hidden = p.dataset.pane !== view; });
-  const pane = panel.querySelector(`.morph-pane[data-pane="${view}"]`);
-  // Restart the short content-change animation each time the pane is filled.
-  pane.classList.remove("swap");
-  void pane.offsetWidth;
-  pane.classList.add("swap");
-  if (view === "word") window.Morph?.mountWord(pane, morphPanelWord);
-  else window.Morph?.mountSheet(pane);
-}
-function openMorphPanel(view = "word", word) {
-  if (word !== undefined) morphPanelWord = word;
-  const panel = ensureMorphPanel();
-  // Start below the sticky site header so its menu stays usable and visible.
-  const headerBottom = Math.max(0, document.querySelector(".site-header")?.getBoundingClientRect().bottom || 0);
-  panel.style.top = `${headerBottom}px`;
-  panel.style.height = `calc(100vh - ${headerBottom}px)`;
-  renderMorphPane(view);
-  panel.classList.add("open");
-  panel.querySelector(".morph-close").focus({ preventScroll: true });
-}
-function closeMorphPanel() {
-  document.getElementById("morphPanel")?.classList.remove("open");
-}
-function openWordView(word) {
-  const w = String(word || "").trim();
-  if (w) openMorphPanel("word", w);
-}
-function openSheetView() {
-  openMorphPanel("sheet");
-}
-window.openWordView = openWordView;
-/* Deep links: #word/<word> and #sheet open the panel over the search view. */
-function routeFromHash() {
-  const h = decodeURIComponent(window.location.hash.slice(1));
-  if (h === "sheet") { showView("search"); openMorphPanel("sheet"); return true; }
-  if (h.startsWith("word/")) { showView("search"); openMorphPanel("word", h.slice(5)); return true; }
-  return false;
-}
-window.addEventListener("hashchange", () => {
-  if (window.location.hash === "#admin") return; // handled by the admin listener above
-  routeFromHash();
-});
-document.addEventListener("click", (e) => {
-  const morph = e.target.closest?.("[data-morph]");
-  if (morph && e.button === 0 && !(e.ctrlKey || e.metaKey || e.shiftKey)) {
-    e.preventDefault();
-    openWordView(morph.dataset.morph);
-    return;
-  }
-  if (e.target.closest?.("[data-open-sheet]")) { e.preventDefault(); openSheetView(); }
-});
 
 function paintResults(rows) {
   const q = els.q.value.trim();
@@ -965,7 +875,7 @@ function paintResults(rows) {
       <div class="meta">
         <span>Manba: ${esc(r.source)}</span>
         ${r.hsk ? `<span class="tag">HSK ${esc(String(r.hsk))}</span>` : ""}
-        ${r.target_word ? `<a class="tag word-link" href="word.html?w=${encodeURIComponent(r.target_word)}" data-morph="${escAttr(r.target_word)}" title="Bu so‘zning morfologik tahlili, birikmalari va misol gaplari">🔍 Morfologik tahlil: <b class="zh-text">${esc(r.target_word)}</b> ↗</a>` : ""}
+        ${r.target_word ? `<a class="tag word-link" href="word.html?w=${encodeURIComponent(r.target_word)}" title="Bu so‘zning morfologik tahlili, birikmalari va misol gaplari">🔍 Morfologik tahlil: <b class="zh-text">${esc(r.target_word)}</b> ↗</a>` : ""}
         ${r.checked ? '<span class="tag checked">✓ tekshirilgan</span>' : ""}
         ${r.local_pending ? '<span class="tag">Tekshiruvda (faqat bu brauzerda)</span>' : ""}
         <button class="play" type="button" aria-label="Xitoycha gapni tinglash" data-audio="${escAttr(rowAudioPath(r))}" data-zh="${escAttr(r.zh || "")}">▶ Tinglash</button>
@@ -2786,7 +2696,7 @@ fetch("hsk_words.json").then(r => r.json()).then(words => {
   // ?tab=<view> opens that section (used by word.html and worksheet.html links).
   const TAB_PARAM_VIEWS = ["home", "search", "learn", "stats", "add", "mine", "profile", "favorites", "about"];
   const tabParam = initialParams.get("tab");
-  if (!routeFromHash()) showView(TAB_PARAM_VIEWS.includes(tabParam) ? tabParam : "home");
+  showView(TAB_PARAM_VIEWS.includes(tabParam) ? tabParam : "home");
   try {
     const response = await fetch("/api/health");
     const health = response.ok ? await response.json().catch(() => null) : null;
