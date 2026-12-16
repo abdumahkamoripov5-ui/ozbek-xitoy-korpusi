@@ -166,10 +166,12 @@
 
 <script>
   document.querySelectorAll(".tabs button[data-href]").forEach(b => b.addEventListener("click", () => { location.href = b.dataset.href; }));
-  /* Qidiruv: go back to where the search was (same-site history), else open the search section. */
+  /* Qidiruv: back to the last search. */
   document.querySelectorAll(".tabs button[data-back]").forEach(b => b.addEventListener("click", () => {
-    const fromSite = document.referrer && document.referrer.startsWith(location.origin);
-    if (fromSite && history.length > 1) history.back(); else location.href = b.dataset.back;
+    // Return to the search exactly as it was (saved by the main page), else open the search tab.
+    let last = null;
+    try { last = sessionStorage.getItem("corpus_last_search"); } catch (e) {}
+    location.href = "index.html" + (last || "?tab=search");
   }));
 
   const tt = document.getElementById("themeToggle");
