@@ -6,12 +6,7 @@
 <meta name="theme-color" content="#bc3b2a">
 <title>Mashq varag‘i · O‘zbek-xitoy o‘quv parallel korpusi</title>
 <link rel="stylesheet" href="style.css">
-<script>
-  try { var t = localStorage.getItem("corpus_theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;
-        else if (matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.dataset.theme = "dark"; } catch (e) {}
-</script>
-<script>
-</script>
+<script src="page-theme.js"></script>
 <style>
   /* Worksheet: same design tokens as the main site (style.css :root). */
   .ws-page { max-width: 1000px; margin: 0 auto; padding: 28px 22px 70px; }
@@ -147,21 +142,6 @@
 </footer>
 
 <script src="worksheet.js"></script>
-<script>
-  document.querySelectorAll(".tabs button[data-href]").forEach(b => b.addEventListener("click", () => { location.href = b.dataset.href; }));
-  /* Qidiruv and Bosh sahifa: back to the last search (home if none was saved). */
-  document.querySelectorAll(".tabs button[data-back]").forEach(b => b.addEventListener("click", () => {
-    // Return to the search exactly as it was (saved by the main page), else open the search tab.
-    let last = null;
-    try { last = sessionStorage.getItem("corpus_last_search"); } catch (e) {}
-    location.href = "index.html" + (last || "?tab=search");
-  }));
-  const tt = document.getElementById("themeToggle");
-  tt.addEventListener("click", () => {
-    const mode = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = mode;
-    try { localStorage.setItem("corpus_theme", mode); } catch (e) {}
-  });
-</script>
+<script src="page-nav.js"></script>
 </body>
 </html>
