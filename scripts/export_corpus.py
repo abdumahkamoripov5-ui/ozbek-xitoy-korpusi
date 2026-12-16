@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 records = [json.loads(l) for l in
            (ROOT / "data" / "corpus.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
-fields = ["id", "zh_hans", "pinyin", "uz", "domain", "hsk_level",
+fields = ["id", "zh_hans", "pinyin", "uz", "hsk_level",
           "target_word", "target_word_id", "direction", "audio", "source", "status"]
 
 with (ROOT / "data" / "corpus.csv").open("w", encoding="utf-8-sig", newline="") as f:
@@ -46,9 +46,9 @@ with (ROOT / "data" / "coverage.csv").open("w", encoding="utf-8-sig", newline=""
     for word in sorted(level_of, key=lambda x: (level_of[x], x)):
         w.writerow([word, level_of[word], counts.get(word, 0)])
 
-covered = sum(1 for c in counts.values() if c > 0)
+# Count only HSK 1-3 list words; textbook-only target words are not in level_of.
+covered = sum(1 for w in level_of if counts.get(w, 0) > 0)
 print(f"records={len(records)} {xlsx_ok}")
 print(f"words covered: {covered}/{len(level_of)}")
 print("by_level:", dict(Counter(r['hsk_level'] for r in records)))
-print("by_domain:", dict(Counter(r["domain"] for r in records)))
 print("with_audio:", sum(1 for r in records if r.get("audio")))

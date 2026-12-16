@@ -103,7 +103,6 @@ test("POST /api/pairs requires auth and validates input", async () => {
   const valid = { zh: "我喜欢游泳。", uz: "Menga suzish yoqadi.", domain: "kundalik", source: "test" };
   assert.equal((await call(pairs, { method: "POST", body: valid })).status, 401);
   assert.equal((await call(pairs, { method: "POST", token: "user-token", body: { ...valid, zh: "hello" } })).status, 400);
-  assert.equal((await call(pairs, { method: "POST", token: "user-token", body: { ...valid, domain: "hack" } })).status, 400);
   assert.equal((await call(pairs, { method: "POST", token: "user-token", body: { ...valid, uz: "  " } })).status, 400);
   assert.equal((await call(pairs, { method: "POST", token: "user-token", body: { ...valid, zh: "<script>x</script>游泳" } })).status, 400);
 });
@@ -183,7 +182,6 @@ test("admin edit pair: content only, status/submitter spoof ignored, duplicate 4
   const r = await call(adminEditPair, { method: "PATCH", query: { id: 6 }, body, token: "admin-token" });
   assert.equal(r.status, 200);
   assert.equal(r.json.pair.uz, "Do‘stim keldi (tahrir).");
-  assert.equal(r.json.pair.domain, "talim");
   assert.equal(r.json.pair.status, "pending"); // edit must not approve
   assert.equal(r.json.pair.submitted_by, "user-1"); // spoof ignored
   const dup = await call(adminEditPair, {
@@ -239,7 +237,7 @@ test("public stats come from one source (RPC mock)", async () => {
   const r = await call(stats);
   assert.equal(r.status, 200);
   assert.ok(r.json.stats.total_approved >= 5);
-  assert.ok("by_hsk" in r.json.stats && "by_domain" in r.json.stats);
+  assert.ok("by_hsk" in r.json.stats);
 });
 
 test("audio: imported rows get synthesized mp3 path, user rows stay null", async () => {
@@ -424,19 +422,14 @@ test("search: overlong query is rejected, hostile punctuation cannot break or()"
   }
 });
 
-test("stats: hsk/domain filters narrow the counts (cross-filtered breakdowns)", async () => {
-  const byDomain = await call(stats, { query: { domain: "talim" } });
-  assert.equal(byDomain.status, 200);
-  assert.equal(byDomain.json.stats.total_approved, 4); // seed rows 1,2,3,5
-  assert.equal(byDomain.json.stats.by_hsk["HSK 2"], 1);
-  const byBoth = await call(stats, { query: { domain: "talim", hsk: "1" } });
-  assert.equal(byBoth.json.stats.total_approved, 2); // seed rows 1,2
-  assert.equal(byBoth.json.stats.by_domain.talim, 2);
-  assert.equal(byBoth.json.stats.by_domain.tabiat_obhavo, 0);
+test("stats: hsk filter narrows the counts; domain is no longer a filter", async () => {
+  const byHsk = await call(stats, { query: { hsk: "1" } });
+  assert.equal(byHsk.status, 200);
+  assert.ok(!("by_domain" in byHsk.json.stats));
+  const ignoredDomain = await call(stats, { query: { domain: "hack" } });
+  assert.equal(ignoredDomain.status, 200);
   const bad = await call(stats, { query: { hsk: "9" } });
   assert.equal(bad.status, 400);
-  const badDomain = await call(stats, { query: { domain: "hack" } });
-  assert.equal(badDomain.status, 400);
 });
 
 test("word page: crawlable HTML with examples, audio and JSON-LD", async () => {

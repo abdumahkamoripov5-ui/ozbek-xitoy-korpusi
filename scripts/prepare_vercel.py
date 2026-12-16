@@ -39,7 +39,8 @@ DEST = ROOT / "vercel-deploy"
 # deliberately not shipped to production — the in-app admin view is the panel.
 SITE_FILES = ("index.html", "style.css", "app.js",
               "data.json", "config.js", "hsk_words.json", "hsk_lessons.json", "supabase.min.js", "robots.txt",
-              "google6a2723a0782190db.html")
+              "google6a2723a0782190db.html",
+              "word.html", "word.js", "word_index.json", "char_index.json", "corpus_stats.json", "worksheet.html", "worksheet.js", "page-theme.js", "page-nav.js", "page-guard.js")
 API_DIRS = ("api", "lib")
 
 SECURITY_HEADERS = [
@@ -137,6 +138,10 @@ def main(argv=None):
             {"source": "/data.json", "headers": [
                 {"key": "Cache-Control",
                  "value": "public, max-age=300, stale-while-revalidate=60"}]},
+            *[{"source": f"/{name}", "headers": [
+                {"key": "Cache-Control",
+                 "value": "public, max-age=300, stale-while-revalidate=86400"}]}
+              for name in ("app.js", "style.css", "supabase.min.js", "config.js")],
         ],
         "functions": {"api/**/*.js": {"maxDuration": 10}},
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

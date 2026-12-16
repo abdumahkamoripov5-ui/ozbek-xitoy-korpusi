@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="HSK so‘zi: morfologik tahlil, misol gaplar, audio va ton mashqi.">
+<meta name="theme-color" content="#bc3b2a">
+<title>So‘z · O‘zbek-xitoy o‘quv parallel korpusi</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  /* Word page: same design tokens as the main site (style.css :root). */
+  .word-page { max-width: 920px; margin: 0 auto; padding: 28px 22px 70px; }
+  .word-back { display: inline-flex; gap: 6px; align-items: center; color: var(--accent-dark); font-size: 14px; text-decoration: none; font-weight: 600; }
+  .word-back:hover { text-decoration: underline; }
+
+  .word-hero {
+    display: grid; grid-template-columns: auto 1fr; gap: 26px; align-items: center;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
+    box-shadow: var(--shadow-lg); padding: 26px 30px; margin: 18px 0 20px; position: relative; overflow: hidden;
+  }
+  .word-hero::before {
+    content: ""; position: absolute; inset: 0 auto 0 0; width: 6px; background: var(--grad-accent);
+  }
+  .word-zh {
+    font-family: var(--font-zh); font-size: clamp(64px, 11vw, 96px); line-height: 1; color: var(--accent-dark);
+    padding: 6px 16px; border-radius: 18px; background: var(--zh-bg); border: 1px solid var(--line-strong);
+  }
+  .word-title { font-family: var(--font-display); font-size: 16px; color: var(--muted); margin: 0 0 6px; }
+  .word-pinyin { font-size: 22px; margin: 0 0 8px; }
+  .word-gloss { font-size: 17px; color: var(--ink); margin: 6px 0 0; }
+  .word-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .word-meta .tag { font-size: 13px; }
+  .word-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+
+  .word-card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 20px 22px; margin: 0 0 18px;
+  }
+  .word-card h2 { font-family: var(--font-display); font-size: 21px; margin: 0 0 6px; letter-spacing: -.01em; }
+  .word-note { font-size: 13.5px; color: var(--muted); margin: 4px 0 12px; }
+
+  .pill {
+    display: inline-flex; flex-direction: column; align-items: center; min-width: 58px;
+    padding: 8px 12px; margin: 4px; border-radius: 12px; border: 1px solid var(--line-strong);
+    background: var(--surface-2); color: var(--ink); font-family: var(--font-zh); font-size: 22px; line-height: 1.15;
+    text-decoration: none; transition: transform .15s var(--ease-out), box-shadow .15s, border-color .15s;
+  }
+  .pill small { font-family: var(--font-ui); font-size: 11.5px; color: var(--muted); margin-top: 3px; max-width: 160px; text-align: center; }
+  a.pill:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: var(--accent); }
+  .pill.unknown { border-style: dashed; color: var(--faint); }
+  .tone-1 { color: #bc3b2a; } .tone-2 { color: #d8702f; } .tone-3 { color: #12736a; } .tone-4 { color: #2f5d8a; } .tone-5 { color: var(--muted); }
+  .py .pill { font-family: var(--font-ui); font-size: 14px; min-width: 0; padding: 4px 9px; margin: 2px; }
+  .py .pill small { font-size: 10.5px; }
+
+  .ex { border-top: 1px solid var(--line); padding: 14px 0; display: grid; gap: 5px; }
+  .ex:first-of-type { border-top: 0; padding-top: 4px; }
+  .ex .zh { font-family: var(--font-zh); font-size: 22px; color: var(--ink); line-height: 1.45; }
+  .ex .py { color: var(--muted); font-size: 14px; }
+  .ex .uz { font-size: 15.5px; color: var(--ink); }
+  .badge-draft { font-family: var(--font-ui); font-size: 11.5px; color: var(--warn); background: var(--warn-soft); border: 1px solid var(--line-strong); border-radius: 999px; padding: 2px 9px; margin-left: 8px; vertical-align: middle; }
+  .word-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+  .word-search { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 0; }
+  /* Active tab and search field, matching the main site's look */
+  .tabs button.active { background: var(--grad-accent); color: #fff; box-shadow: 0 8px 18px -6px rgb(188 59 42 / 55%); }
+  .word-search .searchbox { flex: 1; min-width: 240px; }
+  .word-search .searchbox input { border: 0; background: transparent; box-shadow: none; padding: 11px 0; width: 100%; }
+  .word-search .searchbox:focus-within input { outline: none; }
+  .tabs a.tab-link { display: inline-flex; align-items: center; flex: 0 0 auto; min-height: 38px; padding: 8px 16px; border-radius: 999px;
+    color: var(--muted); font-size: 13.5px; font-weight: 600; white-space: nowrap; text-decoration: none; }
+  .tabs a.tab-link:hover { color: var(--ink); }
+  a.tag { text-decoration: none; }
+  .word-search input { min-width: 240px; flex: 1; }
+
+  .word-search input {
+    font: inherit; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--line-strong);
+    background: var(--surface); color: var(--ink);
+  }
+  .word-search input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 4px var(--ring); }
+  .word-search button { font: inherit; }
+
+  /* Animations: same keyframes as the main site (view-in, rule-grow, card-in). */
+  .word-page { animation: view-in .45s var(--ease-out) both; }
+  .word-page .page-head h2::after { animation: rule-grow .8s var(--ease-out) both; }
+  .word-hero { animation: card-in .55s var(--ease-out) .05s both; }
+  .word-card { animation: card-in .55s var(--ease-out) both; }
+  .word-card:nth-of-type(1) { animation-delay: .12s; }
+  .word-card:nth-of-type(2) { animation-delay: .2s; }
+  .word-card:nth-of-type(3) { animation-delay: .28s; }
+  .word-card:nth-of-type(4) { animation-delay: .36s; }
+  .pill { animation: hero-up .5s var(--ease-out) both; }
+  .word-card .ex { animation: hero-up .5s var(--ease-out) both; }
+  @media (prefers-reduced-motion: reduce) { .word-page, .word-page *, .word-page *::after { animation: none !important; } }
+
+  @media (max-width: 640px) {
+    .word-hero { grid-template-columns: 1fr; text-align: left; padding: 22px 20px; }
+    .word-zh { justify-self: start; }
+  }
+  @media print {
+    .word-tools, .word-search, .word-back, .site-header, .rail, .ambient, .word-actions { display: none !important; }
+    .word-card, .word-hero { box-shadow: none; }
+  }
+
+  /* Interactive like the main site: cards lift on hover with an accent bar, chips and buttons respond. */
+  .word-card, .word-hero { transition: transform .3s var(--ease-out), box-shadow .3s ease, border-color .3s ease; position: relative; }
+  .word-card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--grad-accent);
+    transform: scaleX(0); transform-origin: left; transition: transform .45s var(--ease-out); border-radius: var(--radius) var(--radius) 0 0; }
+  .word-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); border-color: var(--line-strong); }
+  .word-card:hover::before { transform: scaleX(1); }
+  .word-hero:hover { box-shadow: var(--shadow-lg); }
+  .word-zh { transition: transform .4s var(--ease-out); }
+  .word-hero:hover .word-zh { transform: rotate(-3deg) scale(1.04); }
+  .ex { transition: background .25s ease, padding-left .25s var(--ease-out); border-radius: 10px; }
+  .ex:hover { background: var(--accent-soft); padding-left: 10px; }
+  a.pill, .pill { transition: transform .2s var(--ease-out), box-shadow .2s, border-color .2s, background .2s; }
+  a.pill:hover { background: var(--zh-bg); }
+  .word-actions .btn-ghost:hover, .word-tools .btn-ghost:hover { border-color: var(--accent); color: var(--accent-dark); transform: translateY(-1.5px); box-shadow: var(--shadow-sm); }
+  .tabs button:not(.active):hover { color: var(--ink); }
+</style>
+<script src="page-theme.js"></script>
+</head>
+<body>
+<div class="rail rail-left" aria-hidden="true">语料库 · 双语平行语料</div>
+<div class="rail rail-right" aria-hidden="true">O‘zbek-xitoy o‘quv parallel korpusi — ochiq ilmiy resurs</div>
+<div class="ambient" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand">
+      <span class="seal" aria-hidden="true">语</span>
+      <div class="brand-text">
+        <p class="brand-kicker">O‘zbek-xitoy o‘quv parallel korpusi · ochiq ilmiy resurs</p>
+        <h1><a href="index.html" style="color:inherit;text-decoration:none">O‘zbek-xitoy o‘quv parallel korpusi</a></h1>
+        <p class="brand-stats">So‘z sahifasi · morfologik tahlil va misollar</p>
+      </div>
+    </div>
+    <div class="head-actions">
+      <button type="button" class="theme-btn" id="themeToggle" aria-label="Qorong‘u rejimni yoqish" title="Mavzu: yorug‘ / qorong‘u">
+        <span class="icon-moon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></span>
+        <span class="icon-sun" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span>
+      </button>
+    </div>
+  </div>
+  <nav class="tabs" aria-label="Asosiy bo‘limlar">
+    <button type="button" data-href="index.html">Bosh sahifa</button>
+    <button type="button" data-back="index.html?tab=search">Qidiruv</button>
+    <button type="button" data-href="index.html?tab=learn">O‘rganish</button>
+    <a class="tab-link" href="worksheet.html">Mashq varag‘i</a>
+    <button type="button" class="active" data-href="word.html">So‘z</button>
+  </nav>
+</header>
+
+<main class="word-page">
+  <a class="word-back" href="index.html?q=">← Qidiruvga qaytish</a>
+
+  <div class="page-head">
+    <h2>So‘z tahlili</h2>
+    <p>Belgi yoki so‘z: ma’nosi, tuzilishi, birikmalari va misol gaplari.</p>
+  </div>
+
+  <form class="word-search" id="wordSearch">
+    <div class="searchbox">
+      <input class="searchbox-input" id="wordInput" list="wordList" placeholder="Belgi yoki so‘z, masalan 学生" autocomplete="off" aria-label="So‘z">
+    </div>
+    <datalist id="wordList"></datalist>
+    <button type="submit" class="btn-primary">Ochish</button>
+  </form>
+
+  <section id="wordView" aria-live="polite" style="margin-top:18px"><p class="word-note">Yuklanmoqda…</p></section>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-glyph" aria-hidden="true">汉语</div>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-brand"><span class="seal small" aria-hidden="true">语</span> O‘zbek-xitoy o‘quv parallel korpusi</div>
+      <p>Xitoycha va o‘zbekcha parallel gaplar korpusi — ilmiy va ta’lim resursi.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="page-nav.js"></script>
+<script src="supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="page-guard.js"></script>
+<script src="word.js"></script>
+</body>
+</html>

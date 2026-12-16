@@ -1,7 +1,7 @@
 """Validate fragment files (data/fragments/*.jsonl) and build the master corpus.
 
 Fragment line format:
-  {"target_word_id": "...", "target_word": "...", "zh": "...", "uz": "...", "domain": "..."}
+  {"target_word_id": "...", "target_word": "...", "zh": "...", "uz": "..."}
 
 Pinyin is computed from zh (pypinyin), NOT taken from the fragment.
 Output: data/corpus.jsonl  (status=draft_ai until a human checks it)
@@ -16,12 +16,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from pypinyin import Style, lazy_pinyin  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-DOMAINS = {
-    "kundalik", "oila_shaxsiy", "talim", "ish_kasb", "biznes_savdo",
-    "qurilish_texnika", "sogliq", "sayohat_transport", "qishloq_xojaligi",
-    "madaniyat_jamiyat", "ovqat_uy", "tabiat_obhavo",
-}
-
 words = [json.loads(l) for l in
          (ROOT / "data" / "hsk30-words-1-3.jsonl").read_text(encoding="utf-8").splitlines()]
 by_id = {w["word_id"]: w for w in words}
@@ -42,7 +36,7 @@ for frag in sorted(frag_dir.glob("*.jsonl")):
             errors.append(f"{where}: JSON xato — {e}")
             continue
         zh, uz = (r.get("zh") or "").strip(), (r.get("uz") or "").strip()
-        tw, twid, dom = r.get("target_word"), r.get("target_word_id"), r.get("domain")
+        tw, twid = r.get("target_word"), r.get("target_word_id")
         if not zh or not uz:
             errors.append(f"{where}: zh yoki uz bo‘sh")
             continue
@@ -55,8 +49,6 @@ for frag in sorted(frag_dir.glob("*.jsonl")):
         if tw not in zh:
             errors.append(f"{where}: zh tarkibida target so‘z {tw!r} yo‘q: {zh}")
             continue
-        if dom not in DOMAINS:
-            errors.append(f"{where}: noma’lum domain: {dom!r}")
             continue
         key = zh.replace(" ", "")
         if key in seen_zh:
@@ -72,7 +64,6 @@ for frag in sorted(frag_dir.glob("*.jsonl")):
                 if any("a" <= c <= "z" or "A" <= c <= "Z" for c in s)
             ),
             "uz": uz,
-            "domain": dom,
             "hsk_level": lowest_level[tw],
             "target_word": tw,
             "target_word_id": twid,

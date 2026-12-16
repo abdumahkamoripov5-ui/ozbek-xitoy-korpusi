@@ -6,16 +6,17 @@
 <meta name="description" content="O‘zbekcha va xitoycha parallel gaplar korpusi: so‘zni uch tilda qidiring, tarjimalarni taqqoslang, audio tinglang.">
 <meta name="theme-color" content="#bc3b2a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23bc3b2a'/%3E%3Ctext x='32' y='45' font-size='34' text-anchor='middle' fill='white' font-family='serif'%3E%E8%AF%AD%3C/text%3E%3C/svg%3E">
-<title>汉语 ↔ O‘zbekcha parallel korpus platformasi</title>
+<title>O‘zbek-xitoy o‘quv parallel korpusi</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Serif+SC:wght@600;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<!-- start the corpus download while HTML is still parsing (app.js fetches the same URL) -->
+<link rel="preload" href="data.json" as="fetch" crossorigin="anonymous">
 </head>
 <body>
 <a class="skip-link" href="#appTabs">Asosiy mazmunga o‘tish</a>
 <div class="rail rail-left" aria-hidden="true">语料库 · 双语平行语料</div>
-<div class="rail rail-right" aria-hidden="true">Parallel korpus — ochiq ilmiy resurs</div>
+<div class="rail rail-right" aria-hidden="true">O‘zbek-xitoy o‘quv parallel korpusi — ochiq ilmiy resurs</div>
 <div id="scrollProgress" aria-hidden="true"></div>
 <div class="ambient" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
 
@@ -24,8 +25,8 @@
     <div class="brand">
       <span class="seal" aria-hidden="true">语</span>
       <div class="brand-text">
-        <p class="brand-kicker">Parallel korpus · ochiq ilmiy resurs</p>
-        <h1>汉语 ↔ O‘zbekcha parallel korpus</h1>
+        <p class="brand-kicker">O‘zbek-xitoy o‘quv parallel korpusi · ochiq ilmiy resurs</p>
+        <h1>O‘zbek-xitoy o‘quv parallel korpusi</h1>
         <p id="stats" class="brand-stats" role="status" aria-live="polite">Korpus yuklanmoqda…</p>
       </div>
     </div>
@@ -51,7 +52,6 @@
     <span class="tab-indicator" aria-hidden="true"></span>
     <button type="button" data-view="home">Bosh sahifa</button>
     <button type="button" data-view="search">Qidiruv</button>
-    <button type="button" data-view="learn">O‘rganish</button>
     <button type="button" data-view="stats">Statistika</button>
     <button type="button" data-view="add">Gap qo‘shish</button>
     <button type="button" data-view="mine">Mening hissalarim</button>
@@ -72,7 +72,7 @@
       <span class="hero-glyph-char zh-text" id="heroGlyphChar">语</span>
       <span class="hero-glyph-cap"><b id="heroGlyphPin">yǔ</b><i id="heroGlyphUz">til, nutq</i></span>
     </div>
-    <p class="hero-badge">10 000 gap juftligi · ochiq ilmiy resurs</p>
+    <p class="hero-badge"><span id="heroBadgeCount">…</span> gap juftligi · ochiq ilmiy resurs</p>
     <p class="eyebrow">Xitoycha gap — o‘zbekcha tarjima — pinyin — ovoz</p>
     <h2>So‘zning gapdagi hayotini<br><span class="u-draw">ikki&nbsp;<span class="grad-text">tilda</span><svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M4 10 C 60 3, 140 3, 196 8"/></svg></span> ko‘ring</h2>
     <p class="hero-lead">Bu — o‘zbekcha va xitoycha parallel gaplar korpusi. Istalgan so‘zni uch tilda qidirasiz: u qanday gaplarda ishlatilishi, qanday tarjima qilinishi va qanday talaffuz qilinishini bitta sahifada ko‘rasiz.</p>
@@ -85,6 +85,24 @@
       <div class="home-stat"><span class="num skeleton-num">—</span><span class="lbl">yuklanmoqda…</span></div>
     </div>
   </div>
+
+  <section class="morph-feature" aria-labelledby="morphTitle">
+    <div class="morph-copy">
+      <p class="morph-kicker">Yangi: so‘zlarning morfologik tahlili</p>
+      <h2 id="morphTitle">Har bir belgi va so‘z — alohida tahlil</h2>
+      <p>Gapdagi istalgan ierogliф yoki so‘z ustiga bosing: so‘zning ma’nosi, pinyin va tonlari,
+      qismlarga ajralishi (masalan <b class="zh-text">学生</b> = <b class="zh-text">学</b> + <b class="zh-text">生</b>),
+      shu belgi qatnashgan HSK so‘zlari va misol gaplar ochiladi. Har bir dars uchun esa tayyor mashq varag‘i bor.</p>
+      <div class="morph-actions">
+        <a class="btn-primary" href="word.html?w=%E5%AD%A6%E7%94%9F">Namuna: 学生 ni ko‘rish →</a>
+        <a class="btn-ghost" href="worksheet.html">Mashq varag‘i</a>
+      </div>
+    </div>
+    <div class="morph-demo" aria-hidden="true">
+      <span class="zh-text">学</span><span class="morph-plus">+</span><span class="zh-text">生</span>
+      <small>学生 · student</small>
+    </div>
+  </section>
 
   <article class="pair example-pair tilt" id="heroExample">
     <span class="float-badge fb1" aria-hidden="true">HSK 1–3</span>
@@ -121,7 +139,7 @@
     <section class="prose-card reveal">
       <h3>Korpus nima?</h3>
       <p>Korpus — matnlar to‘plami. <strong>Parallel korpusda</strong> har bir xitoycha gapning yoniga uning o‘zbekcha tarjimasi juftlab saqlanadi. Shunday qilib, so‘zning lug‘aviy ma’nosini emas, uning <strong>haqiqiy gapdagi qo‘llanishi va tarjima variantlarini</strong> ko‘rish mumkin.</p>
-      <p>Korpus tarjimonlar, o‘qituvchilar, tilshunoslar va til o‘rganuvchilar uchun mo‘ljallangan: so‘z yozasiz — u qaysi gaplarda, qaysi HSK darajasida va qaysi sohalarda ishlatilishini ko‘rasiz.</p>
+      <p>Korpus tarjimonlar, o‘qituvchilar, tilshunoslar va til o‘rganuvchilar uchun mo‘ljallangan: so‘z yozasiz — u qaysi gaplarda va qaysi HSK darajasida ishlatilishini ko‘rasiz.</p>
     </section>
     <section class="prose-card reveal" style="--rd:90ms">
       <h3>Juftlik qanday tuzilgan?</h3>
@@ -129,24 +147,19 @@
         <li><strong>X — xitoycha gap</strong> (soddalashtirilgan iyerogliflar), so‘zlarga ajratilgan shakli bilan.</li>
         <li><strong>Y — o‘zbekcha tarjima</strong>, xuddi shu gapning tabiiy tarjimasi.</li>
         <li><strong>Pinyin va ovoz</strong> — talaffuzni tinglash va o‘rganish uchun.</li>
-        <li><strong>Meta-ma’lumot</strong> — HSK darajasi, soha, manba va litsenziya har bir yozuvda ko‘rsatiladi.</li>
+        <li><strong>Meta-ma’lumot</strong> — HSK darajasi, manba va litsenziya har bir yozuvda ko‘rsatiladi.</li>
       </ol>
     </section>
     <section class="prose-card reveal">
-      <h3>Daraja va sohalar</h3>
+      <h3>Daraja va manbalar</h3>
       <p>So‘zlar manbasi — Yangi HSK 3.0 (2021, GF 0025-2021) 1–3-bandlaridagi so‘zlar ro‘yxati (HSK University, CC BY 4.0). Har bir gap shu ro‘yxatdagi so‘zlar atrofida tuzilgan va eng yuqori so‘z darajasi bilan belgilanadi.</p>
-      <p>Gaplar 12 sohaga bo‘lingan: kundalik, oila, ta’lim, ish, biznes, qurilish-texnika, sog‘liq, sayohat-transport, qishloq xo‘jaligi, madaniyat-jamiyat, ovqat-uy, tabiat-obhavo. Sohalar bo‘yicha sonlar <a href="#" data-goto="stats">statistika</a> sahifasida jonli ko‘rinadi.</p>
+      <p>Gaplar HSK 1–3 darslik kitoblaridan olingan (skaner qilingan matn OCR orqali ajratilgan) va o‘zbekchaga AI yordamida tarjima qilingan. Qo‘shimcha manba sifatida avvalgi AI yordamida tuzilgan sintetik gaplar ham saqlangan; ularning manbasi har bir yozuvda ko‘rsatiladi. Statistika sahifasida sonlar <a href="#" data-goto="stats">jonli</a> ko‘rinadi.</p>
     </section>
     <section class="prose-card reveal" style="--rd:90ms">
       <h3>Sifat holati — halol belgilash</h3>
       <p>Korpusning asosiy qismi AI yordamida tuzilgan sintetik gaplar bo‘lib, ular <strong>“tekshirilmagan”</strong> deb belgilanadi. Faqat admin tomonidan tasdiqlangan foydalanuvchi hissalarida <strong>“✓ tekshirilgan”</strong> belgisi chiqadi. Hech bir yozuv tekshirilmagan bo‘lsa ham tekshirilgan deb ko‘rsatilmaydi.</p>
     </section>
   </div>
-
-  <section class="prose-card wide reveal">
-    <h3>Sohalar bo‘yicha taqsimot</h3>
-    <div id="homeDomains" class="domain-chips"><span class="hint">Sohalar statistikasi yuklanmoqda…</span></div>
-  </section>
 
   <section class="prose-card wide reveal">
     <h3>Kimlar uchun va nima uchun?</h3>
@@ -161,6 +174,14 @@
 </section>
 
 <!-- ============ KIRISH ============ -->
+<section id="view-maintenance" class="view" hidden>
+  <div class="maint-card">
+    <div class="maint-icon" aria-hidden="true">🛠</div>
+    <h2>Texnik ishlar</h2>
+    <p id="maintText"></p>
+  </div>
+</section>
+
 <section id="view-login" class="view" hidden>
   <form id="loginForm" class="add-form auth-form">
     <h2>Kirish</h2>
@@ -265,6 +286,7 @@
   <div class="page-head">
     <h2>O‘rganish rejimi</h2>
     <p>HSK so‘zlarini interval takrorlash, diktant va testlar bilan o‘rganing. Jarayon shu qurilmada saqlanadi.</p>
+    <p><a class="btn-ghost small" href="worksheet.html">Mashq varag‘i ↗</a></p>
   </div>
   <div class="learn-controls">
     <div class="admin-subnav" role="group" aria-label="HSK darajasi">
@@ -295,20 +317,10 @@
         <option value="1">HSK 1</option><option value="2">HSK 2</option><option value="3">HSK 3</option>
       </select>
     </label>
-    <label>Sohasi
-      <select id="statFilterDomain" aria-label="Statistika uchun soha">
-        <option value="">Barchasi</option>
-        <option>kundalik</option><option>oila_shaxsiy</option><option>talim</option>
-        <option>ish_kasb</option><option>biznes_savdo</option><option>qurilish_texnika</option>
-        <option>sogliq</option><option>sayohat_transport</option><option>qishloq_xojaligi</option>
-        <option>madaniyat_jamiyat</option><option>ovqat_uy</option><option>tabiat_obhavo</option>
-      </select>
-    </label>
   </div>
   <div id="statCards" class="stat-cards"></div>
   <div class="stat-grid">
     <div class="stat-block reveal"><h3>Darajalar bo‘yicha</h3><div id="byLevel"></div></div>
-    <div class="stat-block reveal" style="--rd:90ms"><h3>Sohalar bo‘yicha</h3><div id="byGenre"></div></div>
     <div class="stat-block reveal" id="topUzBlock" hidden><h3>Eng ko‘p uchraydigan o‘zbekcha so‘zlar</h3><div id="topUz"></div></div>
     <div class="stat-block reveal" id="topZhBlock" hidden><h3>Eng ko‘p uchraydigan xitoycha so‘zlar</h3><div id="topZh"></div></div>
     <div class="stat-block reveal" id="byMonthBlock" hidden><h3>So‘nggi oylar dinamikasi</h3><div id="byMonth"></div></div>
@@ -337,14 +349,6 @@
         <label>HSK darajasi
           <select id="fHsk">
             <option value="">Aniq emas</option><option value="1">HSK 1</option><option value="2">HSK 2</option><option value="3">HSK 3</option>
-          </select>
-        </label>
-        <label>Sohasi (janri)
-          <select id="fGenre">
-            <option>kundalik</option><option>oila_shaxsiy</option><option>talim</option>
-            <option>ish_kasb</option><option>biznes_savdo</option><option>qurilish_texnika</option>
-            <option>sogliq</option><option>sayohat_transport</option><option>qishloq_xojaligi</option>
-            <option>madaniyat_jamiyat</option><option>ovqat_uy</option><option>tabiat_obhavo</option>
           </select>
         </label>
       </div>
@@ -401,6 +405,7 @@
       <button type="button" class="active" data-admin-view="queue">Tekshiruv navbati <span class="admin-badge" id="adminPendingBadge" hidden></span></button>
       <button type="button" data-admin-view="pairs">Barcha juftliklar</button>
       <button type="button" data-admin-view="users">Foydalanuvchilar</button>
+      <button type="button" data-admin-view="site">Sayt holati</button>
       <button type="button" data-admin-view="reports">Xabarlar <span class="admin-badge" id="adminReportsBadge" hidden></span></button>
     </nav>
     <p id="adminQuality" class="hint" role="status"></p>
@@ -442,15 +447,6 @@
             <option value="1">HSK 1</option><option value="2">HSK 2</option><option value="3">HSK 3</option>
           </select>
         </label>
-        <label>Sohasi
-          <select id="adminDomain">
-            <option value="">Barchasi</option>
-            <option>kundalik</option><option>oila_shaxsiy</option><option>talim</option>
-            <option>ish_kasb</option><option>biznes_savdo</option><option>qurilish_texnika</option>
-            <option>sogliq</option><option>sayohat_transport</option><option>qishloq_xojaligi</option>
-            <option>madaniyat_jamiyat</option><option>ovqat_uy</option><option>tabiat_obhavo</option>
-          </select>
-        </label>
       </div>
       <div id="adminPairsList" class="admin-list"></div>
       <nav class="pager" aria-label="Juftliklar sahifalari">
@@ -461,6 +457,17 @@
     </section>
     <section class="admin-panel" data-admin-panel="reports" hidden>
       <div id="adminReportsList" class="admin-list"></div>
+    </section>
+    <section class="admin-panel" data-admin-panel="site" hidden>
+      <div class="add-form maint-form">
+        <h2>Sayt holati</h2>
+        <label class="check-row"><input type="checkbox" id="maintEnabled"> Saytni yopish (mehmonlar va oddiy foydalanuvchilar texnik ishlar sahifasini ko‘radi)</label>
+        <label>Mehmonga ko‘rinadigan xabar
+          <textarea id="maintMessage" rows="3" maxlength="300"></textarea>
+        </label>
+        <button type="button" id="maintSave" class="btn-primary">Saqlash</button>
+        <p id="maintMsg" class="form-msg" role="status" aria-live="polite"></p>
+      </div>
     </section>
     <section class="admin-panel" data-admin-panel="users" hidden>
       <div id="adminUsersList" class="admin-list"></div>
@@ -518,7 +525,6 @@
         <tr><td><code>pinyin</code></td><td>Tonli talaffuz (ohang belgilari bilan).</td></tr>
         <tr><td><code>uz</code></td><td>O‘zbekcha tarjima.</td></tr>
         <tr><td><code>hsk</code></td><td>Gapdagi eng yuqori darajali so‘zning HSK bandi (1–3).</td></tr>
-        <tr><td><code>domain</code></td><td>Sohа (kundalik, ta’lim, ish, …).</td></tr>
         <tr><td><code>source</code> / <code>license</code></td><td>Manba va litsenziya.</td></tr>
         <tr><td><code>status</code></td><td><code>pending</code> (tekshiruvda) / <code>approved</code> (korpusda) / <code>rejected</code> (rad etilgan).</td></tr>
       </tbody>
@@ -556,7 +562,7 @@
     <h3>Qanday qidiraman?</h3>
     <p>Qidiruv maydoniga xitoycha so‘z, pinyin (tonli yoki tonsiz) yoki o‘zbekcha so‘z yozing. Yo‘nalishni va HSK darajasini tanlab natijani toraytiring. “Butun so‘z” — xitoycha so‘zning aniq o‘zini qidiradi.</p>
     <h3>Gap qanday qo‘shaman?</h3>
-    <p>“Gap qo‘shish” sahifasida xitoycha gap, tarjima, soha va manbani to‘ldirib yuboring. Yozuv darhol korpusga kirmaydi — admin tekshiruviga o‘tadi.</p>
+    <p>“Gap qo‘shish” sahifasida xitoycha gap, tarjima va manbani to‘ldirib yuboring. Yozuv darhol korpusga kirmaydi — admin tekshiruviga o‘tadi.</p>
     <h3>Hissam holatini qayerda ko‘raman?</h3>
     <p>“Mening hissalarim” sahifasida: <strong>kutilmoqda</strong>, <strong>tasdiqlandi</strong>, <strong>rad etildi</strong> (sabab bilan).</p>
     <h3>Parolimni unutdim</h3>
@@ -585,7 +591,7 @@
   <div class="footer-glyph" aria-hidden="true">汉语</div>
   <div class="footer-grid">
     <div>
-      <div class="footer-brand"><span class="seal small" aria-hidden="true">语</span> 汉语 ↔ O‘zbekcha parallel korpus</div>
+      <div class="footer-brand"><span class="seal small" aria-hidden="true">语</span> O‘zbek-xitoy o‘quv parallel korpusi</div>
       <p>Xitoycha va o‘zbekcha parallel gaplar korpusi — ilmiy va ta’lim resursi.</p>
     </div>
     <nav aria-label="Menyu">
@@ -608,7 +614,7 @@
       <p><a href="mailto:abdumahkamoripov5@gmail.com">abdumahkamoripov5@gmail.com</a></p>
     </div>
   </div>
-  <p class="copyright">© 2026 汉语 ↔ O‘zbekcha parallel korpus · CC BY 4.0</p>
+  <p class="copyright">© 2026 O‘zbek-xitoy o‘quv parallel korpusi · CC BY 4.0</p>
 </footer>
 
 <button type="button" id="toTop" aria-label="Sahifa boshiga qaytish" title="Yuqoriga">
@@ -616,8 +622,8 @@
 </button>
 <div id="toasts" class="toasts" aria-live="polite" aria-label="Bildirishnomalar"></div>
 
-<script src="supabase.min.js"></script>
-<script src="config.js"></script>
-<script src="app.js"></script>
+<script src="supabase.min.js" defer></script>
+<script src="config.js" defer></script>
+<script src="app.js" defer></script>
 </body>
 </html>
