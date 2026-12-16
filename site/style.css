@@ -1136,3 +1136,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 @media (max-width: 640px) { .morph-panel { width: 100vw; } }
 @media (prefers-reduced-motion: reduce) { .morph-panel { transition: none; } }
+
+/* Site maintenance page (shown to visitors while the site is closed by the admin). */
+.maint-card { max-width: 520px; margin: 12vh auto 0; text-align: center; padding: 34px 30px; background: var(--surface);
+  border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-lg); }
+.maint-icon { font-size: 42px; margin-bottom: 6px; }
+.maint-card p { color: var(--muted); font-size: 16px; line-height: 1.6; }
+.maint-form textarea { width: 100%; }
+.check-row { display: flex; gap: 8px; align-items: flex-start; }
+/* Presence in the admin users list. */
+.presence { font-size: 13px; font-weight: 600; }
+.presence.on { color: #12736a; }
+.presence.off { color: var(--muted); }
