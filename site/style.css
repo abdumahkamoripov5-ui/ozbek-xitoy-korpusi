@@ -1194,3 +1194,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .grammar-body { margin-top: 10px; line-height: 1.6; }
 .grammar-sample { font-size: 18px; margin: 6px 0; }
 .grammar-ex .ex { margin-top: 10px; }
+
+/* Learn: AI grammar question box */
+.learn-ask { max-width: 880px; margin: 0 auto 16px; }
+.learn-ask-answer { white-space: pre-wrap; line-height: 1.6; margin-top: 10px; min-height: 0; }

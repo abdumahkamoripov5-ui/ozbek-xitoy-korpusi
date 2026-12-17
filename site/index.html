@@ -319,6 +319,15 @@
     </div>
   </div>
   <p id="learnStats" class="hint learn-stats-line" role="status"></p>
+  <form id="grammarAskForm" class="add-form auth-form learn-ask" hidden>
+    <h3>Grammatika bo‘yicha savol</h3>
+    <p class="hint">Masalan: “把 va 被 ning farqi nima?” Javob AI yordamchi tomonidan beriladi.</p>
+    <label>Savolingiz
+      <textarea id="grammarAskText" rows="2" maxlength="500" required></textarea>
+    </label>
+    <button type="submit" id="grammarAskSend">So‘rash</button>
+    <div id="grammarAskAnswer" class="learn-ask-answer" aria-live="polite"></div>
+  </form>
   <div id="learnBody" class="learn-body"></div>
   <section id="learnErrors" class="learn-errors" aria-label="Xatolar tahlili"></section>
 </section>
