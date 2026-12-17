@@ -3095,7 +3095,12 @@ fetch("hsk_words.json").then(r => r.json()).then(words => {
   const requestedView = TAB_PARAM_VIEWS.includes(tabParam) ? tabParam : "home";
   // Protected sections wait for the restored session (below): opening them now would bounce to the
   // login form, and showing home first would flash the landing page before the requested section.
-  if (!supabaseClient || GUEST_VIEWS.includes(requestedView)) showView(requestedView);
+  if (supabaseClient && !GUEST_VIEWS.includes(requestedView)) {
+    // view-home is visible in the markup; hide every section until the session decides what to show.
+    document.querySelectorAll(".view").forEach(v => { v.hidden = true; });
+  } else {
+    showView(requestedView);
+  }
   loadSiteStatus();
   try {
     const response = await fetch("/api/health");
