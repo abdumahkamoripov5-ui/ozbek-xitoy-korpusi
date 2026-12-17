@@ -72,6 +72,54 @@ function componentsHtml(comps) {
   return `${pills}${parts ? `<p class="word-note">Tarkib: ${esc(parts)}</p>` : `<p class="word-note">Bir bo‘lak: lug‘atda bo‘linmaydi.</p>`}`;
 }
 
+/* Uzbek-speaker pronunciation hints, per pinyin initial (only shown for initials that occur). */
+const INITIAL_HINTS = {
+  zh: "Tilning uchini orqaga qaytarib, qattiq tanglayga tegizing. O‘zbekcha “j” ga o‘xshamaydi.",
+  ch: "zh ning nafasli varianti: tilning uchi orqada, kuchli nafas bilan.",
+  sh: "Tilning uchi orqada, “sh” kabi, lekin qaytarilgan holda.",
+  r:  "Tilning uchi orqada, ingliz “r” kabi. “j” yoki “z” emas.",
+  z:  "Tilning uchi tishlar orqasida, “ts” ga yaqin tovush.",
+  c:  "z ning nafasli varianti: kuchli nafas bilan “ts”.",
+  s:  "Tilning uchi tishlar orqasida, o‘zbekcha “s” kabi.",
+  j:  "Tilning o‘rtasi qattiq tanglayga tegadi, yumshoq “dj”. O‘zbekcha “j” emas.",
+  q:  "j ning nafasli varianti: tilning o‘rtasi bilan, kuchli nafas bilan.",
+  x:  "Tilning o‘rtasi qattiq tanglayga yaqin, yumshoq “sh” ga o‘xshash.",
+};
+const UMLAUT_HINT = "“ü” o‘zbek tilida yo‘q: lablarni “u” deyishdagidek yumaloq qilib, “i” deb ayting. j, q, x dan keyin “u” yozilsa ham shu tovush.";
+const TONE_HINTS = "Ohang: 1 — tekis baland, 2 — ko‘tarilish, 3 — avval pasayib keyin ko‘tarilish, 4 — keskin tushish, 5 — yengil, qisqa.";
+
+/* Initial and final of a pinyin syllable, ignoring tone marks. */
+function splitSyllable(syl) {
+  const plain = syl.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const m = plain.match(/^(zh|ch|sh|[bpmfdtnlgkhjqxzcsrwy])?(.*)$/);
+  return { initial: m[1] || "", final: m[2] || "", umlaut: /ü|v/.test(syl.normalize("NFC").toLowerCase()) };
+}
+
+function pronunciationHtml(entries) {
+  const syls = entries.flatMap(py => syllables(py));
+  if (!syls.length) return `<p class="word-note">Talaffuz eslatmasi uchun ma’lumot yo‘q.</p>`;
+  const found = new Set();
+  let umlaut = false;
+  for (const s of syls) {
+    const { initial, final, umlaut: u } = splitSyllable(s);
+    if (INITIAL_HINTS[initial]) found.add(initial);
+    if (u || (/^[jqx]$/.test(initial) && final.startsWith("u"))) umlaut = true;
+  }
+  const items = [...found].map(i => `<li><strong>${esc(i)}-</strong> ${esc(INITIAL_HINTS[i])}</li>`);
+  if (umlaut) items.push(`<li><strong>ü</strong> ${esc(UMLAUT_HINT)}</li>`);
+  items.push(`<li><strong>Ohang</strong> ${esc(TONE_HINTS)}</li>`);
+  return `<ul class="pron-list">${items.join("")}</ul>`;
+}
+
+/* Favourite words, kept in this browser (localStorage). */
+const FAV_KEY = "corpus_word_fav";
+function favList() {
+  try { return JSON.parse(localStorage.getItem(FAV_KEY) || "[]"); } catch { return []; }
+}
+function setFavList(list) {
+  try { localStorage.setItem(FAV_KEY, JSON.stringify(list)); } catch { /* storage blocked */ }
+}
+
 function examplesHtml(list) {
   if (!list.length) return `<p class="word-note">Bu so‘z bilan misol gap topilmadi.</p>`;
   return list.map((ex, idx) => `
@@ -118,6 +166,7 @@ function render(word, entry) {
         ${entry.gloss_en ? `<p class="word-gloss">${esc(entry.gloss_en)}</p>` : ""}
         <div class="word-tools">
           <button type="button" class="btn-ghost small" id="printBtn">🖨 Chop etish</button>
+          <button type="button" class="btn-ghost small" id="favBtn" aria-pressed="false">☆ Saqlash</button>
         </div>
       </div>
     </div>
@@ -126,6 +175,11 @@ function render(word, entry) {
       <h2>Morfologik tahlil</h2>
       <p class="word-note">Avtomatik tahlil: so‘z lug‘atdagi eng uzun mos bo‘laklarga bo‘linadi.</p>
       ${componentsHtml(entry.components)}
+    </section>
+
+    <section class="word-card">
+      <h2>Talaffuz eslatmasi (o‘zbek tilida)</h2>
+      ${pronunciationHtml([entry.pinyin || "", ...entry.examples.map(e => e.pinyin || "")])}
     </section>
 
     ${entry.compounds ? `
@@ -153,6 +207,21 @@ function render(word, entry) {
     });
   });
   $("printBtn").addEventListener("click", () => window.print());
+
+  const favBtn = $("favBtn");
+  const paintFav = () => {
+    const on = favList().includes(word);
+    favBtn.textContent = on ? "★ Saqlangan" : "☆ Saqlash";
+    favBtn.setAttribute("aria-pressed", String(on));
+  };
+  favBtn.addEventListener("click", () => {
+    const list = favList();
+    const i = list.indexOf(word);
+    if (i >= 0) list.splice(i, 1); else list.push(word);
+    setFavList(list);
+    paintFav();
+  });
+  paintFav();
 }
 
 async function loadIndex() {

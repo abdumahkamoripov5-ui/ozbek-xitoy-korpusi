@@ -1151,3 +1151,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .presence { font-size: 13px; font-weight: 600; }
 .presence.on { color: #12736a; }
 .presence.off { color: var(--muted); }
+
+/* Grammar pattern chips above the search box */
+.grammar-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; }
+.grammar-chips .hint { margin: 0 6px 0 0; }
