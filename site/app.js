@@ -703,6 +703,7 @@ function showView(name) {
   if (name === "profile") { fillProfile(); syncAdminMsgForm(); }
   if (name === "learn") {
     renderLearnErrors();
+    syncGrammarAsk();
     // Resume an in-progress session instead of rebuilding it on every visit.
     if (learnQueue.length && learnQueueLevel === learnLevel && learnIdx < learnQueue.length) {
       renderLearnStats();
@@ -2676,6 +2677,28 @@ function learnExampleHtml(ex) {
       <button class="btn-ghost small" type="button" data-slow="1" data-idle="Sekin tinglash (0.75×)" data-idle-aria="Gapni sekin tinglash" data-audio="${escAttr(ex.audio || "")}" data-zh="${escAttr(ex.zh)}">Sekin tinglash (0.75×)</button>
     </div>`;
 }
+/* AI grammar question box: signed-in users in production mode only. */
+function syncGrammarAsk() {
+  const form = $("grammarAskForm");
+  if (form) form.hidden = !(SUPA_ON && currentUser);
+}
+$("grammarAskForm")?.addEventListener("submit", async e => {
+  e.preventDefault();
+  const q = $("grammarAskText").value.trim();
+  const out = $("grammarAskAnswer");
+  if (q.length < 3) { out.textContent = "Savol kamida 3 belgidan iborat bo‘lsin."; return; }
+  $("grammarAskSend").disabled = true;
+  out.textContent = "Javob tayyorlanmoqda…";
+  try {
+    const { answer } = await apiRequest("/api/grammar/ask", { method: "POST", body: { question: q } });
+    out.textContent = answer;
+  } catch (error) {
+    out.textContent = `Xato: ${error.message}`;
+  } finally {
+    $("grammarAskSend").disabled = false;
+  }
+});
+
 /* Grammar mode of the learn section: HSK grammar points, with examples taken from the corpus. */
 let grammarData = null, grammarBound = false;
 async function loadGrammar() {

@@ -36,6 +36,7 @@ const routes = {
   "/api/admin/maintenance": () => require("../lib/handlers/adminMaintenance"),
   "/api/messages": () => require("../lib/handlers/userMessages"),
   "/api/admin/messages": () => require("../lib/handlers/adminMessages"),
+  "/api/grammar/ask": () => require("../lib/handlers/grammarAsk"),
 };
 
 function pathnameOf(req) {
