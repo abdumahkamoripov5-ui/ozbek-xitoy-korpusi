@@ -327,6 +327,23 @@ function toast(text, type = "ok") {
   setTimeout(() => el.remove(), 4500);
 }
 
+/* Large centred notice for important results (registration, sent messages). Closes on click or after 7 s. */
+function bigNotice(title, text = "", type = "ok") {
+  document.querySelector(".big-notice")?.remove();
+  const el = document.createElement("div");
+  el.className = "big-notice " + type;
+  el.setAttribute("role", "alert");
+  el.innerHTML = `<div class="big-notice-card">
+    <strong class="big-notice-title">${esc(title)}</strong>
+    ${text ? `<p>${esc(text)}</p>` : ""}
+    <button type="button" class="btn-primary">Yopish</button>
+  </div>`;
+  const close = () => el.remove();
+  el.addEventListener("click", e => { if (e.target === el || e.target.closest("button")) close(); });
+  document.body.appendChild(el);
+  setTimeout(close, 7000);
+}
+
 /* ---------------- API client (Bearer JWT forwarded to RLS) ---------------- */
 async function apiRequest(path, { method = "GET", body, signal, auth = true } = {}) {
   const headers = { Accept: "application/json" };
@@ -1493,8 +1510,10 @@ $("adminMsgForm")?.addEventListener("submit", async e => {
     await apiRequest("/api/messages", { method: "POST", body: { message: text } });
     $("adminMsgText").value = "";
     setMsg("adminMsgMsg", "Xabaringiz adminga yuborildi. Rahmat!", "ok");
+    bigNotice("Adminga yuborildi", "Sizning savolingizni admin tez orqada ko‘rib chiqadi.", "ok");
   } catch (error) {
     setMsg("adminMsgMsg", `Yuborib bo‘lmadi: ${error.message}`, "err");
+    bigNotice("Xabar yuborilmadi", error.message, "err");
   } finally {
     $("adminMsgSend").disabled = false;
   }
@@ -2153,7 +2172,8 @@ $("regForm").addEventListener("submit", async e => {
     setMsg("rgMsg", data.session
       ? "Ro‘yxatdan o‘tdingiz va kirdingiz."
       : "Tasdiqlash xabari emailingizga yuborildi — havolani bosib kirishni yakunlang.", "ok");
-    toast(data.session ? "Ro‘yxatdan o‘tdingiz va kirdingiz." : "Tasdiqlash xabari emailingizga yuborildi.", "ok");
+    if (data.session) bigNotice("Ro‘yxatdan o‘tdingiz va kirdingiz.", "", "ok");
+    else bigNotice("Tasdiqlash xabari emailingizga yuborildi", "Pochtangizni oching va havolani bosing. Keyin shu yerdan kirishingiz mumkin. Xat kelmasa, spam papkasini tekshiring.", "ok");
     return;
   }
   if (productionApi) { setMsg("rgMsg", "Ro‘yxatdan o‘tish uchun Supabase konfiguratsiyasi kerak.", "err"); return; }
