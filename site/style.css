@@ -1155,3 +1155,21 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 /* Grammar pattern chips above the search box */
 .grammar-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; }
 .grammar-chips .hint { margin: 0 6px 0 0; }
+
+/* Learn: error analysis panel */
+.learn-errors { margin: 24px auto 0; max-width: 980px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
+.learn-errors h3 { font-family: var(--font-display); margin: 0 0 6px; }
+.learn-errors h4 { margin: 10px 0 6px; font-size: 14px; color: var(--muted); }
+.learn-err-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.learn-errors ul { margin: 0; padding-left: 18px; line-height: 1.7; }
+.tone-bars { list-style: none; padding-left: 0; }
+.tone-bars li { display: flex; align-items: center; gap: 8px; }
+.tone-bars span { min-width: 210px; font-size: 14px; }
+.tone-bars meter { flex: 1; height: 12px; }
+@media (max-width: 720px) { .learn-err-cols { grid-template-columns: 1fr; } }
+
+/* Admin: user messages */
+.msg-item .msg-body { white-space: pre-wrap; margin: 8px 0; }
+.msg-item.msg-open { border-left: 3px solid var(--accent); }
+.msg-item.msg-closed { opacity: .6; }
+.msg-actions { display: flex; gap: 8px; }
