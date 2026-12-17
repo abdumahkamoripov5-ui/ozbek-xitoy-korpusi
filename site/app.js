@@ -2707,8 +2707,21 @@ function aiAddMessage(role, text) {
   log.scrollTop = log.scrollHeight;
   return el;
 }
-$("aiFab")?.addEventListener("click", () => ($("aiPanel").hidden ? openAiPanel() : closeAiPanel()));
+$("aiFab")?.addEventListener("click", () => {
+  // Tucked into the corner: a click brings it back out; otherwise it toggles the panel.
+  if ($("aiFab").classList.contains("tucked")) { $("aiFab").classList.remove("tucked"); return; }
+  $("aiPanel").hidden ? openAiPanel() : closeAiPanel();
+});
 $("aiClose")?.addEventListener("click", closeAiPanel);
+/* "Burchakka yashirish": the assistant slides to the screen edge and waits, out of the way. */
+$("aiTuck")?.addEventListener("click", () => {
+  closeAiPanel();
+  $("aiFab").classList.add("tucked");
+});
+document.querySelectorAll("[data-ai-q]").forEach(btn => btn.addEventListener("click", () => {
+  $("aiInput").value = btn.dataset.aiQ;
+  $("aiForm").requestSubmit();
+}));
 $("aiForm")?.addEventListener("submit", async e => {
   e.preventDefault();
   const input = $("aiInput");
@@ -2716,7 +2729,9 @@ $("aiForm")?.addEventListener("submit", async e => {
   if (q.length < 3) return;
   input.value = "";
   aiAddMessage("user", q);
-  const pending = aiAddMessage("bot pending", "Javob tayyorlanmoqda…");
+  $("aiLog").querySelector(".ai-welcome")?.remove();
+  const pending = aiAddMessage("bot pending", "");
+  pending.innerHTML = `<span class="ai-typing"><i></i><i></i><i></i></span>`;
   $("aiSend").disabled = true;
   try {
     const { answer } = await apiRequest("/api/grammar/ask", {
