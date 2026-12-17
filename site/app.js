@@ -3,13 +3,8 @@
  * the saved / OS-preferred theme before any view logic runs. */
 document.documentElement.classList.add("js");
 try {
-  const savedTheme = localStorage.getItem("corpus_theme");
-  if (savedTheme === "dark" || savedTheme === "light") {
-    document.documentElement.dataset.theme = savedTheme;
-  } else {
-    // First visit: dark by default; the user can switch to light (saved in corpus_theme).
-    document.documentElement.dataset.theme = "dark";
-  }
+  // The site always opens in dark mode. The toggle still works during a visit.
+  document.documentElement.dataset.theme = "dark";
 } catch { /* theme is cosmetic — ignore */ }
 /* O‘zbek-xitoy o‘quv parallel korpusi — frontend.
  * Modes: production (Supabase Auth + /api/* serverless), local Python dev
