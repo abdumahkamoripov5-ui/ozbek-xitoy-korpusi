@@ -142,28 +142,45 @@ function strokeHtml(word) {
     <div class="stroke-cell">
       <div class="stroke-box" id="stroke-${i}" aria-label="${esc(c)} yozish tartibi"></div>
       <div class="stroke-side">
-        <p class="stroke-hint">Mashq rejimida belgini shu maydonga o‘zingiz chizing: zarbalar tartibi tekshiriladi.</p>
+        <p class="stroke-hint">Mashq rejimida belgini chap tomondagi maydonga o‘zingiz chizing: har bir to‘g‘ri zarba hisoblanadi.</p>
+        <div class="stroke-progress" aria-hidden="true"><span id="stroke-bar-${i}"></span></div>
+        <div class="stroke-meter">
+          <span class="stroke-count" id="stroke-count-${i}">0 / ?</span>
+          <span class="stroke-mistakes" id="stroke-mistakes-${i}"></span>
+        </div>
         <div class="word-actions">
           <button type="button" class="btn-ghost small" data-stroke="play" data-i="${i}" data-char="${esc(c)}">▶ Tartib</button>
           <button type="button" class="btn-ghost small" data-stroke="quiz" data-i="${i}" data-char="${esc(c)}">✍ Mashq</button>
+          <button type="button" class="btn-ghost small" data-stroke="hint" data-i="${i}" data-char="${esc(c)}">💡 Maslahat</button>
           <button type="button" class="btn-ghost small" data-stroke="reset" data-i="${i}" data-char="${esc(c)}">↻ Qayta</button>
         </div>
-        <p class="word-note stroke-status" id="stroke-status-${i}"></p>
+        <p class="word-note stroke-status" id="stroke-status-${i}" role="status"></p>
       </div>
     </div>`).join("")}</div>`;
 }
-/* Quiz with live feedback: correct strokes left, mistakes count, automatic hint after 2 misses. */
-function startStrokeQuiz(writer, status) {
-  const say = (t) => { if (status) status.textContent = t; };
+/* Quiz with live feedback: a progress bar, correct strokes out of the total, mistakes, and a hint. */
+function setStrokeUi(i, done, total, mistakes) {
+  const bar = document.getElementById(`stroke-bar-${i}`);
+  const count = document.getElementById(`stroke-count-${i}`);
+  const miss = document.getElementById(`stroke-mistakes-${i}`);
+  if (bar) bar.style.width = total ? `${Math.round(100 * done / total)}%` : "0%";
+  if (count) count.textContent = `${done} / ${total || "?"}`;
+  if (miss) { miss.textContent = mistakes ? `Xatolar: ${mistakes}` : ""; miss.className = "stroke-mistakes" + (mistakes ? " bad" : ""); }
+}
+function startStrokeQuiz(writer, status, i) {
+  const say = (t, cls = "") => { if (status) { status.textContent = t; status.className = "word-note stroke-status " + cls; } };
+  let done = 0, total = 0, mistakes = 0;
   writer.cancelQuiz?.();
+  setStrokeUi(i, 0, 0, 0);
   say("Yozing: birinchi zarbani chizing");
   writer.quiz({
     showHintAfterMisses: 2,
-    onMistake: d => say(`Xato: ${d.totalMistakes}. Bu zarba bo‘yicha qayta urining`),
-    onCorrectStroke: d => say(d.strokesRemaining > 0
-      ? `To‘g‘ri zarba. Qolgan zarbalar: ${d.strokesRemaining}`
-      : "To‘g‘ri zarba. Oxirgi zarba."),
-    onComplete: d => say(`✓ Tugallandi. Xatolar: ${d.totalMistakes}. "↻ Qayta" bilan yana mashq qiling.`),
+    onMistake: d => { mistakes = d.totalMistakes; setStrokeUi(i, done, total, mistakes); say(`Xato. Bu zarba bo‘yicha qayta urining`, "err"); },
+    onCorrectStroke: d => {
+      done += 1; total = done + d.strokesRemaining; setStrokeUi(i, done, total, mistakes);
+      say(d.strokesRemaining > 0 ? `To‘g‘ri! Qolgan zarbalar: ${d.strokesRemaining}` : "To‘g‘ri! Oxirgi zarba.", "ok");
+    },
+    onComplete: d => { mistakes = d.totalMistakes; setStrokeUi(i, total || done, total || done, mistakes); say(`✓ Tugallandi. Xatolar: ${d.totalMistakes}. "↻ Qayta" bilan yana mashq qiling.`, "ok"); },
   });
 }
 async function strokeAction(btn) {
@@ -187,7 +204,13 @@ async function strokeAction(btn) {
     }
     const writer = entry.writer;
     if (status) status.textContent = "";
-    if (mode === "quiz" || mode === "reset") startStrokeQuiz(writer, status);
+    if (mode === "quiz" || mode === "reset") startStrokeQuiz(writer, status, i);
+    else if (mode === "hint") {
+      // Show the correct stroke order once, then start the quiz again from the first stroke.
+      writer.cancelQuiz?.(); writer.animateCharacter();
+      if (status) status.textContent = "Tartibni ko‘ring, so‘ng mashq qayta boshlanadi…";
+      setTimeout(() => startStrokeQuiz(writer, status, i), 2600);
+    }
     else { writer.cancelQuiz?.(); writer.animateCharacter(); }
   } catch (e) {
     if (status) status.textContent = "Yozish tartibi hozir yuklanmadi.";
