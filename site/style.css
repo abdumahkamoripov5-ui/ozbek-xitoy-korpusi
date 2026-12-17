@@ -1200,15 +1200,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .learn-ask-answer { white-space: pre-wrap; line-height: 1.6; margin-top: 10px; min-height: 0; }
 
 /* Floating AI assistant: robot avatar that can tuck into the screen edge */
-.ai-fab { position: fixed; right: 16px; bottom: 16px; z-index: 240; display: flex; align-items: center; gap: 8px;
-  border: 0; border-radius: 999px; padding: 6px 14px 6px 6px; background: linear-gradient(135deg, var(--accent), var(--accent-dark));
-  color: #fff; font: inherit; font-weight: 700; box-shadow: var(--shadow-lg); cursor: pointer;
+.ai-fab { position: fixed; right: 16px; bottom: 16px; z-index: 240; display: flex; align-items: center; justify-content: center;
+  width: 58px; height: 58px; min-width: 58px; padding: 0; border: 0; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+  color: #fff; font: inherit; box-shadow: var(--shadow-lg); cursor: pointer; overflow: hidden;
   transition: transform .45s var(--ease-out), opacity .3s; }
-.ai-fab .ai-bot { width: 44px; height: 44px; background: rgba(255,255,255,.14); border-radius: 50%; padding: 4px; color: #fff; animation: ai-bob 3.2s ease-in-out infinite; }
+.ai-fab .ai-bot { width: 40px; height: 40px; max-width: 40px; max-height: 40px; flex: 0 0 40px; color: #fff; animation: ai-bob 3.2s ease-in-out infinite; }
 .ai-fab .ai-eye { transform-origin: center; animation: ai-blink 4.6s infinite; }
-.ai-fab-label { font-size: 14px; }
+.ai-fab-label { display: none; }
 .ai-fab[aria-expanded="true"] { background: var(--accent-dark); }
-.ai-fab.tucked { transform: translateX(calc(100% - 26px)); }
+.ai-fab.tucked { transform: translateX(calc(100% - 20px)); }
 .ai-fab.tucked .ai-fab-label { display: none; }
 .ai-fab.tucked:hover { transform: translateX(0); }
 @keyframes ai-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
