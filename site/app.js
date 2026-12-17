@@ -665,6 +665,7 @@ function showView(name) {
     else b.removeAttribute("aria-current");
   });
   document.querySelectorAll(".view").forEach(v => { v.hidden = v.id !== "view-" + name; });
+  syncTopNav();
   if (name === "search") { render(); syncControlsSticky(); }
   if (name === "home") syncHeroCount();
   if (name === "home" || name === "favorites") {
@@ -695,6 +696,12 @@ function showView(name) {
   if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
   window.scrollTo({ top: 0 });
 }
+/* In the learn section the top menu is replaced by the 5-item study menu. */
+function syncTopNav() {
+  const inLearn = currentView === "learn";
+  $("appTabs").hidden = inLearn;
+  $("learnTabs").hidden = !inLearn;
+}
 function isAdminUser() { return profile?.role === "admin" || currentUser?.role === "admin"; }
 /* After a successful login/register: honour a pending /admin deep link. */
 function postAuthView() {
@@ -719,7 +726,7 @@ function setSessionUI(initial = false) {
   const isAdmin = profile?.role === "admin" || currentUser?.role === "admin";
   $("authGuest").hidden = !!currentUser;
   $("authUser").hidden = !currentUser;
-  $("appTabs").hidden = false;
+  syncTopNav();
   $("tabAdmin").hidden = !isAdmin;
   const notice = $("authNotice");
   if (notice) {
