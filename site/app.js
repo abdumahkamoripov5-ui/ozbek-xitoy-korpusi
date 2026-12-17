@@ -2780,6 +2780,9 @@ async function grammarExamples(key) {
 async function renderGrammar() {
   const body = $("learnBody");
   if (!body) return;
+  // Flashcard progress does not apply to grammar: hide that line here.
+  const statsEl = $("learnStats");
+  if (statsEl) statsEl.hidden = true;
   const all = await loadGrammar();
   const list = all.filter(g => g.hsk === learnLevel);
   body.innerHTML = `<p class="hint">HSK ${learnLevel} grammatikasi: ${list.length} ta qoida. Qoidani oching: tushuntirish va korpusdan misollar chiqadi.</p>
@@ -2810,6 +2813,8 @@ async function renderGrammar() {
 }
 function renderLearnCard() {
   if (learnMode === "grammar") { renderGrammar(); return; }
+  const statsEl = $("learnStats");
+  if (statsEl) statsEl.hidden = false;
   const body = $("learnBody");
   if (!body || !learnDeck) return;
   if (learnQueueLevel !== learnLevel) buildLearnQueue();
@@ -2959,10 +2964,9 @@ function renderLearnErrors() {
   const box = $("learnErrors");
   if (!box) return;
   const log = learnLogLoad();
-  if (!log.length) {
-    box.innerHTML = `<h3>Xatolar tahlili</h3><p class="hint">Diktant va testdagi javoblaringiz shu yerda hisoblanadi. Hozircha ma’lumot yo‘q.</p>`;
-    return;
-  }
+  // Hidden until the learner has answered at least one dictation or test question.
+  box.hidden = !log.length;
+  if (!log.length) { box.innerHTML = ""; return; }
   const acc = (k) => {
     const r = log.filter(x => x.k === k);
     return r.length ? `${Math.round(100 * r.filter(x => x.ok).length / r.length)}% (${r.length} ta)` : "—";
