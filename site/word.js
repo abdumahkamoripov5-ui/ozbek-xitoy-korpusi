@@ -139,9 +139,24 @@ function strokeHtml(word) {
       <div class="word-actions">
         <button type="button" class="btn-ghost small" data-stroke="play" data-i="${i}" data-char="${esc(c)}">▶ Tartib</button>
         <button type="button" class="btn-ghost small" data-stroke="quiz" data-i="${i}" data-char="${esc(c)}">✍ Mashq</button>
+        <button type="button" class="btn-ghost small" data-stroke="reset" data-i="${i}" data-char="${esc(c)}">↻ Qayta</button>
       </div>
       <p class="word-note stroke-status" id="stroke-status-${i}"></p>
     </div>`).join("")}</div>`;
+}
+/* Quiz with live feedback: correct strokes left, mistakes count, automatic hint after 2 misses. */
+function startStrokeQuiz(writer, status) {
+  const say = (t) => { if (status) status.textContent = t; };
+  writer.cancelQuiz?.();
+  say("Yozing: birinchi zarbani chizing");
+  writer.quiz({
+    showHintAfterMisses: 2,
+    onMistake: d => say(`Xato: ${d.totalMistakes}. Bu zarba bo‘yicha qayta urining`),
+    onCorrectStroke: d => say(d.strokesRemaining > 0
+      ? `To‘g‘ri zarba. Qolgan zarbalar: ${d.strokesRemaining}`
+      : "To‘g‘ri zarba. Oxirgi zarba."),
+    onComplete: d => say(`✓ Tugallandi. Xatolar: ${d.totalMistakes}. "↻ Qayta" bilan yana mashq qiling.`),
+  });
 }
 async function strokeAction(btn) {
   const i = btn.dataset.i, ch = btn.dataset.char, mode = btn.dataset.stroke;
@@ -164,8 +179,8 @@ async function strokeAction(btn) {
     }
     const writer = entry.writer;
     if (status) status.textContent = "";
-    if (mode === "quiz") writer.quiz({ onComplete: () => { if (status) status.textContent = "✓ Tugallandi"; } });
-    else writer.animateCharacter();
+    if (mode === "quiz" || mode === "reset") startStrokeQuiz(writer, status);
+    else { writer.cancelQuiz?.(); writer.animateCharacter(); }
   } catch (e) {
     if (status) status.textContent = "Yozish tartibi hozir yuklanmadi.";
   }
