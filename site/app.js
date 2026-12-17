@@ -2399,6 +2399,7 @@ document.querySelectorAll(".tabs button").forEach(btn => {
   btn.setAttribute("role", "tab");
   btn.addEventListener("click", () => showView(btn.dataset.view));
 });
+document.querySelectorAll("[data-goto]").forEach(btn => btn.addEventListener("click", () => showView(btn.dataset.goto)));
 tabsNav?.addEventListener("keydown", e => {
   if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) return;
   const tabs = [...document.querySelectorAll(".tabs button:not([hidden])")];
