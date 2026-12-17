@@ -2744,7 +2744,7 @@ $("aiForm")?.addEventListener("submit", async e => {
     pending.className = "ai-msg bot";
     pending.textContent = answer;
     aiChat.history.push({ role: "user", text: q }, { role: "model", text: answer });
-    aiChat.history = aiChat.history.slice(-6);
+    aiChat.history = aiChat.history.slice(-4);
   } catch (error) {
     pending.className = "ai-msg bot err";
     pending.textContent = `Xato: ${error.message}`;
