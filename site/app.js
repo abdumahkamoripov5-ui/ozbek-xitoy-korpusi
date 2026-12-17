@@ -658,7 +658,11 @@ function filtered() {
 /* ---------------- views ---------------- */
 function applyTabAccess() {
   // Guests see only the home tab in the menu.
-  document.querySelectorAll("#appTabs button").forEach(b => { b.hidden = siteClosedForMe() || (gated() && b.dataset.view !== "home"); });
+  // Admin tab: only for admins, in every state (this function runs on each view change).
+  document.querySelectorAll("#appTabs button").forEach(b => {
+    const adminOnly = b.dataset.view === "admin" && !isAdminUser();
+    b.hidden = siteClosedForMe() || (gated() && b.dataset.view !== "home") || adminOnly;
+  });
 }
 function showView(name) {
   stopAllAudio();
