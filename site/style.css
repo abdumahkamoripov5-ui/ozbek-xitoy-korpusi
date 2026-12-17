@@ -1173,3 +1173,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .msg-item.msg-open { border-left: 3px solid var(--accent); }
 .msg-item.msg-closed { opacity: .6; }
 .msg-actions { display: flex; gap: 8px; }
+
+/* Large centred notice */
+.big-notice { position: fixed; inset: 0; z-index: 400; display: flex; align-items: center; justify-content: center;
+  background: rgba(20, 12, 8, .45); padding: 20px; cursor: pointer; animation: view-in .25s var(--ease-out) both; }
+.big-notice-card { background: var(--surface); color: var(--ink); border-radius: 18px; box-shadow: var(--shadow-lg);
+  border-top: 6px solid #57a87e; max-width: 520px; width: 100%; padding: 30px 28px; text-align: center; cursor: default; }
+.big-notice.err .big-notice-card { border-top-color: var(--err); }
+.big-notice-title { display: block; font-family: var(--font-display); font-size: 26px; line-height: 1.25; margin-bottom: 10px; }
+.big-notice-card p { font-size: 18px; line-height: 1.5; color: var(--muted); margin: 0 0 18px; }
+.big-notice-card button { font-size: 16px; padding: 10px 22px; }
