@@ -129,6 +129,11 @@ function loadHanziWriter() {
   }
   return hwLoading;
 }
+/* Writing area size follows the box (larger on desktop, fits a phone screen). */
+function strokeSize(box) {
+  const w = box?.getBoundingClientRect().width || 0;
+  return Math.max(200, Math.min(460, Math.round(w) || 360));
+}
 const strokeWriters = new Map();
 function strokeHtml(word) {
   const chars = [...word].filter(c => /[\u4e00-\u9fff]/.test(c));
@@ -136,12 +141,15 @@ function strokeHtml(word) {
   return `<div class="stroke-grid">${chars.map((c, i) => `
     <div class="stroke-cell">
       <div class="stroke-box" id="stroke-${i}" aria-label="${esc(c)} yozish tartibi"></div>
-      <div class="word-actions">
-        <button type="button" class="btn-ghost small" data-stroke="play" data-i="${i}" data-char="${esc(c)}">▶ Tartib</button>
-        <button type="button" class="btn-ghost small" data-stroke="quiz" data-i="${i}" data-char="${esc(c)}">✍ Mashq</button>
-        <button type="button" class="btn-ghost small" data-stroke="reset" data-i="${i}" data-char="${esc(c)}">↻ Qayta</button>
+      <div class="stroke-side">
+        <p class="stroke-hint">Mashq rejimida belgini shu maydonga o‘zingiz chizing: zarbalar tartibi tekshiriladi.</p>
+        <div class="word-actions">
+          <button type="button" class="btn-ghost small" data-stroke="play" data-i="${i}" data-char="${esc(c)}">▶ Tartib</button>
+          <button type="button" class="btn-ghost small" data-stroke="quiz" data-i="${i}" data-char="${esc(c)}">✍ Mashq</button>
+          <button type="button" class="btn-ghost small" data-stroke="reset" data-i="${i}" data-char="${esc(c)}">↻ Qayta</button>
+        </div>
+        <p class="word-note stroke-status" id="stroke-status-${i}"></p>
       </div>
-      <p class="word-note stroke-status" id="stroke-status-${i}"></p>
     </div>`).join("")}</div>`;
 }
 /* Quiz with live feedback: correct strokes left, mistakes count, automatic hint after 2 misses. */
@@ -169,7 +177,7 @@ async function strokeAction(btn) {
     if (!entry || entry.ch !== ch) {
       box.innerHTML = "";
       const created = HW.create(box, ch, {
-        width: 150, height: 150, padding: 6, showOutline: true, strokeAnimationSpeed: 1, delayBetweenStrokes: 250,
+        width: strokeSize(box), height: strokeSize(box), padding: 10, showOutline: true, strokeAnimationSpeed: 1, delayBetweenStrokes: 250,
         charDataLoader: (c, onLoad, onError) => fetch(HW_DATA + encodeURIComponent(c) + ".json")
           .then(r => { if (!r.ok) throw new Error("data"); return r.json(); })
           .then(onLoad).catch(onError),
