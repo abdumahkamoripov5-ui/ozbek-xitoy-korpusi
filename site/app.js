@@ -742,6 +742,7 @@ window.addEventListener("hashchange", () => {
 });
 function setSessionUI(initial = false) {
   applyMaintenance();
+  syncAiChat();
   if (currentUser) startHeartbeat();
   const isAdmin = profile?.role === "admin" || currentUser?.role === "admin";
   $("authGuest").hidden = !!currentUser;
@@ -2678,6 +2679,66 @@ function learnExampleHtml(ex) {
       <button class="btn-ghost small" type="button" data-slow="1" data-idle="Sekin tinglash (0.75×)" data-idle-aria="Gapni sekin tinglash" data-audio="${escAttr(ex.audio || "")}" data-zh="${escAttr(ex.zh)}">Sekin tinglash (0.75×)</button>
     </div>`;
 }
+/* Floating AI assistant panel (right side). Signed-in users, production mode only. */
+const aiChat = { history: [] };
+function syncAiChat() {
+  const fab = $("aiFab");
+  if (!fab) return;
+  const show = SUPA_ON && !!currentUser;
+  fab.hidden = !show;
+  if (!show) closeAiPanel();
+}
+function openAiPanel() {
+  $("aiPanel").hidden = false;
+  $("aiFab").setAttribute("aria-expanded", "true");
+  setTimeout(() => $("aiInput").focus(), 50);
+}
+function closeAiPanel() {
+  const panel = $("aiPanel");
+  if (panel) panel.hidden = true;
+  $("aiFab")?.setAttribute("aria-expanded", "false");
+}
+function aiAddMessage(role, text) {
+  const log = $("aiLog");
+  const el = document.createElement("div");
+  el.className = "ai-msg " + role;
+  el.textContent = text;
+  log.appendChild(el);
+  log.scrollTop = log.scrollHeight;
+  return el;
+}
+$("aiFab")?.addEventListener("click", () => ($("aiPanel").hidden ? openAiPanel() : closeAiPanel()));
+$("aiClose")?.addEventListener("click", closeAiPanel);
+$("aiForm")?.addEventListener("submit", async e => {
+  e.preventDefault();
+  const input = $("aiInput");
+  const q = input.value.trim();
+  if (q.length < 3) return;
+  input.value = "";
+  aiAddMessage("user", q);
+  const pending = aiAddMessage("bot pending", "Javob tayyorlanmoqda…");
+  $("aiSend").disabled = true;
+  try {
+    const { answer } = await apiRequest("/api/grammar/ask", {
+      method: "POST",
+      body: { question: q, history: aiChat.history },
+    });
+    pending.className = "ai-msg bot";
+    pending.textContent = answer;
+    aiChat.history.push({ role: "user", text: q }, { role: "model", text: answer });
+    aiChat.history = aiChat.history.slice(-6);
+  } catch (error) {
+    pending.className = "ai-msg bot err";
+    pending.textContent = `Xato: ${error.message}`;
+  } finally {
+    $("aiSend").disabled = false;
+    input.focus();
+  }
+});
+$("aiInput")?.addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("aiForm").requestSubmit(); }
+});
+
 /* AI grammar question box: signed-in users in production mode only. */
 function syncGrammarAsk() {
   const form = $("grammarAskForm");

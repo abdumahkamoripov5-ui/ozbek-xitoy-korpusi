@@ -673,6 +673,20 @@
 <button type="button" id="toTop" aria-label="Sahifa boshiga qaytish" title="Yuqoriga">
   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
 </button>
+<button type="button" id="aiFab" class="ai-fab" aria-controls="aiPanel" aria-expanded="false" hidden>AI yordamchi</button>
+<aside id="aiPanel" class="ai-panel" aria-label="AI yordamchi suhbati" hidden>
+  <header class="ai-panel-head">
+    <strong>AI yordamchi</strong>
+    <button type="button" id="aiClose" class="btn-ghost small" aria-label="Yopish">✕</button>
+  </header>
+  <div id="aiLog" class="ai-log" aria-live="polite">
+    <p class="hint">Grammatika, korpus gaplari yoki gap tuzib mashq qilish haqida yozing. Savolni iyeroglif, pinyin yoki o‘zbekcha yozishingiz mumkin.</p>
+  </div>
+  <form id="aiForm" class="ai-form">
+    <textarea id="aiInput" rows="2" maxlength="500" placeholder="Savolingiz… (masalan: ba va bei farqi nima?)" aria-label="AI ga savol"></textarea>
+    <button type="submit" id="aiSend" class="btn-primary small">Yuborish</button>
+  </form>
+</aside>
 <div id="toasts" class="toasts" aria-live="polite" aria-label="Bildirishnomalar"></div>
 
 <script src="supabase.min.js" defer></script>
