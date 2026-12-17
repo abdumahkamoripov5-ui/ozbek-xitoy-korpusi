@@ -3093,9 +3093,9 @@ fetch("hsk_words.json").then(r => r.json()).then(words => {
   const TAB_PARAM_VIEWS = ["home", "search", "learn", "stats", "add", "mine", "profile", "favorites", "about"];
   const tabParam = initialParams.get("tab");
   const requestedView = TAB_PARAM_VIEWS.includes(tabParam) ? tabParam : "home";
-  // Until the session is known, a protected section would bounce to the login form: show home first,
-  // then open the requested section once the session is restored (see the end of init).
-  showView(supabaseClient && !GUEST_VIEWS.includes(requestedView) ? "home" : requestedView);
+  // Protected sections wait for the restored session (below): opening them now would bounce to the
+  // login form, and showing home first would flash the landing page before the requested section.
+  if (!supabaseClient || GUEST_VIEWS.includes(requestedView)) showView(requestedView);
   loadSiteStatus();
   try {
     const response = await fetch("/api/health");
@@ -3113,6 +3113,8 @@ fetch("hsk_words.json").then(r => r.json()).then(words => {
       currentUser = data.session?.user || null;
       if (currentUser) profile = await fetchProfile(currentUser);
     } catch {}
+    // Session is known now: open the requested protected section directly (no landing-page flash).
+    if (!GUEST_VIEWS.includes(requestedView)) showView(requestedView);
     supabaseClient.auth.onAuthStateChange(async (event, session) => {
       currentUser = session?.user || null;
       if (event === "TOKEN_REFRESHED") {
