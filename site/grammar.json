@@ -1,0 +1,308 @@
+[
+ {
+  "id": "g01",
+  "hsk": 1,
+  "pattern": "吗",
+  "title": "Ha/yo‘q so‘roq",
+  "explain": "Gap oxiriga 吗 qo‘shilsa, u ha/yo‘q savolga aylanadi. Javob kutilmagan joyda ham ishlatiladi.",
+  "q": "吗",
+  "example": "你是学生吗？"
+ },
+ {
+  "id": "g02",
+  "hsk": 1,
+  "pattern": "呢",
+  "title": "…-chi? (davom etayotgan so‘roq)",
+  "explain": "Oldingi gapga qarab qisqa so‘roq: 你呢？ (Sizchi?). Yoki “hozir qayerda?” kabi holat so‘roqlarida.",
+  "q": "呢",
+  "example": "我的书呢？"
+ },
+ {
+  "id": "g03",
+  "hsk": 1,
+  "pattern": "没",
+  "title": "Inkor: 没 (bo‘lmadi / yo‘q)",
+  "explain": "O‘tmishda yoki hozir “yo‘q, bo‘lmadi” deganda 没 ishlatiladi. 不 bilan adashtirmang.",
+  "q": "没",
+  "example": "我没去。"
+ },
+ {
+  "id": "g04",
+  "hsk": 1,
+  "pattern": "不",
+  "title": "Inkor: 不 (xohish, odat, hozirgi)",
+  "explain": "Odat, xohish va kelajakdagi harakatni inkor qilishda 不 ishlatiladi.",
+  "q": "不",
+  "example": "我不喝茶。"
+ },
+ {
+  "id": "g05",
+  "hsk": 1,
+  "pattern": "的",
+  "title": "Egalik va sifatlovchi: 的",
+  "explain": "Egalikni bildiradi (我的书). Ko‘p hollarda ot oldidagi sifatlarni bog‘laydi.",
+  "q": "的",
+  "example": "这是我的书。"
+ },
+ {
+  "id": "g06",
+  "hsk": 1,
+  "pattern": "在",
+  "title": "Joy: 在 + joy",
+  "explain": "Narsa yoki odamning joyini bildiradi: 在 + joy so‘zi. Fe’l sifatida “bor, turibdi” ma’nosida ham.",
+  "q": "在",
+  "example": "他在家。"
+ },
+ {
+  "id": "g07",
+  "hsk": 1,
+  "pattern": "有",
+  "title": "Mavjudlik: 有",
+  "explain": "“Bor” ma’nosida: 有 + narsa. Egalikni ham bildiradi (我有一个哥哥).",
+  "q": "有",
+  "example": "我有一个妹妹。"
+ },
+ {
+  "id": "g08",
+  "hsk": 1,
+  "pattern": "是",
+  "title": "Tenglik: 是 (bu … dir)",
+  "explain": "“… dir/ … ekan” ma’nosida: A 是 B. Sifatni 是 bilan bog‘lamang, 很 ishlating.",
+  "q": "是",
+  "example": "我是学生。"
+ },
+ {
+  "id": "g09",
+  "hsk": 1,
+  "pattern": "很",
+  "title": "Daraja: 很 + sifat",
+  "explain": "Sifat oldida 很 (juda) ishlatiladi. Odatda “juda” ma’nosi yo‘q, shunchaki bog‘lovchi.",
+  "q": "很",
+  "example": "今天很热。"
+ },
+ {
+  "id": "g10",
+  "hsk": 1,
+  "pattern": "个",
+  "title": "O‘lchov so‘zi: 数 + 个 + ot",
+  "explain": "Ko‘p narsalar uchun umumiy o‘lchov so‘zi: 一个人, 两个苹果.",
+  "q": "个",
+  "example": "我有一个朋友。"
+ },
+ {
+  "id": "g11",
+  "hsk": 1,
+  "pattern": "什么",
+  "title": "So‘roq so‘zlari: 谁, 什么, 哪, 几, 多少",
+  "explain": "Savol gap o‘rnida so‘roq so‘zi ishlatiladi, gap oxiriga “吗” kerak emas.",
+  "q": "什么",
+  "example": "你叫什么名字？"
+ },
+ {
+  "id": "g12",
+  "hsk": 1,
+  "pattern": "会",
+  "title": "Qobiliyat/imkoniyat: 会, 能, 可以",
+  "explain": "会 o‘rgangan qobiliyat (suzishni bilish), 能 imkoniyat, 可以 ruxsat.",
+  "q": "会",
+  "example": "我会说汉语。"
+ },
+ {
+  "id": "g13",
+  "hsk": 1,
+  "pattern": "想",
+  "title": "Istak va niyat: 想, 要",
+  "explain": "想 – xohlash/o‘ylash, 要 – kuchli istak yoki kelajak niyati.",
+  "q": "想",
+  "example": "我想去北京。"
+ },
+ {
+  "id": "g14",
+  "hsk": 2,
+  "pattern": "了",
+  "title": "Tugallanish va yangi holat: 了",
+  "explain": "Harakat tugaganini yoki yangi holat boshlanganini bildiradi. Fe’ldan keyin yoki gap oxirida keladi.",
+  "q": "了",
+  "example": "我吃了饭了。"
+ },
+ {
+  "id": "g15",
+  "hsk": 2,
+  "pattern": "过",
+  "title": "Tajriba: 过",
+  "explain": "Hayotda bir marta bo‘lgan tajriba. Fe’ldan keyin keladi: 去过, 看过.",
+  "q": "过",
+  "example": "我去过中国。"
+ },
+ {
+  "id": "g16",
+  "hsk": 2,
+  "pattern": "着",
+  "title": "Holat davomiyligi: 着",
+  "explain": "Harakat natijasining davom etayotgan holati: 门开着 (eshik ochiq turibdi).",
+  "q": "着",
+  "example": "墙上挂着一张画。"
+ },
+ {
+  "id": "g17",
+  "hsk": 2,
+  "pattern": "正在",
+  "title": "Hozir davom etayotgan harakat: 正在 + fe’l",
+  "explain": "Hozir ayni payt bajarilayotgan ish: 正在 + fe’l (+ 呢).",
+  "q": "正在",
+  "example": "他正在看书呢。"
+ },
+ {
+  "id": "g18",
+  "hsk": 2,
+  "pattern": "把",
+  "title": "Ob’ektni ko‘chirish: 把字句",
+  "explain": "Ob’ektni belgilab, uning holatini o‘zgartirish: 主语 + 把 + ob’ekt + fe’l + boshqa element.",
+  "q": "把",
+  "example": "我把书放在桌子上。"
+ },
+ {
+  "id": "g19",
+  "hsk": 2,
+  "pattern": "被",
+  "title": "Majhul nisbat: 被",
+  "explain": "“... tomonidan qilindi” ma’nosida: 被 + kim + fe’l. Salbiy yoki kutilmagan voqea uchun ko‘p ishlatiladi.",
+  "q": "被",
+  "example": "书被他拿走了。"
+ },
+ {
+  "id": "g20",
+  "hsk": 2,
+  "pattern": "比",
+  "title": "Taqqoslash: A 比 B + sifat",
+  "explain": "A 比 B 高 (A B dan baland). Farq miqdori sifatdan keyin keladi: 高一点.",
+  "q": "比",
+  "example": "他比我高。"
+ },
+ {
+  "id": "g21",
+  "hsk": 2,
+  "pattern": "因为",
+  "title": "Sabab-natija: 因为…所以…",
+  "explain": "因为 sabab, 所以 natija. Ikkalasidan bittasi tushib qolishi ham mumkin.",
+  "q": "因为",
+  "example": "因为下雨，所以我没去。"
+ },
+ {
+  "id": "g22",
+  "hsk": 2,
+  "pattern": "虽然",
+  "title": "Zidlik: 虽然…但是…",
+  "explain": "Gapda qarama-qarshi fikr: 虽然 A, 但是 B. “但是”ni ko‘pincha tushirish mumkin.",
+  "q": "虽然",
+  "example": "虽然很累，但是很开心。"
+ },
+ {
+  "id": "g23",
+  "hsk": 2,
+  "pattern": "如果",
+  "title": "Shart: 如果…就…",
+  "explain": "Agar … bo‘lsa, … bo‘ladi. 就 ko‘pincha natija qismida keladi.",
+  "q": "如果",
+  "example": "如果明天下雨，我就不去。"
+ },
+ {
+  "id": "g24",
+  "hsk": 2,
+  "pattern": "连",
+  "title": "“Hatto” ma’nosi: 连…都/也…",
+  "explain": "Biror narsani kutilmagan deb ta’kidlash: 连 + ob’ekt + 都/也 + gap.",
+  "q": "连",
+  "example": "他连名字都不会写。"
+ },
+ {
+  "id": "g25",
+  "hsk": 2,
+  "pattern": "得",
+  "title": "Daraja to‘ldiruvchisi: fe’l + 得 + sifat",
+  "explain": "Harakat qanday bajarilganini tasvirlaydi: 说得很好 (yaxshi gapiradi).",
+  "q": "得",
+  "example": "她汉语说得很好。"
+ },
+ {
+  "id": "g26",
+  "hsk": 3,
+  "pattern": "是",
+  "title": "Ta’kid: 是…的",
+  "explain": "Harakatning vaqti, joyi yoki usulini ta’kidlash. 是 va 的 orasiga narsa qo‘yiladi.",
+  "q": "是",
+  "example": "我是昨天来的。"
+ },
+ {
+  "id": "g27",
+  "hsk": 3,
+  "pattern": "一边",
+  "title": "Bir vaqtda ikki harakat: 一边…一边…",
+  "explain": "Ikki harakat bir vaqtda davom etadi: 一边 A, 一边 B.",
+  "q": "一边",
+  "example": "他一边吃饭，一边看书。"
+ },
+ {
+  "id": "g28",
+  "hsk": 3,
+  "pattern": "越",
+  "title": "Qanchalik … shunchalik: 越…越…",
+  "explain": "Bir narsa oshgani sayin ikkinchisi ham oshadi: 越 A 越 B.",
+  "q": "越",
+  "example": "天气越来越热了。"
+ },
+ {
+  "id": "g29",
+  "hsk": 3,
+  "pattern": "只有",
+  "title": "Yagona shart: 只有…才…",
+  "explain": "Faqat shu shart bajarilsagina natija bo‘ladi: 只有 A 才 B.",
+  "q": "只有",
+  "example": "只有努力，才能成功。"
+ },
+ {
+  "id": "g30",
+  "hsk": 3,
+  "pattern": "为了",
+  "title": "Maqsad: 为了 + maqsad",
+  "explain": "Biror narsa uchun, maqsadida: 为了 + maqsad, 主语 + fe’l.",
+  "q": "为了",
+  "example": "为了健康，他每天跑步。"
+ },
+ {
+  "id": "g31",
+  "hsk": 3,
+  "pattern": "除了",
+  "title": "Istisno yoki qo‘shimcha: 除了…以外…",
+  "explain": "“… dan tashqari”. 以外 ko‘pincha keyinroq keladi, 都/也 natijada.",
+  "q": "除了",
+  "example": "除了他以外，大家都来了。"
+ },
+ {
+  "id": "g32",
+  "hsk": 3,
+  "pattern": "不是",
+  "title": "Inkor-tasdiq: 不是…而是…",
+  "explain": "Birini inkor qilib, ikkinchisini tasdiqlash: 不是 A, 而是 B.",
+  "q": "不是",
+  "example": "他不是老师，而是医生。"
+ },
+ {
+  "id": "g33",
+  "hsk": 3,
+  "pattern": "对",
+  "title": "Nuqtai nazar: 对…来说",
+  "explain": "“... uchun / ... nuqtai nazaridan”: 对 + odam + 来说.",
+  "q": "对",
+  "example": "对我来说，这很难。"
+ },
+ {
+  "id": "g34",
+  "hsk": 3,
+  "pattern": "从",
+  "title": "Boshlanish va tugash: 从…到…",
+  "explain": "Joy yoki vaqtning boshi va oxiri: 从 A 到 B.",
+  "q": "从",
+  "example": "我从早上忙到晚上。"
+ }
+]

@@ -2675,7 +2675,55 @@ function learnExampleHtml(ex) {
       <button class="btn-ghost small" type="button" data-slow="1" data-idle="Sekin tinglash (0.75×)" data-idle-aria="Gapni sekin tinglash" data-audio="${escAttr(ex.audio || "")}" data-zh="${escAttr(ex.zh)}">Sekin tinglash (0.75×)</button>
     </div>`;
 }
+/* Grammar mode of the learn section: HSK grammar points, with examples taken from the corpus. */
+let grammarData = null, grammarBound = false;
+async function loadGrammar() {
+  if (!grammarData) grammarData = await fetch("grammar.json").then(r => r.json());
+  return grammarData;
+}
+async function grammarExamples(key) {
+  let rows = [];
+  if (productionApi) {
+    const r = await fetch("/api/pairs?" + new URLSearchParams({ q: key, limit: "3" })).then(x => x.json()).catch(() => null);
+    rows = r?.data || [];
+  } else if (DATA.length) {
+    rows = DATA.filter(x => (x.zh || "").includes(key)).slice(0, 3);
+  }
+  return rows.map(x => ({ zh: x.zh, pinyin: x.pinyin, uz: x.uz }));
+}
+async function renderGrammar() {
+  const body = $("learnBody");
+  if (!body) return;
+  const all = await loadGrammar();
+  const list = all.filter(g => g.hsk === learnLevel);
+  body.innerHTML = `<p class="hint">HSK ${learnLevel} grammatikasi: ${list.length} ta qoida. Qoidani oching: tushuntirish va korpusdan misollar chiqadi.</p>
+    <div class="grammar-list">${list.map(g => `
+      <details class="grammar-card" data-key="${escAttr(g.q)}">
+        <summary><span class="zh-text grammar-pattern">${esc(g.pattern)}</span> <span class="grammar-title">${esc(g.title)}</span></summary>
+        <div class="grammar-body">
+          <p>${esc(g.explain)}</p>
+          <p class="grammar-sample"><span class="zh-text">${esc(g.example)}</span></p>
+          <div class="grammar-ex"><span class="hint">Misollar yuklanmoqda…</span></div>
+        </div>
+      </details>`).join("")}</div>`;
+  if (!grammarBound) {
+    grammarBound = true;
+    // "toggle" does not bubble: listen in the capture phase on the container.
+    body.addEventListener("toggle", async e => {
+      const d = e.target;
+      if (!(d instanceof HTMLDetailsElement) || !d.open || d.dataset.loaded) return;
+      d.dataset.loaded = "1";
+      const rows = await grammarExamples(d.dataset.key);
+      const slot = d.querySelector(".grammar-ex");
+      if (!slot) return;
+      slot.innerHTML = rows.length
+        ? rows.map(x => `<div class="ex"><div class="zh-text">${esc(x.zh)}</div><div class="pinyin">${esc(x.pinyin || "")}</div><div class="uz">${esc(x.uz || "")}</div></div>`).join("")
+        : `<span class="hint">Bu naqsh uchun misol topilmadi.</span>`;
+    }, true);
+  }
+}
 function renderLearnCard() {
+  if (learnMode === "grammar") { renderGrammar(); return; }
   const body = $("learnBody");
   if (!body || !learnDeck) return;
   if (learnQueueLevel !== learnLevel) buildLearnQueue();

@@ -1183,3 +1183,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .big-notice-title { display: block; font-family: var(--font-display); font-size: 26px; line-height: 1.25; margin-bottom: 10px; }
 .big-notice-card p { font-size: 18px; line-height: 1.5; color: var(--muted); margin: 0 0 18px; }
 .big-notice-card button { font-size: 16px; padding: 10px 22px; }
+
+/* Learn: grammar mode */
+.grammar-list { display: grid; gap: 10px; max-width: 880px; margin: 0 auto; }
+.grammar-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; }
+.grammar-card summary { cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; list-style: none; }
+.grammar-card summary::-webkit-details-marker { display: none; }
+.grammar-pattern { font-size: 20px; color: var(--accent-dark); }
+.grammar-title { color: var(--muted); font-size: 14.5px; }
+.grammar-body { margin-top: 10px; line-height: 1.6; }
+.grammar-sample { font-size: 18px; margin: 6px 0; }
+.grammar-ex .ex { margin-top: 10px; }
