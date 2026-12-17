@@ -2338,6 +2338,15 @@ els.q.addEventListener("input", () => {
   searchDebounce = setTimeout(render, 250);
 });
 els.q.addEventListener("change", () => { page = 0; render(); });
+/* Grammar pattern chips: fill the search box and run it. */
+document.querySelectorAll("[data-gq]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    els.q.value = btn.dataset.gq;
+    page = 0;
+    showView("search");
+    render();
+  });
+});
 for (const el of [els.level, els.lesson]) {
   el.addEventListener("input", () => { page = 0; render(); });
   el.addEventListener("change", () => { page = 0; render(); });

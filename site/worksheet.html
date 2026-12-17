@@ -44,6 +44,31 @@
   #sheet td.zh { font-family: var(--font-zh); font-size: 20px; color: var(--accent-dark); line-height: 1.45; }
   #sheet td.uz { color: var(--ink); }
   #sheet.hide-uz .uz { visibility: hidden; }
+  #sheet.hide-py td:nth-child(3), #sheet.hide-py td:nth-child(4) { color: transparent; text-shadow: 0 0 8px var(--muted); user-select: none; }
+  #sheet.hide-py td.revealed, #sheet.hide-uz td.revealed { color: inherit; text-shadow: none; visibility: visible; }
+  #sheet td[data-reveal] { cursor: pointer; }
+  #sheet .blank-uz { color: var(--muted); font-size: 13.5px; margin-top: 4px; }
+  #sheet .blank-input { font: inherit; font-size: 15px; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--ink); width: 220px; }
+  #sheet .blank-result { display: inline-block; margin-left: 8px; font-weight: 700; font-size: 14px; }
+  #sheet .blank-result.ok { color: var(--jade, #2f7d5b); }
+  #sheet .blank-result.err { color: var(--accent-dark); }
+
+  /* Cut-out cards: each row is a front (hanzi) and a back (pinyin, gloss, translation). */
+  .cards-wrap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 12px; }
+  .card-pair { display: contents; }
+  .card { border: 1.5px dashed var(--line-strong); border-radius: 14px; background: var(--surface); padding: 14px 16px; min-height: 130px;
+    display: flex; flex-direction: column; justify-content: center; break-inside: avoid; }
+  .card.front { align-items: center; }
+  .card-zh { font-family: var(--font-zh); font-size: 52px; color: var(--accent-dark); }
+  .card-py { font-size: 18px; font-weight: 700; color: var(--ink); }
+  .card-gloss { color: var(--muted); font-size: 14px; margin-top: 4px; }
+  .card-uz { color: var(--ink); font-size: 14px; margin-top: 8px; }
+  @media print {
+    .cards-wrap { gap: 6px; }
+    .card { min-height: 90px; }
+    .ws-controls, .ws-info { display: none !important; }
+    #tableWrap[hidden] { display: none; }
+  }
 
   /* Animations: same keyframes as the main site. */
   .ws-page { animation: view-in .45s var(--ease-out) both; }
@@ -118,18 +143,28 @@
   </div>
 
   <div class="ws-controls">
+    <label>Daraja: <select id="level"></select></label>
     <label>Dars: <select id="lesson"></select></label>
-    <label><input type="checkbox" id="showUz" checked> Tarjimani ko‘rsat (javob kaliti)</label>
+    <label>Rejim:
+      <select id="mode">
+        <option value="table">Jadval</option>
+        <option value="blank">Bo‘sh joy (pinyin yozing)</option>
+        <option value="cards">Kartochkalar (chop etish)</option>
+      </select>
+    </label>
+    <label class="table-only"><input type="checkbox" id="showPy" checked> Pinyin va ma’no</label>
+    <label class="table-only"><input type="checkbox" id="showUz" checked> Tarjima</label>
     <button type="button" class="btn-ghost small" id="printBtn">🖨 Chop etish</button>
   </div>
   <p class="ws-info" id="info"></p>
 
-  <div class="ws-table-wrap">
+  <div class="ws-table-wrap" id="tableWrap">
     <table id="sheet">
-      <thead><tr><th>№</th><th>So‘z</th><th>Pinyin</th><th>Ma’nosi (EN)</th><th>Misol gap</th><th>Tarjima</th></tr></thead>
+      <thead></thead>
       <tbody></tbody>
     </table>
   </div>
+  <div class="cards-wrap" id="cardsWrap" hidden></div>
 </main>
 
 <footer class="site-footer">
