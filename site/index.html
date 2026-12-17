@@ -319,6 +319,7 @@
   </div>
   <p id="learnStats" class="hint learn-stats-line" role="status"></p>
   <div id="learnBody" class="learn-body"></div>
+  <section id="learnErrors" class="learn-errors" aria-label="Xatolar tahlili"></section>
 </section>
 
 <!-- ============ STATISTIKA ============ -->
@@ -424,6 +425,7 @@
       <button type="button" data-admin-view="users">Foydalanuvchilar</button>
       <button type="button" data-admin-view="site">Sayt holati</button>
       <button type="button" data-admin-view="reports">Xabarlar <span class="admin-badge" id="adminReportsBadge" hidden></span></button>
+      <button type="button" data-admin-view="messages">Foydalanuvchi xabarlari</button>
     </nav>
     <p id="adminQuality" class="hint" role="status"></p>
     <div id="adminOverview" class="stat-cards admin-overview" aria-label="Admin ko‘rsatkichlari">
@@ -471,6 +473,9 @@
         <span id="pairsPageInfo"></span>
         <button id="pairsNext" type="button">Keyingi →</button>
       </nav>
+    </section>
+    <section class="admin-panel" data-admin-panel="messages" hidden>
+      <div id="adminMessagesList" class="admin-list"></div>
     </section>
     <section class="admin-panel" data-admin-panel="reports" hidden>
       <div id="adminReportsList" class="admin-list"></div>
@@ -524,6 +529,15 @@
     <button type="button" id="pfChangePass">Parolni o‘zgartirish</button>
     <p class="form-msg" id="pfMsg" role="status" aria-live="polite"></p>
     <button type="button" id="pfLogout" class="logout-btn">Chiqish</button>
+  </form>
+  <form id="adminMsgForm" class="add-form auth-form" hidden>
+    <h3>Adminga xabar</h3>
+    <p class="hint">Savolingiz yoki taklifingizni yozing. Xabar admin panelidagi “Foydalanuvchi xabarlari” bo‘limiga tushadi.</p>
+    <label>Xabar
+      <textarea id="adminMsgText" rows="4" maxlength="1000" required></textarea>
+    </label>
+    <button type="submit" id="adminMsgSend">Yuborish</button>
+    <p class="form-msg" id="adminMsgMsg" role="status" aria-live="polite"></p>
   </form>
 </section>
 

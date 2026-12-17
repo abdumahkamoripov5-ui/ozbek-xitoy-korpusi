@@ -111,6 +111,66 @@ function pronunciationHtml(entries) {
   return `<ul class="pron-list">${items.join("")}</ul>`;
 }
 
+/* Stroke order (HanziWriter). The library and per-character stroke data come from jsDelivr,
+ * loaded only when a learner asks for them. */
+const HW_SRC = "https://cdn.jsdelivr.net/npm/hanzi-writer@3.5.0/dist/hanzi-writer.min.js";
+const HW_DATA = "https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0.1/";
+let hwLoading = null;
+function loadHanziWriter() {
+  if (window.HanziWriter) return Promise.resolve(window.HanziWriter);
+  if (!hwLoading) {
+    hwLoading = new Promise((ok, fail) => {
+      const s = document.createElement("script");
+      s.src = HW_SRC; s.async = true;
+      s.onload = () => ok(window.HanziWriter);
+      s.onerror = () => { hwLoading = null; fail(new Error("HanziWriter yuklanmadi")); };
+      document.head.appendChild(s);
+    });
+  }
+  return hwLoading;
+}
+const strokeWriters = new Map();
+function strokeHtml(word) {
+  const chars = [...word].filter(c => /[\u4e00-\u9fff]/.test(c));
+  if (!chars.length) return `<p class="word-note">Bu so‘zda iyeroglif yo‘q.</p>`;
+  return `<div class="stroke-grid">${chars.map((c, i) => `
+    <div class="stroke-cell">
+      <div class="stroke-box" id="stroke-${i}" aria-label="${esc(c)} yozish tartibi"></div>
+      <div class="word-actions">
+        <button type="button" class="btn-ghost small" data-stroke="play" data-i="${i}" data-char="${esc(c)}">▶ Tartib</button>
+        <button type="button" class="btn-ghost small" data-stroke="quiz" data-i="${i}" data-char="${esc(c)}">✍ Mashq</button>
+      </div>
+      <p class="word-note stroke-status" id="stroke-status-${i}"></p>
+    </div>`).join("")}</div>`;
+}
+async function strokeAction(btn) {
+  const i = btn.dataset.i, ch = btn.dataset.char, mode = btn.dataset.stroke;
+  const status = document.getElementById(`stroke-status-${i}`);
+  const box = document.getElementById(`stroke-${i}`);
+  try {
+    if (status) status.textContent = "Yuklanmoqda…";
+    const HW = await loadHanziWriter();
+    let entry = strokeWriters.get(i);
+    if (!entry || entry.ch !== ch) {
+      box.innerHTML = "";
+      const created = HW.create(box, ch, {
+        width: 150, height: 150, padding: 6, showOutline: true, strokeAnimationSpeed: 1, delayBetweenStrokes: 250,
+        charDataLoader: (c, onLoad, onError) => fetch(HW_DATA + encodeURIComponent(c) + ".json")
+          .then(r => { if (!r.ok) throw new Error("data"); return r.json(); })
+          .then(onLoad).catch(onError),
+      });
+      entry = { ch, writer: created };
+      strokeWriters.set(i, entry);
+    }
+    const writer = entry.writer;
+    if (status) status.textContent = "";
+    if (mode === "quiz") writer.quiz({ onComplete: () => { if (status) status.textContent = "✓ Tugallandi"; } });
+    else writer.animateCharacter();
+  } catch (e) {
+    if (status) status.textContent = "Yozish tartibi hozir yuklanmadi.";
+  }
+}
+
 /* Favourite words, kept in this browser (localStorage). */
 const FAV_KEY = "corpus_word_fav";
 function favList() {
@@ -178,6 +238,12 @@ function render(word, entry) {
     </section>
 
     <section class="word-card">
+      <h2>Yozish tartibi</h2>
+      <p class="word-note">Har bir iyeroglifning zarbalar tartibi. "▶ Tartib" animatsiyani ko‘rsatadi, "✍ Mashq" esa o‘zingiz yozib ko‘rishga imkon beradi.</p>
+      ${strokeHtml(word)}
+    </section>
+
+    <section class="word-card">
       <h2>Talaffuz eslatmasi (o‘zbek tilida)</h2>
       ${pronunciationHtml([entry.pinyin || "", ...entry.examples.map(e => e.pinyin || "")])}
     </section>
@@ -207,6 +273,7 @@ function render(word, entry) {
     });
   });
   $("printBtn").addEventListener("click", () => window.print());
+  view.querySelectorAll("button[data-stroke]").forEach(btn => btn.addEventListener("click", () => strokeAction(btn)));
 
   const favBtn = $("favBtn");
   const paintFav = () => {

@@ -682,8 +682,9 @@ function showView(name) {
   if (name === "mine") renderMine();
   if (name === "favorites") renderFavorites();
   if (name === "admin") renderAdmin();
-  if (name === "profile") fillProfile();
+  if (name === "profile") { fillProfile(); syncAdminMsgForm(); }
   if (name === "learn") {
+    renderLearnErrors();
     // Resume an in-progress session instead of rebuilding it on every visit.
     if (learnQueue.length && learnQueueLevel === learnLevel && learnIdx < learnQueue.length) {
       renderLearnStats();
@@ -1477,8 +1478,67 @@ $("maintSave").addEventListener("click", async () => {
     $("maintSave").disabled = false;
   }
 });
+/* Guest-to-admin message box on the profile page (signed-in, non-admin users, production mode). */
+function syncAdminMsgForm() {
+  const form = $("adminMsgForm");
+  if (!form) return;
+  form.hidden = !(SUPA_ON && currentUser && !isAdminUser());
+}
+$("adminMsgForm")?.addEventListener("submit", async e => {
+  e.preventDefault();
+  const text = $("adminMsgText").value.trim();
+  if (text.length < 5) { setMsg("adminMsgMsg", "Xabar kamida 5 belgidan iborat bo‘lsin.", "err"); return; }
+  $("adminMsgSend").disabled = true;
+  try {
+    await apiRequest("/api/messages", { method: "POST", body: { message: text } });
+    $("adminMsgText").value = "";
+    setMsg("adminMsgMsg", "Xabaringiz adminga yuborildi. Rahmat!", "ok");
+  } catch (error) {
+    setMsg("adminMsgMsg", `Yuborib bo‘lmadi: ${error.message}`, "err");
+  } finally {
+    $("adminMsgSend").disabled = false;
+  }
+});
+
+/* Admin: user messages with open/read/closed status. */
+async function loadAdminMessages() {
+  const list = $("adminMessagesList");
+  if (!list) return;
+  list.innerHTML = `<p class="hint">Yuklanmoqda…</p>`;
+  try {
+    const { messages } = await apiRequest("/api/admin/messages?status=all");
+    if (!messages.length) { list.innerHTML = `<p class="hint">Hozircha xabar yo‘q.</p>`; return; }
+    list.innerHTML = messages.map(m => {
+      const who = m.sender ? `${esc(m.sender.name || "Foydalanuvchi")} · ${esc(m.sender.email || "")}` : "Noma’lum foydalanuvchi";
+      const when = new Date(m.created_at).toLocaleString("uz-UZ");
+      return `<article class="admin-item msg-item msg-${esc(m.status)}" data-id="${m.id}">
+        <header><strong>${who}</strong> <span class="hint">${esc(when)} · ${esc(m.status === "open" ? "yangi" : m.status === "read" ? "o‘qildi" : "yopildi")}</span></header>
+        <p class="msg-body">${esc(m.body)}</p>
+        <div class="msg-actions">
+          ${m.status !== "read" ? `<button type="button" class="btn-ghost small" data-msg="read">O‘qildi</button>` : ""}
+          ${m.status !== "closed" ? `<button type="button" class="btn-ghost small" data-msg="closed">Yopish</button>` : `<button type="button" class="btn-ghost small" data-msg="open">Qayta ochish</button>`}
+        </div>
+      </article>`;
+    }).join("");
+  } catch (error) {
+    list.innerHTML = `<p class="form-msg err">Yuklab bo‘lmadi: ${esc(error.message)}</p>`;
+  }
+}
+$("adminMessagesList")?.addEventListener("click", async e => {
+  const btn = e.target.closest?.("[data-msg]");
+  if (!btn) return;
+  const id = Number(btn.closest("[data-id]").dataset.id);
+  try {
+    await apiRequest("/api/admin/messages", { method: "PATCH", body: { id, status: btn.dataset.msg } });
+    await loadAdminMessages();
+  } catch (error) {
+    setMsg("adminMsgMsg", `Saqlab bo‘lmadi: ${error.message}`, "err");
+  }
+});
+
 async function renderProductionAdmin() {
   if (adminSection === "site") { await loadMaintenanceAdmin(); return; }
+  if (adminSection === "messages") { await loadAdminMessages(); return; }
   const listId = adminSection === "queue" ? "spAdminList"
     : adminSection === "pairs" ? "adminPairsList"
       : adminSection === "reports" ? "adminReportsList"
@@ -2711,6 +2771,73 @@ function inkBurst(hostEl) {
   document.body.appendChild(wrap);
   setTimeout(() => wrap.remove(), 760);
 }
+/* Learner error log (this browser only): dictation and test answers, for the error analysis panel. */
+const LEARN_LOG_KEY = "corpus_learn_log";
+const LEARN_TONE = {
+  "ā": 1, "á": 2, "ǎ": 3, "à": 4, "ē": 1, "é": 2, "ě": 3, "è": 4, "ī": 1, "í": 2, "ǐ": 3, "ì": 4,
+  "ō": 1, "ó": 2, "ǒ": 3, "ò": 4, "ū": 1, "ú": 2, "ǔ": 3, "ù": 4, "ǖ": 1, "ǘ": 2, "ǚ": 3, "ǜ": 4,
+};
+function learnLogLoad() { try { return JSON.parse(localStorage.getItem(LEARN_LOG_KEY) || "[]"); } catch { return []; } }
+function learnLogAdd(entry) {
+  const log = learnLogLoad();
+  log.push({ ...entry, t: Date.now() });
+  if (log.length > 2000) log.splice(0, log.length - 2000);
+  try { localStorage.setItem(LEARN_LOG_KEY, JSON.stringify(log)); } catch { /* storage blocked */ }
+}
+function learnToneOfSyl(s) {
+  for (const ch of s.normalize("NFC")) if (LEARN_TONE[ch]) return LEARN_TONE[ch];
+  return 5;
+}
+function learnBaseKey(s) { return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-zü]/g, ""); }
+/* Tones the learner got wrong: same syllable letters, but a tone mark that differs from the answer. */
+function learnToneErrors(given, expected) {
+  const g = (given || "").trim().split(/\s+/).filter(Boolean);
+  const e = (expected || "").trim().split(/\s+/).filter(Boolean);
+  if (!g.length || g.length !== e.length) return [];
+  const out = [];
+  g.forEach((gs, i) => {
+    const tg = learnToneOfSyl(gs), te = learnToneOfSyl(e[i]);
+    if (tg !== 5 && te !== 5 && tg !== te && learnBaseKey(gs) === learnBaseKey(e[i])) out.push(te);
+  });
+  return out;
+}
+function renderLearnErrors() {
+  const box = $("learnErrors");
+  if (!box) return;
+  const log = learnLogLoad();
+  if (!log.length) {
+    box.innerHTML = `<h3>Xatolar tahlili</h3><p class="hint">Diktant va testdagi javoblaringiz shu yerda hisoblanadi. Hozircha ma’lumot yo‘q.</p>`;
+    return;
+  }
+  const acc = (k) => {
+    const r = log.filter(x => x.k === k);
+    return r.length ? `${Math.round(100 * r.filter(x => x.ok).length / r.length)}% (${r.length} ta)` : "—";
+  };
+  const wrong = {};
+  log.filter(x => !x.ok).forEach(x => { wrong[x.w] = (wrong[x.w] || 0) + 1; });
+  const top = Object.entries(wrong).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  const tones = [0, 0, 0, 0, 0];
+  log.forEach(x => (x.tone || []).forEach(t => { if (t >= 1 && t <= 4) tones[t]++; }));
+  const toneLabel = ["", "1-ohang (tekis)", "2-ohang (ko‘tarilish)", "3-ohang (pasayib ko‘tarilish)", "4-ohang (tushish)"];
+  const maxTone = Math.max(1, ...tones.slice(1));
+  box.innerHTML = `
+    <h3>Xatolar tahlili</h3>
+    <p class="hint">Aniqlik — diktant: <strong>${esc(acc("dict"))}</strong>, test: <strong>${esc(acc("test"))}</strong>.</p>
+    <div class="learn-err-cols">
+      <div>
+        <h4>Ko‘p adashilgan so‘zlar</h4>
+        ${top.length ? `<ul>${top.map(([w, n]) => `<li><span class="zh-text">${esc(w)}</span> — ${n} marta</li>`).join("")}</ul>` : `<p class="hint">Xato yo‘q, ajoyib.</p>`}
+      </div>
+      <div>
+        <h4>Ohang xatolari</h4>
+        ${tones.slice(1).some(Boolean)
+          ? `<ul class="tone-bars">${tones.slice(1).map((n, i) => `<li><span>${esc(toneLabel[i + 1])}</span><meter min="0" max="${maxTone}" value="${n}">${n}</meter> ${n}</li>`).join("")}</ul>`
+          : `<p class="hint">Ohang belgisi bilan yozilgan xato javoblar yo‘q.</p>`}
+      </div>
+    </div>
+    <p><button type="button" class="btn-ghost small" id="learnErrClear">Tarixni tozalash</button></p>`;
+}
+
 function learnAdvance(grade) {
   if (learnGradedIdx === learnIdx) return;
   learnGradedIdx = learnIdx;
@@ -2735,6 +2862,12 @@ document.querySelectorAll("[data-learn-mode]").forEach(btn => btn.addEventListen
   learnFlipped = false; learnTest = null; learnDict = null;
   renderLearnCard();
 }));
+$("learnErrors")?.addEventListener("click", e => {
+  if (!e.target.closest?.("#learnErrClear")) return;
+  if (!confirm("Xatolar tarixini tozalaysizmi?")) return;
+  try { localStorage.removeItem(LEARN_LOG_KEY); } catch { /* storage blocked */ }
+  renderLearnErrors();
+});
 $("learnBody")?.addEventListener("click", async e => {
   const btn = e.target.closest?.("[data-learn-action]");
   if (!btn) return;
@@ -2751,6 +2884,8 @@ $("learnBody")?.addEventListener("click", async e => {
     const value = action === "dict-skip" ? "" : ($("learnDictInput")?.value || "");
     const norm = s => normPin(s, true).replace(/\s+/g, "");
     const ok = action === "dict-check" && value.trim() !== "" && norm(value) === norm(ex.pinyin);
+    const qd = learnQueue[learnIdx];
+    if (qd) learnLogAdd({ w: qd.word, k: "dict", ok, tone: action === "dict-check" ? learnToneErrors(value, ex.pinyin) : [] });
     learnAdvance(ok ? 4 : 1);
     // learnAdvance moved to the next card — step back and show the answered
     // dictation result (the grade is already recorded exactly once):
@@ -2766,7 +2901,8 @@ $("learnBody")?.addEventListener("click", async e => {
     learnTest.answered = oi;
     const correct = !!learnTest.options[oi]?.correct;
     const q = learnQueue[learnIdx];
-    if (q) srsGrade(q.word, correct ? 4 : 1);
+    if (q) { srsGrade(q.word, correct ? 4 : 1); learnLogAdd({ w: q.word, k: "test", ok: correct, tone: [] }); }
+    renderLearnErrors();
     if (correct) inkBurst(btn);
     learnSessionDone++;
     renderLearnStats();
