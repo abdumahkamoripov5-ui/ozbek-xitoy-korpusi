@@ -1711,10 +1711,14 @@ function applyMaintenance() {
   applyTabAccess();
 }
 async function loadSiteStatus() {
-  try {
-    const data = await (await fetch("/api/site-status")).json();
-    if (data && data.maintenance) siteMaintenance = data.maintenance;
-  } catch { /* if the status cannot be read, keep the site open */ }
+  // One retry with a timeout: the status call is occasionally slow, and the site stays open if it fails.
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const data = await (await fetch("/api/site-status", { signal: AbortSignal.timeout(8000) })).json();
+      if (data && data.maintenance) siteMaintenance = data.maintenance;
+      break;
+    } catch { /* keep the site open and try again once */ }
+  }
   applyMaintenance();
 }
 
